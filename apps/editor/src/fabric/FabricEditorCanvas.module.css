@@ -1,0 +1,195 @@
+.viewport {
+  background:
+    linear-gradient(45deg, #e8ecef 25%, transparent 25%),
+    linear-gradient(-45deg, #e8ecef 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e8ecef 75%),
+    linear-gradient(-45deg, transparent 75%, #e8ecef 75%), #f9fafb;
+  background-position:
+    0 0,
+    0 12px,
+    12px -12px,
+    -12px 0;
+  background-size: 24px 24px;
+  border: 1px solid #d8dde2;
+  min-height: min(62vh, 720px);
+  overflow: hidden;
+  position: relative;
+  touch-action: none;
+}
+
+.canvas {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+.mode {
+  block-size: 1px;
+  inline-size: 1px;
+  opacity: 0;
+  overflow: hidden;
+  position: absolute;
+}
+
+.probe {
+  pointer-events: none;
+  position: absolute;
+}
+
+/* crop ratio overlay.
+   toolbar transform popover와 같은 하단 popover 톤으로 crop mode에서만 렌더된다.
+   semantic으로 <fieldset>(implicit role="group")을 쓰므로 default border/padding/margin/min-width를 명시 reset한다.
+   button은 toolbar button 계열과 맞춘 38px 높이로 표시한다. */
+.cropRatioOverlay {
+  background: rgba(255, 255, 255, 0.5);
+  border: none;
+  border-radius: 6px;
+  bottom: 8px;
+  box-shadow: 0 12px 28px rgba(31, 41, 51, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  left: 50%;
+  margin: 0;
+  max-inline-size: calc(100% - 16px);
+  min-inline-size: 0;
+  overflow-x: auto;
+  padding: 8px;
+  position: absolute;
+  transform: translateX(-50%);
+  z-index: 3;
+}
+
+.cropRatioButton {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(31, 41, 51, 0.18);
+  border-radius: 4px;
+  color: #1f2933;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  max-width: 100%;
+  min-height: 38px;
+  min-width: 44px;
+  overflow-wrap: anywhere;
+  padding: 0 12px;
+  white-space: normal;
+}
+
+.cropRatioButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+.cropRatioButton[aria-pressed="true"] {
+  background: #eef1f3;
+  border-color: rgba(15, 118, 110, 0.36);
+  color: #0f766e;
+}
+
+/* image size overlay.
+   viewport 우상단에 떠 있는 낮은 위계의 텍스트 chip. edit 모드에서 active
+   image bounds 정수 크기를 표시한다. canvas/toolbar 조작을 가로채지 않도록
+   pointer-events 를 끄고, 반투명 배경 + 짙은 글자색으로 충분한 contrast 를
+   확보하면서 이미지 확인을 과도하게 가리지 않는다. tabular-nums 로 자릿수
+   변동에도 좌우 흔들림을 줄인다. */
+.displayZoomOverlay,
+.imageSizeOverlay {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid #d8dde2;
+  border-radius: 4px;
+  color: #1f2933;
+  font-feature-settings: "tnum" 1;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 8px;
+  position: absolute;
+  top: 8px;
+  z-index: 2;
+}
+
+/* display zoom overlay.
+   viewport 좌상단에서 현재 display zoom 배율을 표시하고, 버튼으로 표시 배율
+   조절 메뉴를 연다. 오른쪽의 image size overlay와 위치를 나눠 두 정보가
+   서로 겹치지 않게 한다. */
+.displayZoomOverlay {
+  left: 12px;
+  padding: 2px;
+  pointer-events: auto;
+}
+
+.imageSizeOverlay {
+  pointer-events: none;
+  right: 12px;
+}
+
+.displayZoomButton,
+.displayZoomControlButton {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  color: #1f2933;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-weight: 700;
+  justify-content: center;
+  min-height: 28px;
+  min-width: 36px;
+  padding: 0 8px;
+}
+
+.displayZoomButton {
+  gap: 4px;
+}
+
+.displayZoomChevron {
+  flex: 0 0 auto;
+}
+
+.displayZoomButton[aria-expanded="true"],
+.displayZoomButton:hover,
+.displayZoomControlButton:hover {
+  background: rgba(15, 118, 110, 0.12);
+}
+
+.displayZoomControls {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #d8dde2;
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(31, 41, 51, 0.12);
+  display: inline-flex;
+  gap: 2px;
+  left: 0;
+  padding: 2px;
+  position: absolute;
+  top: calc(100% + 4px);
+}
+
+.displayZoomControlButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+/* crop result size overlay.
+   crop mode에서만 보이며 crop rect 상단 중앙 근처를 따라다니는 chip.
+   사용자가 resize 중인 대상 바로 옆에서 결과 크기를 확인할 수 있게 하되,
+   pointer-events를 끄고 작은 offset을 두어 crop control 조작을 방해하지 않는다. */
+.cropSizeOverlay {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid #d8dde2;
+  border-radius: 4px;
+  color: #1f2933;
+  font-feature-settings: "tnum" 1;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 8px;
+  pointer-events: none;
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  z-index: 2;
+}

@@ -1,0 +1,35 @@
+{
+  "name": "iframe-image-editor",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cp949/iframe-image-editor"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "check-types": "turbo run check-types",
+    "test": "turbo run test",
+    "test:e2e": "pnpm --filter @iframe-image-editor/editor test:e2e && pnpm --filter @iframe-image-editor/host-test test:e2e",
+    "test:svg-crop": "pnpm --dir apps/editor run test:svg-crop",
+    "test:svg-crop:diagnostics": "pnpm --dir apps/editor run test:svg-crop:diagnostics"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "9.39.5",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "3.9.6",
+    "turbo": "^2.10.11",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.68.0"
+  },
+  "packageManager": "pnpm@9.0.0",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
+}

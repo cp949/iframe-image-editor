@@ -1,0 +1,595 @@
+.shell {
+  --bg: #f6f7f8;
+  --panel: #ffffff;
+  --panel-strong: #eef1f3;
+  --line: #d8dde2;
+  --text: #1f2933;
+  --muted: #66717d;
+  --accent: #0f766e;
+  --accent-strong: #0b5f59;
+  --danger: #b42318;
+  --shadow: 0 16px 48px rgba(31, 41, 51, 0.12);
+
+  background: var(--bg);
+  color: var(--text);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* embedded mode는 host shell이 header와 외부 Apply/Cancel을 소유한다.
+   iframe은 workspace와 canvas 편집 toolbar 두 row를 처음부터 잡아 layout shift 없이 host 안에 합쳐진다.
+   workspace 안쪽 규칙(.shell[data-ui="embedded"] .workspace)은 cascade 순서를 명확히 하기 위해
+   .workspace 정의 아래에 둔다. */
+.shell[data-ui="embedded"] {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.topBar {
+  align-items: center;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 50px;
+  padding: 6px 2px 6px 16px;
+}
+
+.titleBlock {
+  align-items: center;
+  color: var(--text);
+  display: inline-flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.eyebrow {
+  color: var(--muted);
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: 1rem;
+  line-height: 1.25;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.statusText {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.workspace {
+  display: grid;
+  min-height: 0;
+  padding: 4px;
+}
+
+/* host iframe 안에서 padding이 과해지지 않도록 standalone보다 좁게 잡는다.
+   .workspace 정의 직후에 둬서 specificity 오름차순을 유지한다. */
+.shell[data-ui="embedded"] .workspace {
+  padding: clamp(8px, 1.5vw, 16px);
+}
+
+.dropZone,
+.waitingStage {
+  align-items: center;
+  border: 1px solid var(--line);
+  display: grid;
+  min-height: min(62vh, 720px);
+  overflow: hidden;
+  position: relative;
+}
+
+.dropZone {
+  background:
+    linear-gradient(90deg, rgba(15, 118, 110, 0.08) 1px, transparent 1px),
+    linear-gradient(rgba(15, 118, 110, 0.08) 1px, transparent 1px), var(--panel);
+  background-size: 28px 28px;
+  border-style: dashed;
+  justify-items: center;
+  padding: clamp(24px, 7vw, 72px);
+  text-align: center;
+}
+
+.dropZoneActive {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px rgba(15, 118, 110, 0.16);
+}
+
+.imageStage {
+  display: grid;
+  min-height: 0;
+  position: relative;
+}
+
+.replaceImageDock {
+  align-items: center;
+  display: inline-flex;
+  gap: 8px;
+  inset-block-end: 12px;
+  inset-inline-start: 12px;
+  position: absolute;
+  z-index: 3;
+}
+
+.resetImageDock {
+  inset-block-end: 12px;
+  inset-inline-end: 12px;
+  position: absolute;
+  z-index: 3;
+}
+
+.replaceImageButton,
+.downloadImageButton,
+.resetImageButton {
+  backdrop-filter: blur(8px);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--text);
+}
+
+.uploadStack {
+  align-items: center;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  max-width: 420px;
+}
+
+.uploadIcon {
+  align-items: center;
+  background: var(--panel-strong);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--accent);
+  display: inline-flex;
+  height: 54px;
+  justify-content: center;
+  width: 54px;
+}
+
+.uploadTitle {
+  font-size: clamp(1.25rem, 3vw, 2rem);
+  line-height: 1.1;
+  margin: 0;
+}
+
+.uploadHint {
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.fileInput {
+  block-size: 1px;
+  inline-size: 1px;
+  opacity: 0;
+  overflow: hidden;
+  position: absolute;
+}
+
+.waitingStage {
+  background:
+    linear-gradient(45deg, #e8ecef 25%, transparent 25%),
+    linear-gradient(-45deg, #e8ecef 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e8ecef 75%),
+    linear-gradient(-45deg, transparent 75%, #e8ecef 75%), #f9fafb;
+  background-position:
+    0 0,
+    0 12px,
+    12px -12px,
+    -12px 0;
+  background-size: 24px 24px;
+  justify-items: center;
+  min-height: min(60vh, 680px);
+  padding: 24px;
+  text-align: center;
+}
+
+.waitingText {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  max-width: 360px;
+  padding: 18px;
+}
+
+.waitingText h2 {
+  font-size: 1.1rem;
+  line-height: 1.25;
+  margin: 0 0 6px;
+}
+
+.waitingText p {
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.errorMessage {
+  background: #fff7f5;
+  border: 1px solid #f4c7c0;
+  color: var(--danger);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  margin: 0;
+  padding: 10px 12px;
+}
+
+.toolbarWrap {
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  padding: 10px clamp(12px, 2vw, 22px);
+}
+
+.toolbarSurface {
+  align-items: center;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  min-width: 0;
+}
+
+.toolbarCenterGroups {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  grid-column: 2;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* crop mode 는 footer toolbar 안에서 Apply/Cancel 두 action 만 짝지어 보여준다.
+   center 정렬과 12px gap 으로 두 button 이 보조 도구가 아니라 현재 가능한 핵심 action pair
+   임을 시각적으로 드러낸다. surface 안쪽에서만 동작해 다른 mode 의 toolbar layout 에는 영향이 없다. */
+.cropActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+/* Apply crop: 기존 doneButton accent 를 그대로 쓰되, crop surface 안에서 충분히 강조되도록
+   horizontal padding 을 키우고 accent 톤을 유지한다. */
+.cropApplyButton {
+  min-height: 44px;
+  padding: 0 18px;
+}
+
+/* Cancel crop: action pair 의 secondary 자리지만 outline neutral 만으로는 약해 보여
+   border 를 강조하고 padding/min-height 를 Apply 와 맞춰 시각 균형을 맞춘다. */
+.cropCancelButton {
+  border-color: #b7c0c8;
+  min-height: 44px;
+  padding: 0 18px;
+}
+
+.toolGroup {
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  display: flex;
+  gap: 0;
+  margin: 0;
+  min-inline-size: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+.toolLegend {
+  block-size: 1px;
+  inline-size: 1px;
+  opacity: 0;
+  overflow: hidden;
+  position: absolute;
+}
+
+.popoverAnchor {
+  display: inline-flex;
+  position: relative;
+}
+
+.transformPopover {
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: none;
+  border: none;
+  border-radius: 6px;
+  bottom: 68px;
+  box-shadow: 0 12px 28px rgba(31, 41, 51, 0.14);
+  color: var(--text);
+  left: 50vw;
+  max-width: calc(100vw - 16px);
+  padding: 8px;
+  position: fixed;
+  transform: translateX(-50%);
+  width: max-content;
+  z-index: 3;
+}
+
+.scaleGrid {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: min(468px, calc(100vw - 32px));
+}
+
+.scaleSizeRow {
+  align-items: center;
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
+}
+
+.multiplySign {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.rotateGrid {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+.angleSlider {
+  accent-color: var(--accent);
+  inline-size: 128px;
+}
+
+.unitInputWrap {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.86);
+  display: inline-flex;
+  min-width: 0;
+  position: relative;
+}
+
+.transformInput {
+  background: transparent;
+  border: 1px solid rgba(31, 41, 51, 0.18);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  height: 32px;
+  inline-size: 70px;
+  line-height: 1;
+  padding: 0 24px 0 8px;
+  text-align: left;
+}
+
+.scaleGrid .transformInput {
+  inline-size: 90px;
+}
+
+.unitSuffix {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  inset-inline-end: 8px;
+  pointer-events: none;
+  position: absolute;
+}
+
+.button,
+.iconButton,
+.doneButton,
+.downloadImageButton,
+.fileButton,
+.replaceImageButton,
+.resetImageButton,
+.textButton {
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-weight: 700;
+  gap: 8px;
+  justify-content: center;
+  line-height: 1;
+  min-height: 38px;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.button,
+.doneButton,
+.fileButton,
+.replaceImageButton,
+.resetImageButton,
+.textButton {
+  padding: 0 13px;
+}
+
+.iconButton {
+  background: var(--panel);
+  color: var(--text);
+  min-width: 38px;
+  padding: 0;
+}
+
+.downloadImageButton {
+  min-width: 38px;
+  padding: 0;
+}
+
+.activeIconButton {
+  background: var(--panel-strong);
+  color: var(--accent);
+}
+
+.toolGroup .iconButton {
+  border: 0;
+  border-radius: 0;
+}
+
+.button,
+.downloadImageButton,
+.fileButton,
+.replaceImageButton,
+.resetImageButton {
+  background: var(--panel);
+  color: var(--text);
+}
+
+.textButton {
+  background: transparent;
+  border-color: transparent;
+  color: var(--accent);
+}
+
+.headerCancelButton {
+  border-color: transparent;
+  margin-left: auto;
+}
+
+.doneButton,
+.fileButton {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.dangerButton {
+  color: var(--danger);
+}
+
+.button:hover:not(:disabled),
+.downloadImageButton:hover:not(:disabled),
+.iconButton:hover:not(:disabled),
+.replaceImageButton:hover:not(:disabled),
+.resetImageButton:hover:not(:disabled) {
+  background: var(--panel-strong);
+  border-color: #b7c0c8;
+}
+
+.textButton:hover:not(:disabled) {
+  background: rgba(15, 118, 110, 0.1);
+  border-color: transparent;
+}
+
+.headerCancelButton:hover:not(:disabled) {
+  border-color: transparent;
+}
+
+.doneButton:hover:not(:disabled),
+.fileButton:hover:not(:disabled) {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.button:disabled,
+.downloadImageButton:disabled,
+.iconButton:disabled,
+.doneButton:disabled,
+.fileButton:disabled,
+.replaceImageButton:disabled,
+.resetImageButton:disabled,
+.textButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+.sliderControl,
+.selectControl {
+  align-items: center;
+  color: var(--muted);
+  display: flex;
+  font-size: 0.86rem;
+  font-weight: 700;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sliderControl input {
+  accent-color: var(--accent);
+  inline-size: clamp(120px, 24vw, 230px);
+}
+
+.sliderControl output {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  min-width: 42px;
+}
+
+.selectControl select {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font: inherit;
+  min-height: 38px;
+  min-width: 110px;
+  padding: 0 10px;
+}
+
+@media (max-width: 680px) {
+  .shell {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  /* 모바일 viewport에서도 embedded shell은 workspace와 편집 toolbar row를 유지한다. */
+  .shell[data-ui="embedded"] {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .button,
+  .doneButton,
+  .fileButton {
+    flex: 1 1 auto;
+  }
+
+  .workspace {
+    padding: 10px;
+  }
+
+  .dropZone,
+  .waitingStage {
+    min-height: 52vh;
+  }
+
+  .toolbarSurface {
+    justify-content: flex-start;
+  }
+
+  .sliderControl,
+  .selectControl {
+    flex: 1 1 100%;
+  }
+
+  .sliderControl input,
+  .selectControl select {
+    flex: 1 1 auto;
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "cropProbeBeforeShrink": {
+    "x": 453.828125,
+    "y": 120.765625,
+    "width": 374.328125,
+    "height": 468.4375
+  },
+  "cropProbeAfterMr": {
+    "x": 452.890625,
+    "y": 121.109375,
+    "width": 187.25,
+    "height": 470.765625
+  },
+  "cropProbeAfterShrink": {
+    "x": 452.890625,
+    "y": 121.109375,
+    "width": 187.25,
+    "height": 235.046875
+  },
+  "imageProbeBeforeApply": {
+    "x": 452.890625,
+    "y": 121.109375,
+    "width": 374.1875,
+    "height": 468.765625
+  },
+  "imageProbeAfterApply": {
+    "x": 454.546875,
+    "y": 121.765625,
+    "width": 370.890625,
+    "height": 466.4375
+  },
+  "metadataSize": {
+    "width": 788,
+    "height": 991
+  },
+  "snapshot": {
+    "imageObject": {
+      "left": 635,
+      "top": 299,
+      "angle": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "originX": "center",
+      "originY": "center",
+      "flipX": false,
+      "flipY": false,
+      "width": 91,
+      "height": 114
+    },
+    "svgInitialAngle": 0,
+    "svgInitialFlipX": false,
+    "svgInitialFlipY": false,
+    "imageBoundingRect": {
+      "left": 589.5,
+      "top": 242,
+      "width": 91,
+      "height": 114
+    },
+    "cropInnerBounds": {
+      "left": 589.5,
+      "top": 241.99999999999997,
+      "width": 45.05227097034911,
+      "height": 56.67363185434606
+    },
+    "cropRegion": {
+      "left": 589.5,
+      "top": 241.99999999999997,
+      "width": 45.05227097034911,
+      "height": 56.67363185434606
+    },
+    "canvasZoom": 4.112105263157895,
+    "viewportTransform": [
+      4.112105263157895, 0, 0, 4.112105263157895, -1976.1868421052636,
+      -929.0194736842107
+    ],
+    "outputScale": 17.486085990517022,
+    "recordedAt": "2026-05-04T03:57:09.833Z"
+  },
+  "rawProbe": {
+    "width": 788,
+    "height": 991,
+    "scaleX": 1,
+    "scaleY": 1,
+    "left": 635,
+    "top": 300.5,
+    "originX": "center",
+    "originY": "center",
+    "angle": 0,
+    "flipX": false,
+    "flipY": false,
+    "boundingRect": {
+      "left": 241,
+      "top": -195,
+      "width": 788,
+      "height": 991
+    },
+    "childCount": 0,
+    "clipPath": null
+  },
+  "imgRasterAlpha": {
+    "width": 788,
+    "height": 991,
+    "bbox": {
+      "x0": 171,
+      "y0": 0,
+      "x1": 787,
+      "y1": 990
+    },
+    "bboxRatio": {
+      "x0": 0.217005076142132,
+      "y0": 0,
+      "x1": 0.998730964467005,
+      "y1": 0.9989909182643795
+    }
+  },
+  "imgRasterDark": {
+    "width": 788,
+    "height": 991,
+    "bbox": {
+      "x0": 171,
+      "y0": 0,
+      "x1": 787,
+      "y1": 990
+    },
+    "bboxRatio": {
+      "x0": 0.217005076142132,
+      "y0": 0,
+      "x1": 0.998730964467005,
+      "y1": 0.9989909182643795
+    }
+  },
+  "canvasRasterDark": {
+    "width": 370,
+    "height": 466,
+    "bbox": {
+      "x0": 81,
+      "y0": 0,
+      "x1": 369,
+      "y1": 465
+    },
+    "bboxRatio": {
+      "x0": 0.21891891891891893,
+      "y0": 0,
+      "x1": 0.9972972972972973,
+      "y1": 0.9978540772532188
+    }
+  },
+  "lowerCanvasRasterAlpha": {
+    "width": 1270,
+    "height": 598,
+    "bbox": {
+      "x0": 439,
+      "y0": 15,
+      "x1": 830,
+      "y1": 542
+    },
+    "bboxRatio": {
+      "x0": 0.34566929133858265,
+      "y0": 0.02508361204013378,
+      "x1": 0.6535433070866141,
+      "y1": 0.9063545150501672
+    }
+  },
+  "lowerCanvasRasterDark": {
+    "width": 1270,
+    "height": 598,
+    "bbox": {
+      "x0": 529,
+      "y0": 66,
+      "x1": 819,
+      "y1": 531
+    },
+    "bboxRatio": {
+      "x0": 0.41653543307086616,
+      "y0": 0.11036789297658862,
+      "x1": 0.6448818897637796,
+      "y1": 0.8879598662207357
+    }
+  }
+}

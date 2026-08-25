@@ -1,0 +1,13 @@
+**/.iframe-build.*
+**/.next
+**/.superpowers
+**/.turbo
+**/.worktrees
+**/build
+**/dist
+**/node_modules
+**/out
+**/playwright-report
+**/test-results
+**/*.md
+pnpm-lock.yaml

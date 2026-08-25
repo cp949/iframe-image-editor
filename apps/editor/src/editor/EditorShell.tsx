@@ -1,0 +1,218 @@
+import { useRef } from "react";
+import type { FabricEditorHandle } from "../fabric/fabricTypes";
+import { createNoopHandle } from "../protocol/useImageEditorProtocol";
+import { EditorProvider, useEditorState } from "../state/EditorProvider";
+import {
+  createEditorStateSnapshot,
+  type RouteMode,
+  type UiMode,
+} from "../state/editorState";
+import styles from "./EditorShell.module.css";
+import {
+  EditorHeader,
+  EditorToolbarFooter,
+  EditorWorkspace,
+} from "./EditorShellSections";
+import { useCropTransitions } from "./useCropTransitions";
+import { useEditorImageDownload } from "./useEditorImageDownload";
+import { useEditorImageExport } from "./useEditorImageExport";
+import { useEditorImagePreparation } from "./useEditorImagePreparation";
+import { useEditorProtocolBridge } from "./useEditorProtocolBridge";
+import { useEditorShellInputInteractions } from "./useEditorShellInputInteractions";
+import { createExportGuard } from "./exportGuard";
+
+type EditorShellProps = {
+  routeMode: RouteMode;
+  title?: string;
+  uiMode?: UiMode;
+};
+
+export function EditorShell({
+  routeMode,
+  title,
+  uiMode = "standalone",
+}: EditorShellProps) {
+  return (
+    <EditorProvider routeMode={routeMode} uiMode={uiMode}>
+      <EditorWorkbench title={title} />
+    </EditorProvider>
+  );
+}
+
+function EditorWorkbench({ title }: { title?: string }) {
+  const { state, dispatch } = useEditorState();
+  const fabricEditorRef = useRef<FabricEditorHandle>(null);
+  const exportGuardRef = useRef(createExportGuard({ dispatch }));
+
+  const snapshot = createEditorStateSnapshot(state);
+  const hasImage = snapshot.hasImage;
+  const canApply = snapshot.canApply;
+  const isExporting = snapshot.isExporting;
+  const canUseHeaderActions = state.editorMode === "edit";
+  // embedded mode는 host가 shell chrome(title/Apply/Cancel/file 입력)을 소유한다.
+  // standalone과 분기되는 모든 렌더 결정(헤더/푸터 부재, host 입력 대기 workspace)을
+  // 단일 boolean으로 묶어 아래 JSX 분기와 의도가 일치하게 한다.
+  const isEmbedded = state.uiMode === "embedded";
+
+  // snapshot ref — orchestration callbacks가 동기로 최신 snapshot을 읽는 데 사용한다
+  const snapshotRef = useRef(snapshot);
+  snapshotRef.current = snapshot;
+  const stateRef = useRef(state);
+  stateRef.current = state;
+
+  // protocol handle ref — orchestration 및 async callback에서 최신 handle을 참조한다.
+  // 선언을 orchestration 생성보다 먼저 두어 deps 객체 초기값으로 사용한다.
+  const protocolHandleRef = useRef(createNoopHandle());
+
+  const {
+    createCropLoadKey,
+    generationSeqRef,
+    handleFabricImageLoadFailed,
+    handleFabricImageReady,
+    imageRequestSeqRef,
+    invalidateEditorWork,
+    loadFile,
+    loadPastedFile,
+    waitForImageReadyForExport,
+  } = useEditorImagePreparation({
+    dispatch,
+    exportGuard: exportGuardRef.current,
+    fabricEditorRef,
+    protocolHandleRef,
+    stateRef,
+  });
+
+  const { requestResultFromUi } = useEditorImageExport({
+    canApply,
+    exportGuard: exportGuardRef.current,
+    fabricEditorRef,
+    generationSeqRef,
+    imageRequestSeqRef,
+    isExporting,
+    protocolHandleRef,
+    state,
+  });
+  const { requestDownloadFromUi } = useEditorImageDownload({
+    canApply,
+    exportGuard: exportGuardRef.current,
+    fabricEditorRef,
+    generationSeqRef,
+    imageRequestSeqRef,
+    isExporting,
+    state,
+  });
+
+  const { runCancelEditing } = useEditorProtocolBridge({
+    dispatch,
+    exportGuard: exportGuardRef.current,
+    fabricEditorRef,
+    generationSeqRef,
+    invalidateEditorWork,
+    protocolHandleRef,
+    snapshot,
+    snapshotRef,
+    state,
+    stateRef,
+    waitForImageReadyForExport,
+  });
+
+  const { handleApplyCrop, handleCancelCrop, handleEnterCrop } =
+    useCropTransitions({
+      createCropLoadKey,
+      dispatch,
+      exportGuard: exportGuardRef.current,
+      fabricEditorRef,
+      protocolHandleRef,
+      stateRef,
+    });
+
+  const {
+    handleCancelClick,
+    handleDragEnter,
+    handleDragLeave,
+    handleDragOver,
+    handleDrop,
+    handleFileChange,
+    isDragging,
+    touchEdit,
+  } = useEditorShellInputInteractions({
+    canOperateCropShortcuts: snapshot.canCancelCrop,
+    dispatch,
+    exportGuard: exportGuardRef.current,
+    handleApplyCrop,
+    handleCancelCrop,
+    loadFile,
+    loadPastedFile,
+    runCancelEditing,
+    state,
+    stateRef,
+  });
+
+  return (
+    <main
+      className={styles.shell}
+      data-dirty={snapshot.isDirty ? "true" : "false"}
+      data-route={state.routeMode}
+      data-ui={state.uiMode}
+    >
+      {!isEmbedded ? (
+        <EditorHeader
+          canApply={canApply}
+          canUseHeaderActions={canUseHeaderActions}
+          isExporting={isExporting}
+          onCancelClick={handleCancelClick}
+          onRequestResult={() => void requestResultFromUi()}
+          title={title}
+        />
+      ) : null}
+
+      <EditorWorkspace
+        dispatch={dispatch}
+        fabricEditorRef={fabricEditorRef}
+        hasImage={hasImage}
+        isDragging={isDragging}
+        isEmbedded={isEmbedded}
+        isExporting={isExporting}
+        onDragEnter={handleDragEnter}
+        onDragLeave={handleDragLeave}
+        onDragOver={handleDragOver}
+        onDrop={handleDrop}
+        onFabricImageLoadFailed={handleFabricImageLoadFailed}
+        onFabricImageReady={handleFabricImageReady}
+        onFileChange={handleFileChange}
+        onDownloadImage={() => {
+          void requestDownloadFromUi().catch(() => undefined);
+        }}
+        onResetImage={() => dispatch({ type: "image/reset" })}
+        onTouchEdit={touchEdit}
+        state={state}
+      />
+
+      {state.status === "error" && hasImage && state.error ? (
+        <p className={styles.errorMessage}>{state.error.message}</p>
+      ) : null}
+
+      <output data-testid="current-image-metadata" hidden>
+        {state.image
+          ? JSON.stringify({
+              src: state.image.src,
+              width: state.image.width,
+              height: state.image.height,
+              vectorSource: state.image.vectorSource ?? null,
+            })
+          : ""}
+      </output>
+
+      <EditorToolbarFooter
+        disabled={!hasImage || state.status !== "ready"}
+        fabricEditorRef={fabricEditorRef}
+        isExporting={isExporting}
+        mode={state.editorMode}
+        onApplyCrop={() => void handleApplyCrop()}
+        onCancelCrop={handleCancelCrop}
+        onEnterCrop={handleEnterCrop}
+        onTouchEdit={touchEdit}
+      />
+    </main>
+  );
+}

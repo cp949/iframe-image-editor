@@ -1,0 +1,32 @@
+{
+  "name": "@iframe-image-editor/host-test",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite --port 3320 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --port 3320 --strictPort",
+    "check-types": "tsc --noEmit",
+    "test": "vitest run tests/unit --passWithNoTests",
+    "test:e2e": "playwright test --pass-with-no-tests",
+    "test:e2e:preview": "PLAYWRIGHT_SERVER_MODE=preview playwright test tests/e2e/host-integration.spec.ts --project=chromium --grep 'host shell이 editor iframe을 띄우고 controller-status가 ready 완료가 된다'"
+  },
+  "dependencies": {
+    "@cp949/iframecall": "^0.2.1",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.59.1",
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "^26.3.0",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
+    "@vitejs/plugin-react": "^6.1.0",
+    "happy-dom": "^20.11.6",
+    "typescript": "6.0.3",
+    "vite": "^8.2.2",
+    "vitest": "^4.1.11"
+  }
+}
