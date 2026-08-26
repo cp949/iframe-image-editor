@@ -1,7 +1,9 @@
 import eslint from "@eslint/js";
+import eslintConfigPrettier from "eslint-config-prettier";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
+import turboPlugin from "eslint-plugin-turbo";
 import { defineConfig, globalIgnores } from "eslint/config";
 import tseslint from "typescript-eslint";
 
@@ -24,6 +26,22 @@ export default defineConfig([
   reactHooks.configs.flat.recommended,
   jsxA11y.flatConfigs.recommended,
   {
+    plugins: {
+      turbo: turboPlugin,
+    },
+    rules: {
+      "turbo/no-undeclared-env-vars": [
+        "warn",
+        {
+          allowList: [
+            "^BASE_URL$",
+            "^PLAYWRIGHT_(EDITOR_BASE_PATH|SERVER_MODE)$",
+          ],
+        },
+      ],
+    },
+  },
+  {
     settings: { react: { version: "detect" } },
     rules: {
       "@typescript-eslint/no-unused-vars": [
@@ -37,4 +55,5 @@ export default defineConfig([
       "react-hooks/set-state-in-effect": "off",
     },
   },
+  eslintConfigPrettier,
 ]);

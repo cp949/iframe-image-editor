@@ -15,6 +15,8 @@ Fabric 기반 이미지 에디터 워크스페이스입니다. Vite iframe 앱�
 - 포맷: Prettier
 - 테스트: Vitest, Playwright
 
+ESLint는 `9.39.5`로 고정한다. ESLint 10에서는 현재 사용하는 `eslint-plugin-react@7.37.5`가 제거된 rule context API를 호출해 lint가 실패하며, `eslint-plugin-react`와 `eslint-plugin-jsx-a11y`의 공식 peer 범위도 ESLint 10을 포함하지 않는다. 두 플러그인이 ESLint 10을 공식 지원하고 전체 lint가 통과할 때 업그레이드를 다시 검토한다.
+
 ## 워크스페이스
 
 - `apps/editor`: 실제 Image Editor iframe 앱
