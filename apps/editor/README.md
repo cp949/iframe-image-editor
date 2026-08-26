@@ -17,7 +17,7 @@ production syntax/CSS target: Chrome 75
 현재 자동 검증: 최신 Chromium/WebKit 및 모바일 에뮬레이션
 실제 Chrome 75 지원: 미검증
 
-Chrome 75 대응 계층, Fabric polyfill 결정과 후속 `iframe-*` 프로젝트 적용 기준은 [`BROWSER-SUPPORT.md`](../../BROWSER-SUPPORT.md)를 따른다.
+Chrome 75 대응 계층과 Fabric polyfill 결정은 [`BROWSER-SUPPORT.md`](../../docs/browser-support/BROWSER-SUPPORT.md), 후속 `iframe-*` 프로젝트의 기술 선택 기준은 [`LEGACY-BROWSER-GUIDE.md`](../../docs/browser-support/LEGACY-BROWSER-GUIDE.md)를 따른다.
 
 ## iframe 정적 배포 빌드
 

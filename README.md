@@ -31,7 +31,7 @@ production syntax/CSS target: Chrome 75
 현재 자동 검증: 최신 Chromium/WebKit 및 모바일 에뮬레이션
 실제 Chrome 75 지원: 미검증
 
-문법 변환, runtime API 감사, 선택적 polyfill, 실제 브라우저 gate를 포함한 대응 구조와 후속 `iframe-*` 프로젝트 적용 기준은 [BROWSER-SUPPORT.md](BROWSER-SUPPORT.md)를 따른다.
+문법 변환, runtime API 감사, 선택적 polyfill과 실제 브라우저 gate를 포함한 이 프로젝트의 대응은 [BROWSER-SUPPORT.md](docs/browser-support/BROWSER-SUPPORT.md), 후속 `iframe-*` 프로젝트의 기술 선택 기준은 [LEGACY-BROWSER-GUIDE.md](docs/browser-support/LEGACY-BROWSER-GUIDE.md)를 따른다.
 
 ## 문서 안내
 
@@ -40,7 +40,8 @@ production syntax/CSS target: Chrome 75
 - [FEATURES.md](FEATURES.md): 현재 제품이 제공하는 기능과 특성 요약
 - [INTEGRATION.md](INTEGRATION.md): 외부 host 앱이 editor iframe을 붙이는 절차와 예제
 - [FIXTURES.md](FIXTURES.md): fixture 추가 위치, 라이선스, 테스트 연결 정책
-- [BROWSER-SUPPORT.md](BROWSER-SUPPORT.md): Chrome 75 대응 구조, dependency 감사, polyfill 결정과 재사용 체크리스트
+- [LEGACY-BROWSER-GUIDE.md](docs/browser-support/LEGACY-BROWSER-GUIDE.md): 후속 iframe의 최소 브라우저 결정과 기술 선택 지침
+- [BROWSER-SUPPORT.md](docs/browser-support/BROWSER-SUPPORT.md): iframe-image-editor의 Chrome 75 대응, dependency 감사와 polyfill 결정
 - [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md): 상용 공개 직전 검증 항목과 deferred 추적
 
 ## 빠른 시작

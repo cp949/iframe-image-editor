@@ -17,7 +17,8 @@ host가 shell을 소유하고, editor iframe은 canvas, crop, image export에 �
 - fixture 추가/변경 정책: `FIXTURES.md`
 - 공개 전 검증 기준: `RELEASE_CHECKLIST.md`
 - 도메인 용어집: `CONTEXT.md`
-- 브라우저 호환성 계약: `BROWSER-SUPPORT.md`
+- 레거시 브라우저 기술 선택 지침: `docs/browser-support/LEGACY-BROWSER-GUIDE.md`
+- 브라우저 호환성 계약: `docs/browser-support/BROWSER-SUPPORT.md`
 
 ## 주석 규칙
 

@@ -52,7 +52,7 @@
 
 ## 4. E2E — editor
 
-editor playwright project 4종 전체 gate는 Task 7 fix round 1에서 440개를 실행해 **411 passed / 29 skipped**로 완료했다. skip은 [`apps/editor/README.md`](apps/editor/README.md) `Cross-browser CI matrix (RM-081)` 절의 기존 (a)/(b) 분류만 해당한다.
+editor playwright project 4종 전체 gate는 2026-08-25 전체 E2E 재측정에서 440개를 실행해 **411 passed / 29 skipped**로 완료했다. skip은 [`apps/editor/README.md`](apps/editor/README.md) `Cross-browser CI matrix (RM-081)` 절의 기존 (a)/(b) 분류만 해당한다.
 
 | 항목 | 명령 | 대상 | 기대 결과 | 증거 | 상태 | 비고 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -74,7 +74,7 @@ browser binary 사전 설치(WebKit 포함): `pnpm --filter @iframe-image-editor
 
 ## 5. E2E — host-test
 
-host-test playwright project 4종은 Task 7에서 **64 passed / 0 skipped** (16 test × 4 project)로 재측정했다. spec 그룹별 상세는 [`apps/host-test/README.md`](apps/host-test/README.md) `Cross-browser CI matrix (RM-081)` 절을 인용한다.
+host-test playwright project 4종은 2026-08-25 전체 E2E 재측정에서 **64 passed / 0 skipped** (16 test × 4 project)를 기록했다. spec 그룹별 상세는 [`apps/host-test/README.md`](apps/host-test/README.md) `Cross-browser CI matrix (RM-081)` 절을 인용한다.
 
 | 항목 | 명령 | 대상 | 기대 결과 | 증거 | 상태 | 비고 |
 | --- | --- | --- | --- | --- | --- | --- |
