@@ -112,6 +112,18 @@ export function validateImageEditorCommandArgs(
     return null;
   }
 
+  if (command === "getStateSnapshot") {
+    if (args.length !== 0) {
+      return createEditorProtocolError(
+        "invalid_args",
+        "getStateSnapshot takes no arguments",
+        { command },
+      );
+    }
+
+    return null;
+  }
+
   if (command === "cancel") {
     if (args.length !== 0) {
       return createEditorProtocolError(

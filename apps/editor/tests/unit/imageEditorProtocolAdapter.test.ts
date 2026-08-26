@@ -173,6 +173,15 @@ describe("검증된 Image Editor command 생성", () => {
         height: 100,
         mimeType: "image/png" as const,
       }),
+      getStateSnapshot: vi.fn(async () => ({
+        canApply: true,
+        canCancelCrop: false,
+        errorCode: null,
+        hasImage: true,
+        isDirty: false,
+        isLoading: false,
+        mode: "edit" as const,
+      })),
       cancel: vi.fn().mockResolvedValue(undefined),
     };
   }
@@ -198,6 +207,36 @@ describe("검증된 Image Editor command 생성", () => {
         ) => Promise<unknown>
       )("extra"),
     ).rejects.toMatchObject({ code: "invalid_args" });
+  });
+
+  it("현재 편집 상태를 인자 없이 조회한다", async () => {
+    const callbacks = makeCallbacks();
+    const commands = createValidatedImageEditorCommands(callbacks);
+
+    await expect(commands.getStateSnapshot()).resolves.toEqual({
+      canApply: true,
+      canCancelCrop: false,
+      errorCode: null,
+      hasImage: true,
+      isDirty: false,
+      isLoading: false,
+      mode: "edit",
+    });
+    expect(callbacks.getStateSnapshot).toHaveBeenCalledTimes(1);
+  });
+
+  it("현재 상태 조회에 인자가 전달되면 invalid_args로 거절한다", async () => {
+    const callbacks = makeCallbacks();
+    const commands = createValidatedImageEditorCommands(callbacks);
+
+    await expect(
+      (
+        commands.getStateSnapshot as unknown as (
+          ...args: unknown[]
+        ) => Promise<unknown>
+      )("unexpected"),
+    ).rejects.toMatchObject({ code: "invalid_args" });
+    expect(callbacks.getStateSnapshot).not.toHaveBeenCalled();
   });
 
   it("유효한 updateImage string은 callback을 호출한다", async () => {

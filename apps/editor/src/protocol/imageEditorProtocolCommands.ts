@@ -7,6 +7,7 @@ import type { IframeHelper } from "@cp949/iframecall/iframe";
 import { validateImageEditorCommandArgs } from "./imageEditorIframecallAdapter";
 import type {
   EditorImageResult,
+  EditorStateChangedPayload,
   ImageEditorCommands,
   ImageEditorNotifications,
   ProtocolCropAspectRatio,
@@ -21,6 +22,7 @@ export type ImageEditorProtocolCommands = {
   readonly setCropAspectRatios: (ratios: ProtocolCropAspectRatio[]) => void;
   readonly setImageMaxLength: (maxLength: number) => void;
   readonly requestImageResult: () => Promise<EditorImageResult>;
+  readonly getStateSnapshot: () => Promise<EditorStateChangedPayload>;
   // host의 외부 Cancel 버튼이 호출하는 cancel command callback.
   // standalone Cancel 버튼과 같은 invalidation helper를 공유하도록 EditorShell이 주입한다.
   readonly cancel: () => Promise<void>;
@@ -35,6 +37,15 @@ const DEFAULT_IMAGE_EDITOR_PROTOCOL_COMMANDS: ImageEditorProtocolCommands = {
     width: 0,
     height: 0,
     mimeType: "image/png",
+  }),
+  getStateSnapshot: async () => ({
+    mode: "edit",
+    hasImage: false,
+    isDirty: false,
+    isLoading: false,
+    canApply: false,
+    canCancelCrop: false,
+    errorCode: null,
   }),
   // 주입 전 noop. EditorShell이 mount되면 실제 cancel helper로 교체된다.
   cancel: async () => {},
@@ -73,6 +84,9 @@ export function createValidatedImageEditorCommands(
       if (command === "requestImageResult") {
         return callbacks.requestImageResult();
       }
+      if (command === "getStateSnapshot") {
+        return callbacks.getStateSnapshot();
+      }
       if (command === "cancel") {
         return callbacks.cancel();
       }
@@ -92,6 +106,9 @@ export function createValidatedImageEditorCommands(
     requestImageResult: makeWrapper(
       "requestImageResult",
     ) as ImageEditorCommands["requestImageResult"],
+    getStateSnapshot: makeWrapper(
+      "getStateSnapshot",
+    ) as ImageEditorCommands["getStateSnapshot"],
     cancel: makeWrapper("cancel") as ImageEditorCommands["cancel"],
   };
 }
@@ -149,6 +166,17 @@ export class ImageEditorCommandsImpl implements ImageEditorCommands {
     );
     if (validationError !== null) throw validationError;
     return this.callbacksRef.current.requestImageResult();
+  }
+
+  async getStateSnapshot(
+    ...args: unknown[]
+  ): Promise<EditorStateChangedPayload> {
+    const validationError = validateImageEditorCommandArgs(
+      "getStateSnapshot",
+      args,
+    );
+    if (validationError !== null) throw validationError;
+    return this.callbacksRef.current.getStateSnapshot();
   }
 
   async cancel(...args: unknown[]): Promise<void> {

@@ -166,11 +166,21 @@ const { iframeRef, controller, status } =
 />;
 ```
 
-`status === "ready"` 이후 이미지 data URL, SVG XML 또는 HTTP(S) 절대 URL을 전달하고 결과를 요청할 수 있습니다.
+Host command는 기존 `updateImage`, `setCropAspectRatios`, `setImageMaxLength`, `requestImageResult`, `cancel`과 `getStateSnapshot`을 포함해 6개다. transport ready 직후에는 `getStateSnapshot`을 호출해 7-field `EditorStateChangedPayload`의 권위 초기 상태를 읽고, 그 뒤 상태 변화는 `stateChanged` notification으로 반영한다. `getStateSnapshot`은 인자를 받지 않으며 이미지 binary나 data URL을 반환하지 않는다.
+
+`stateChanged`는 replay를 제공하지 않고 revision/ack도 없다. `getStateSnapshot`을 지원하지 않는 오래된 editor는 protocol failure로 처리하며, 다른 조회 경로로 fallback하지 않는다.
 
 ```ts
+await controller.ready;
+const initialState = await controller.invoke("getStateSnapshot", []);
+
+if (initialState.canApply && !initialState.isLoading) {
+  const result = await controller.invoke("requestImageResult", []);
+  console.log(result.width, result.height, result.mimeType);
+}
+
+const imageSource = "https://example.com/photo.png";
 await controller.invoke("updateImage", [imageSource]);
-const result = await controller.invoke("requestImageResult", []);
 ```
 
 `result`에는 SVG 또는 PNG data URL과 `width`, `height`, `mimeType`이 들어 있습니다. wildcard origin은 사용하지 않습니다. 전체 protocol type, notification, error 처리, React가 아닌 host의 factory 사용법은 [INTEGRATION.md](INTEGRATION.md)를 따릅니다.

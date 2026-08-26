@@ -46,6 +46,8 @@ export type ImageEditorCommands = {
   setCropAspectRatios(ratios: ProtocolCropAspectRatio[]): Promise<void>;
   setImageMaxLength(maxLength: number): Promise<void>;
   requestImageResult(): Promise<EditorImageResult>;
+  // transport ready 뒤 stateChanged 반영의 기준이 되는 권위 초기 상태를 조회한다.
+  getStateSnapshot(): Promise<EditorStateChangedPayload>;
   // host → iframe 취소 command. iframe → host `cancel` notify와는 방향과 의미가 다르다.
   // host가 외부 Cancel 버튼으로 취소를 요청하고, iframe은 invalidation 후 cancel notify로 결과를 알린다.
   cancel(): Promise<void>;

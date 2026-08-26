@@ -2,6 +2,7 @@
 // EditorShell은 이 factory를 refs로 연결해 사용하며, 단위 테스트는 deps를 mock으로 주입한다.
 
 import type { ProtocolCropAspectRatio } from "../protocol/types";
+import { createStateChangedPayload } from "../protocol/messages";
 import type {
   OrchestrationCommands,
   OrchestrationDeps,
@@ -52,6 +53,7 @@ export function createEditorProtocolOrchestration(
     setCropAspectRatios,
     setImageMaxLength,
     requestImageResult: exporter.requestImageResult,
+    getStateSnapshot: async () => createStateChangedPayload(deps.getSnapshot()),
     cancel,
   };
 }

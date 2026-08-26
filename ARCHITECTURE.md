@@ -58,7 +58,7 @@ Nexus 배포는 이 repo 안에서 API, error model, lifecycle, typing이 충분
 
 ## Public Contract
 
-### Host → iframe commands (5종)
+### Host → iframe commands (6종)
 
 | Command | 설명 |
 |---------|------|
@@ -66,6 +66,7 @@ Nexus 배포는 이 repo 안에서 API, error model, lifecycle, typing이 충분
 | `setCropAspectRatios` | crop ratio 목록 갱신 |
 | `setImageMaxLength` | export output 최대 변 길이 설정 |
 | `requestImageResult` | host 주도 export 요청 |
+| `getStateSnapshot` | 권위 초기 editor 상태 조회 |
 | `cancel` | host 주도 취소 |
 
 ### Iframe → host notifies (6종)
@@ -79,7 +80,7 @@ Nexus 배포는 이 repo 안에서 API, error model, lifecycle, typing이 충분
 | `cancel` | iframe이 cancel invalidation 완료 |
 | `terminated` | editor가 더 이상 command를 처리할 수 없는 상태 |
 
-host는 `DOMContentLoaded`만으로 editor가 통신 가능하다고 판단하지 않는다. `ready` notify 이후 command를 허용한다. `terminated` 이후에는 새 request를 보내지 않는다.
+host는 `DOMContentLoaded`만으로 editor가 통신 가능하다고 판단하지 않는다. `ready` notify(`protocolVersion: 1`) 이후 command를 허용하고, 즉시 인자 없는 `getStateSnapshot()`으로 7-field `EditorStateChangedPayload`의 권위 초기 상태를 읽는다. 그 뒤 상태 변화는 `stateChanged` notification으로 반영한다. `getStateSnapshot`은 이미지 binary나 data URL을 반환하지 않는다. `stateChanged` replay와 revision/ack는 제공하지 않으며, 이 명령이 없는 오래된 editor는 protocol failure로 처리하고 fallback하지 않는다. `terminated` 이후에는 새 request를 보내지 않는다.
 
 `requestImageResult` 성공은 response value만 반환하고 `imageResult` notify를 중복 전송하지 않는다. `imageResult` notify는 iframe 주도 export(UI Done)가 성공했을 때만 보낸다.
 

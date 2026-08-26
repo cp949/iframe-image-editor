@@ -218,6 +218,9 @@ export function MockParentApp() {
   );
   const [protocolStatus, setProtocolStatus] = useState("mounting");
 
+  // controller 준비 전 command 호출을 막아 iframecall queue 의존을 UI에 노출하지 않는다.
+  const isProtocolReady = protocolStatus === "ready";
+
   const nextIframeSrc = useMemo(() => {
     if (typeof window === "undefined") return undefined;
     const parentOrigin = window.location.origin;
@@ -341,11 +344,18 @@ export function MockParentApp() {
     };
   }, [appendLog, nextIframeSrc]);
 
-  const selectMode = useCallback((nextMode: Mode) => {
-    setMode(nextMode);
-    setLogs([]);
-    setLatestResult(null);
-  }, []);
+  const selectMode = useCallback(
+    (nextMode: Mode) => {
+      // 새 iframe lifecycle이 effect를 시작하기 전에도 command UI를 즉시 잠근다.
+      if (nextMode !== mode) {
+        setProtocolStatus("mounting");
+      }
+      setMode(nextMode);
+      setLogs([]);
+      setLatestResult(null);
+    },
+    [mode],
+  );
 
   const callUpdateImage = useCallback(async () => {
     try {
@@ -500,6 +510,20 @@ export function MockParentApp() {
     }
   }, [appendLog]);
 
+  // 현재 editor 상태만 JSON으로 기록해 host가 response 값을 직접 확인할 수 있게 한다.
+  const callGetStateSnapshot = useCallback(async () => {
+    try {
+      const snapshot = await controllerRef.current?.invoke(
+        "getStateSnapshot",
+        [],
+      );
+      if (!snapshot) return;
+      appendLog(`getStateSnapshot ${JSON.stringify(snapshot)}`);
+    } catch (error) {
+      appendLog(`invoke getStateSnapshot error ${JSON.stringify(error)}`);
+    }
+  }, [appendLog]);
+
   const callCancel = useCallback(async () => {
     try {
       await controllerRef.current?.invoke("cancel", []);
@@ -627,6 +651,15 @@ export function MockParentApp() {
             type="button"
           >
             setImageMaxLength512
+          </button>
+          <button
+            data-testid="command-get-state-snapshot"
+            disabled={!isProtocolReady}
+            onClick={() => void callGetStateSnapshot()}
+            style={styles.button}
+            type="button"
+          >
+            Get state snapshot
           </button>
           <button
             data-testid="command-request-result"

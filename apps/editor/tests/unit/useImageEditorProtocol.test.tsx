@@ -41,6 +41,15 @@ function buildTestComponent(store: ReturnType<typeof createHandleStore>) {
       height: 10,
       mimeType: "image/png",
     }),
+    getStateSnapshot: vi.fn().mockResolvedValue({
+      mode: "edit",
+      hasImage: false,
+      isDirty: false,
+      isLoading: false,
+      canApply: false,
+      canCancelCrop: false,
+      errorCode: null,
+    }),
     cancel: vi.fn().mockResolvedValue(undefined),
   };
 

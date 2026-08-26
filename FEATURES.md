@@ -25,9 +25,10 @@
 ## Host Integration
 
 - Host와 iframe은 `@cp949/iframecall`을 통해 typed command/notification으로 통신한다.
-- Host command는 `updateImage`, `setCropAspectRatios`, `setImageMaxLength`, `requestImageResult`, `cancel`을 제공한다.
+- Host command는 `updateImage`, `setCropAspectRatios`, `setImageMaxLength`, `requestImageResult`, `getStateSnapshot`, `cancel` 6개를 제공한다.
 - Iframe notification은 `ready`, `stateChanged`, `imageResult`, `error`, `cancel`, `terminated` lifecycle을 host가 관찰할 수 있게 한다.
-- `stateChanged`는 host UI가 Apply 활성화, loading, crop cancel 가능 여부, lifecycle error code를 판단하는 데 필요한 공개 상태만 노출한다.
+- Host는 `ready`(`protocolVersion: 1`) 뒤 인자 없는 `getStateSnapshot`으로 7-field 권위 초기 상태를 읽고, 이후 `stateChanged` notification으로 상태를 반영한다. snapshot은 이미지 binary나 data URL을 반환하지 않는다.
+- `stateChanged` replay와 revision/ack는 제공하지 않는다. `getStateSnapshot`을 지원하지 않는 오래된 editor는 protocol failure로 처리하며 fallback은 없다.
 
 ## Image Pipeline
 

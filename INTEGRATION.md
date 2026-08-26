@@ -112,6 +112,7 @@ export type ImageEditorCommands = {
   setCropAspectRatios(ratios: ProtocolCropAspectRatio[]): Promise<void>;
   setImageMaxLength(maxLength: number): Promise<void>;
   requestImageResult(): Promise<EditorImageResult>;
+  getStateSnapshot(): Promise<EditorStateChangedPayload>;
   cancel(): Promise<void>;
 };
 
@@ -177,7 +178,7 @@ factory API의 자세한 세부사항은 [@cp949/iframecall npm](https://www.npm
 
 ## 4. Public command 호출
 
-editor는 5개 public command를 노출한다.
+editor는 6개 public command를 노출한다.
 
 | Command | 설명 | 주요 인자 |
 |---------|------|-----------|
@@ -185,20 +186,41 @@ editor는 5개 public command를 노출한다.
 | `setCropAspectRatios` | crop ratio 목록 갱신 | `ratios: ProtocolCropAspectRatio[]` |
 | `setImageMaxLength` | export output 최대 변 길이 설정 | `maxLength: number` (픽셀) |
 | `requestImageResult` | host 주도 export 요청 | (없음) |
+| `getStateSnapshot` | 권위 초기 editor 상태 조회 | (없음) |
 | `cancel` | host 주도 취소 | (없음) |
 
 모든 `controller.invoke()`는 Promise를 반환한다.
 
 ```typescript
 // 모든 controller.invoke()는 Promise를 반환한다
+await controller.ready;
+const initialState = await controller.invoke("getStateSnapshot", []);
+console.log(initialState.mode, initialState.canApply, initialState.isLoading);
 await controller.invoke("updateImage", ["data:image/png;base64,..."]);
 await controller.invoke("updateImage", ["<svg xmlns=\"http://www.w3.org/2000/svg\" ...>"]);
 await controller.invoke("updateImage", ["https://example.com/photo.png"]);
 await controller.invoke("setCropAspectRatios", [[{ key: "1:1", ratio: 1 }]]);
 await controller.invoke("setImageMaxLength", [1024]);
 const result = await controller.invoke("requestImageResult", []);
+console.log(result.width, result.height, result.mimeType);
 await controller.invoke("cancel", []);
 ```
+
+**초기 상태 조회 순서**
+
+host는 transport ready 뒤 `getStateSnapshot()`을 호출해 7-field `EditorStateChangedPayload`의 권위 초기 상태를 읽는다. 이후 상태 변화는 `stateChanged` notification으로 반영한다.
+
+```typescript
+await controller.ready;
+const initialState = await controller.invoke("getStateSnapshot", []);
+
+if (initialState.canApply && !initialState.isLoading) {
+  const result = await controller.invoke("requestImageResult", []);
+  console.log(result.width, result.height, result.mimeType);
+}
+```
+
+`getStateSnapshot`은 인자를 받지 않으며 이미지 binary나 data URL을 반환하지 않는다. `stateChanged`는 replay를 제공하지 않고 revision/ack도 제공하지 않는다. 이 명령을 지원하지 않는 오래된 editor는 host가 protocol failure로 처리하며, fallback은 제공하지 않는다.
 
 `updateImage`의 문자열 입력은 data URL, SVG XML 문자열, HTTP(S) 절대 URL을 지원한다. relative URL/path와 로컬 파일시스템 경로는 public contract가 아니다. cross-origin HTTP(S) URL은 서버 CORS 정책에 따라 실패할 수 있다. HTTP(S) URL은 응답 MIME과 앞부분 byte로 format을 판정하며, SVG로 판정되면 원본 본문을 SVG data URL로 감싸 sanitize/compat 및 vectorSource 보존 pipeline을 통과한다. 그 밖의 URL 입력은 editor 내부에서 PNG data URL로 정규화한 뒤 로드한다.
 
@@ -302,7 +324,7 @@ editor가 외부에 노출하는 error code는 총 6종이며, 채널에 따라 
 | `image_decode_failed` | lifecycle & state | 이미지 decode 실패 | 알 수 없는 미디어 타입·손상된 파일·SVG XML parse 실패 |
 | `image_too_large` | lifecycle & state | 크기 제한 초과 | 입력 byte > 20 MB, URL 정규화 결과 byte > 20 MB, 또는 decoded pixel > 24 MP |
 | `export_failed` | lifecycle & state | export 도중 실패 | canvas rasterize·encode 단계 오류 |
-| `invalid_args` | command response 전용 | command 인자 검증 실패 | `setCropAspectRatios`에 빈 배열·잘못된 shape 전달 |
+| `invalid_args` | command response 전용 | command 인자 검증 실패 | `setCropAspectRatios`에 빈 배열·잘못된 shape 전달, `getStateSnapshot`에 인자 전달 |
 | `not_applicable` | command response 전용 | command를 실행할 수 없는 상태 | `canApply: false`인 상태에서 `requestImageResult` 호출 |
 
 > `unsupported_format`은 public protocol code가 아니다. 알 수 없는 미디어 타입은 decode를 시도하고 실패 시 `image_decode_failed`로 통일된다.
@@ -364,7 +386,7 @@ controller.onNotificationFromIframe("error", (payload) => {
 | `image_decode_failed` | 알 수 없는 미디어 타입 / 손상된 binary / SVG XML parse 실패 / EXIF 정규화 실패 등 decode 계열 실패 | 이미지를 불러오지 못했습니다. | 다른 파일이나 다른 형식을 시도해 주세요. | toast | §6.3 후보 다듬음: §6.3가 트리거별로 "이미지를 열 수 없습니다"/"지원하지 않는 형식입니다" 두 본문을 가지나 본 카탈로그는 한 본문으로 통합 |
 | `image_too_large` | 입력 byte 20 MB 초과, URL 정규화 결과 byte 20 MB 초과, 또는 decoded pixel 24 MP 초과 | 이미지가 너무 큽니다. | 더 작은 이미지로 다시 시도해 주세요. | toast | §6.3 그대로 승계 |
 | `export_failed` | canvas rasterize/encode 단계 실패 또는 crop apply 결과 생성 실패 | 내보내기에 실패했습니다. | 잠시 후 다시 시도해 주세요. | toast | §6.3 그대로 승계 |
-| `invalid_args` | command 인자 형식/값 검증 실패(5개 command 모두 가능) | (사용자 노출 권장 안 함) | host 자체 진단 로그로 처리 | silent | §6.3 미수록(image pipeline 거절 외 표면). host 개발자 점검 대상 — 사용자에게 노출하지 않는다 |
+| `invalid_args` | command 인자 형식/값 검증 실패(6개 command 모두 가능) | (사용자 노출 권장 안 함) | host 자체 진단 로그로 처리 | silent | §6.3 미수록(image pipeline 거절 외 표면). host 개발자 점검 대상 — 사용자에게 노출하지 않는다 |
 | `not_applicable` | `updateImage` superseded 또는 `requestImageResult`가 현재 상태에서 불가 | (사용자 노출 권장 안 함) | host 진단 로그 또는 무시 | silent | §6.3 미수록(image pipeline 거절 외 표면). 정상 race condition — 사용자에게 노출하지 않는다 |
 | (SVG sanitize-success) | SVG 위험 요소(script / event handler / 외부 reference / `foreignObject` / animation) 제거 후 load 성공 | (editor 표면 없음, host 자체 정책) | (editor 표면 없음, host 자체 정책) | silent | editor가 별도 notify를 발행하지 않음. host가 필요 시 자체 안내 |
 | (`image_too_large` export-side downscale) | `setImageMaxLength`로 출력 상한 설정 시 export 결과를 자동 축소 | (editor 표면 없음, host 자체 정책) | (editor 표면 없음, host 자체 정책) | silent | editor가 별도 notify를 발행하지 않음. host가 필요 시 자체 inline 안내 |
@@ -375,7 +397,7 @@ controller.onNotificationFromIframe("error", (payload) => {
 | `image_decode_failed` | ✓ | ✓ | ✓ `updateImage` |
 | `image_too_large` | ✓ | ✓ | ✓ `updateImage` |
 | `export_failed` | ✓ | ✓ | ✓ `requestImageResult` |
-| `invalid_args` | — | — | ✓ `updateImage` / `requestImageResult` / `cancel` / `setCropAspectRatios` / `setImageMaxLength` |
+| `invalid_args` | — | — | ✓ `updateImage` / `requestImageResult` / `getStateSnapshot` / `cancel` / `setCropAspectRatios` / `setImageMaxLength` |
 | `not_applicable` | — | — | ✓ `updateImage`(superseded) / `requestImageResult`(현재 상태 불가) |
 | (SVG sanitize-success) | — | — | — (editor 표면 없음) |
 | (`image_too_large` export-side downscale) | — | — | — (editor 표면 없음) |
@@ -468,6 +490,7 @@ export type ImageEditorCommands = {
   setCropAspectRatios(ratios: ProtocolCropAspectRatio[]): Promise<void>;
   setImageMaxLength(maxLength: number): Promise<void>;
   requestImageResult(): Promise<EditorImageResult>;
+  getStateSnapshot(): Promise<EditorStateChangedPayload>;
   cancel(): Promise<void>;
 };
 
@@ -514,13 +537,30 @@ export function HostPage({ iframeUrl }: Props) {
     useState<EditorStateChangedPayload | null>(null);
 
   useEffect(() => {
-    const unsub = controller.onNotificationFromIframe(
+    if (!controller) return;
+
+    let active = true;
+    const unsubscribe = controller.onNotificationFromIframe(
       "stateChanged",
       (payload) => {
-        setEditorState(payload);
+        if (active) setEditorState(payload);
       },
     );
-    return unsub;
+
+    void (async () => {
+      await controller.ready;
+      const initialState = await controller.invoke("getStateSnapshot", []);
+      if (!active) return;
+
+      setEditorState(initialState);
+    })().catch((error) => {
+      if (active) console.error("editor 초기 상태 조회 실패", error);
+    });
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, [controller]);
 
   const handleApply = async () => {
@@ -553,6 +593,8 @@ export function HostPage({ iframeUrl }: Props) {
   );
 }
 ```
+
+`stateChanged` listener는 ready/snapshot보다 먼저 등록한다. 같은 iframe source가 보낸 `postMessage`의 순서에 따라 snapshot response 이전 notification은 `initialState`를 적용하기 전에 처리되고, response 이후 notification은 등록된 listener가 이어서 반영한다.
 
 ### 8.3 사용 예
 

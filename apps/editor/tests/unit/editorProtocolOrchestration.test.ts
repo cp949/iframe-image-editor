@@ -9,7 +9,42 @@ import type { PreparedImageSource } from "../../src/image/imagePipeline";
 import {
   createNeverSettlingPromise,
   makeDeps,
+  makeSnapshot,
 } from "./editorProtocolTestHelpers";
+
+describe("공개 명령 라우터의 상태 스냅샷 처리", () => {
+  it("명령 호출 시점의 최신 편집 상태를 반환한다", async () => {
+    let snapshot = makeSnapshot({
+      canApply: false,
+      hasImage: false,
+      isDirty: false,
+      isLoading: true,
+      mode: "edit",
+    });
+    const deps = makeDeps({ getSnapshot: () => snapshot });
+    const orchestration = createEditorProtocolOrchestration(deps);
+
+    snapshot = makeSnapshot({
+      canApply: true,
+      canCancelCrop: true,
+      errorCode: null,
+      hasImage: true,
+      isDirty: true,
+      isLoading: false,
+      mode: "crop",
+    });
+
+    await expect(orchestration.getStateSnapshot()).resolves.toEqual({
+      canApply: true,
+      canCancelCrop: true,
+      errorCode: null,
+      hasImage: true,
+      isDirty: true,
+      isLoading: false,
+      mode: "crop",
+    });
+  });
+});
 
 describe("public command router의 cancel 처리", () => {
   it("취소 command는 진행 중인 updateImage pipeline 준비를 즉시 stale 처리하고 cancel notify를 보낸다", async () => {

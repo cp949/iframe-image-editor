@@ -72,3 +72,63 @@ test("/edit에 SVG command를 받은 뒤 바로 Done을 누르면 SVG 결과를 
     /imageResult data:image\/svg\+xml/,
   );
 });
+
+test("ready 이후 현재 상태를 조회하고 Apply와 Cancel 명령을 수행한다", async ({
+  page,
+}) => {
+  await page.goto("/mock-parent");
+
+  // 기존 create iframe이 ready가 된 뒤 mode를 바꿔 새 iframe lifecycle을 시작한다.
+  await expect(page.getByTestId("protocol-status")).toHaveText("ready");
+  await page.getByTestId("mode-edit").click();
+  await expect(page.getByTestId("command-get-state-snapshot")).toBeDisabled();
+  await expect(page.getByTestId("protocol-status")).toHaveText("ready");
+
+  await page.getByTestId("command-get-state-snapshot").click();
+  const snapshotLogs = page
+    .getByTestId("notify-log")
+    .locator("li")
+    .filter({ hasText: "getStateSnapshot" });
+  await expect(snapshotLogs).toHaveText(
+    'getStateSnapshot {"mode":"edit","hasImage":false,"isDirty":false,"isLoading":false,"canApply":false,"canCancelCrop":false,"errorCode":null}',
+  );
+
+  await page.getByTestId("command-update-image").click();
+  await page.getByTestId("command-get-state-snapshot").click();
+  await expect(snapshotLogs).toHaveCount(2);
+  await expect(snapshotLogs.nth(1)).toHaveText(
+    'getStateSnapshot {"mode":"edit","hasImage":true,"isDirty":false,"isLoading":false,"canApply":true,"canCancelCrop":false,"errorCode":null}',
+  );
+
+  await page.getByTestId("command-request-result").click();
+  await expect(page.getByTestId("latest-image-result-metadata")).toHaveText(
+    '{"width":320,"height":180,"mimeType":"image/svg+xml"}',
+  );
+  await expect(
+    page
+      .getByTestId("notify-log")
+      .locator("li")
+      .filter({ hasText: /^requestImageResult / }),
+  ).toHaveText(/^requestImageResult data:image\/svg\+xml/);
+
+  // command 완료 log와 iframe notify를 분리해 cancel 관련 substring false-positive를 막는다.
+  const logsBeforeCancel = await page
+    .getByTestId("notify-log")
+    .locator("li")
+    .allTextContents();
+  await page.getByTestId("command-cancel").click();
+  await expect(page.getByTestId("notify-log")).toContainText(
+    "invoke cancel ok",
+  );
+  await expect
+    .poll(async () => {
+      const logs = await page
+        .getByTestId("notify-log")
+        .locator("li")
+        .allTextContents();
+      return logs
+        .slice(logsBeforeCancel.length)
+        .some((line) => line === "cancel");
+    })
+    .toBe(true);
+});
