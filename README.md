@@ -6,7 +6,7 @@ Fabric 기반 포토 에디터 워크스페이스입니다. Vite iframe 앱을 �
 
 ## 기술 스택
 
-- 패키지 매니저: `pnpm@9.0.0`
+- 패키지 매니저: `pnpm@10.34.5`
 - 런타임: Node.js `^20.19.0 || >=22.12.0`
 - 모노레포: Turborepo
 - 앱: Vite 8, React 19, TypeScript 6
@@ -47,6 +47,8 @@ production syntax/CSS target: Chrome 75
 pnpm install
 pnpm --filter @iframe-image-editor/editor dev
 ```
+
+pnpm 10은 dependency install lifecycle script를 기본 차단한다. 이 저장소는 패키지 파일은 설치하고 dependency의 `preinstall`/`install`/`postinstall`만 [`pnpm-workspace.yaml`](pnpm-workspace.yaml)의 `allowBuilds` exact false 항목으로 명시적으로 거부한다. 브라우저 런타임에 필요하지 않은 canvas의 native install과 core-js의 안내용 postinstall이 그 대상이다.
 
 개발 서버는 기본적으로 `http://localhost:3310`에서 실행됩니다.
 

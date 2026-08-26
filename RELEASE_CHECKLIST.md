@@ -14,7 +14,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | 작업 트리 클린 | `git status --short` | 루트 | 출력 0줄(추적된 변경 없음) | 터미널 출력 | green (2026-05-01) | 의도치 않은 변경이 섞이지 않았는지 한 번 더 확인 |
 | Node 버전 | `node -v` | 루트 [`package.json`](package.json) `engines.node` (`^20.19.0 || >=22.12.0`) | Node 20.19.x 또는 22.12.0 이상 | 터미널 출력 | green (2026-08-25, v24.12.0) | `package.json`의 `engines.node` 필드 인용 |
-| pnpm 버전 | `pnpm -v` | 루트 [`package.json`](package.json) `packageManager` (`pnpm@9.0.0`) | `9.0.0` | 터미널 출력 | green (2026-05-01, 9.0.0) | `package.json`의 `packageManager` 필드 인용 |
+| pnpm 버전 | `pnpm -v` | 루트 [`package.json`](package.json) `packageManager` (`pnpm@10.34.5`) | `10.34.5` | 터미널 출력 | green (2026-08-26, 10.34.5) | Node 20.19.0 및 22.12.0에서 frozen install, lint, check-types, unit, build 통과. `package.json`의 `packageManager` 필드 인용 |
 
 <a id="static-checks"></a>
 
