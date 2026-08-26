@@ -1,6 +1,6 @@
 # Image Editor
 
-Fabric 기반 포토 에디터 워크스페이스입니다. Vite iframe 앱을 중심으로 `/create`, `/edit`, `/mock-parent` 흐름을 제공하고, 실제 편집 상호작용은 Fabric canvas가 담당합니다.
+Fabric 기반 이미지 에디터 워크스페이스입니다. Vite iframe 앱을 중심으로 `/create`, `/edit`, `/mock-parent` 흐름을 제공하고, 실제 편집 상호작용은 Fabric canvas가 담당합니다.
 
 이 문서는 새로 합류한 개발자가 저장소를 열고 바로 실행, 수정, 검증할 수 있도록 필요한 정보만 모았습니다.
 
@@ -133,52 +133,45 @@ IFRAME_PATH=/xxx-server/d_/iframe/iframe-image-editor ./iframe-build-html.sh
 - crop 모드 중에는 최종 `Done`을 사용할 수 없습니다. 먼저 `Apply crop` 또는 `Cancel crop`으로 edit 모드로 돌아가야 합니다.
 - Fabric 7에서 제거된 옵션인 `lockUniScaling`, `hasRotatingPoint`를 사용하지 않습니다.
 
-## iframe protocol
+## Host 앱에서 사용
 
-Host와 editor iframe의 현재 public 통신은 `@cp949/iframecall`을 사용합니다. 자세한 command/notify 계약과 lifecycle 규칙은 [ARCHITECTURE.md](ARCHITECTURE.md)를, host 삽입 절차는 [INTEGRATION.md](INTEGRATION.md)를 따릅니다. Host 쪽 코드는 `@cp949/iframecall/host`의 `useIframeCallController` hook을 사용하고, iframe 쪽 코드는 `@cp949/iframecall/iframe`의 `useIframeCallRunner` hook과 `Commands` class를 사용합니다. React 환경이 아닐 때는 같은 entrypoint에서 `createIframeCallController`/`createIframeCallRunner` factory를 직접 호출할 수 있습니다. 루트 `@cp949/iframecall` import와 `/shared` subpath는 public 경로가 아닙니다.
+Host는 입력 UI와 외부 Apply/Cancel 버튼을 소유하고, `@cp949/iframecall/host` controller를 통해 editor iframe과 통신합니다.
 
-Host가 `controller.invoke()`로 호출하는 command:
+```sh
+pnpm add @cp949/iframecall
+```
 
-- `updateImage`: 편집할 이미지 source 문자열을 로드합니다. 입력 문자열은 data URL, SVG XML, HTTP(S) 절대 URL을 받을 수 있습니다. relative URL/path는 public contract가 아니며, cross-origin URL은 서버 CORS 정책의 영향을 받습니다.
-- `setCropAspectRatios`: crop ratio 목록을 교체합니다.
-- `setImageMaxLength`: 최종 export의 longest side 제한을 설정합니다.
-- `requestImageResult`: 현재 편집 결과를 response value로 요청합니다.
-- `cancel`: host 주도 취소를 요청합니다.
+React host에서는 editor origin을 송수신 허용 대상으로 고정하고 callback ref를 iframe에 연결합니다. `ImageEditorCommands`와 `ImageEditorNotifications` 타입은 [통합 가이드](INTEGRATION.md#31-image-editor-protocol-type-정의-host-시점)의 wire shape대로 host에 정의합니다.
 
-Editor iframe이 `sendNotificationToHost()`로 보내는 notification:
+```tsx
+import { useIframeCallController } from "@cp949/iframecall/host";
 
-- `ready`: 앱 초기화·command runner 등록 완료
-- `stateChanged`: editor 상태 snapshot
-- `imageResult`: SVG 또는 PNG data URL 결과와 metadata
-- `error`: serialized protocol error
-- `cancel`: 사용자가 cancel을 선택함
-- `terminated`: editor가 더 이상 command를 처리할 수 없는 상태
+const iframeUrl = "https://editor.example.com/create?ui=embedded";
+const editorOrigin = new URL(iframeUrl).origin;
+const iframeSrc = `${iframeUrl}&parentOrigin=${encodeURIComponent(window.location.origin)}`;
 
-관련 코드는 `apps/editor/src/protocol`에 있습니다. iframecall runner 연결은 `useIframeCallRunner.ts`, Image Editor adapter는 `useImageEditorProtocol.ts`, 타입 계약과 payload mapper는 `types.ts`, `messages.ts`를 보면 됩니다.
+const { iframeRef, controller, status } =
+  useIframeCallController<ImageEditorCommands, ImageEditorNotifications>({
+    targetOrigin: editorOrigin,
+    allowedOrigins: [editorOrigin],
+  });
 
-외부 host 앱에 editor iframe을 붙이는 통합 가이드는 [INTEGRATION.md](INTEGRATION.md)를 따릅니다.
+<iframe
+  ref={iframeRef}
+  src={iframeSrc}
+  sandbox="allow-scripts allow-same-origin"
+  title="Image Editor"
+/>;
+```
 
-## 코드 구조
+`status === "ready"` 이후 이미지 data URL, SVG XML 또는 HTTP(S) 절대 URL을 전달하고 결과를 요청할 수 있습니다.
 
-- `apps/editor/src/entries/create.tsx`: `/create` Vite MPA entry
-- `apps/editor/src/entries/edit.tsx`: `/edit` Vite MPA entry
-- `apps/editor/src/entries/mock-parent.tsx`: `/mock-parent` Vite MPA entry
-- `apps/editor/src/editor/EditorRouteShell.tsx`: `window.location.search`에서 `?ui=embedded`를 읽는 route adapter
-- `apps/editor/src/mock-parent/MockParentApp.tsx`: protocol 확인용 parent 화면
-- `apps/editor/src/editor/EditorShell.tsx`: editor orchestration, 파일 로드, iframe command 처리
-- `apps/editor/src/editor/Toolbar.tsx`: edit/crop toolbar
-- `apps/editor/src/fabric/FabricEditorCanvas.tsx`: Fabric canvas, active object 조작, crop 적용, export
-- `apps/editor/src/fabric/fabricCrop.ts`: crop rect 계산 helper
-- `apps/editor/src/fabric/fabricSvgCrop.ts`: SVG vector crop helper
-- `apps/editor/src/fabric/fabricSvgCropApply.ts`: SVG crop apply export/reload flow
-- `apps/editor/src/fabric/fabricExport.ts`: PNG/SVG export public facade
-- `apps/editor/src/fabric/fabricExportRegion.ts`: export region 정규화와 multiplier helper
-- `apps/editor/src/fabric/fabricExportViewport.ts`: export 중 viewport transform 복원 helper
-- `apps/editor/src/fabric/fabricSvgRasterExport.ts`: SVG vectorSource PNG fallback rasterize helper
-- `apps/editor/src/fabric/fabricImage.ts`: Fabric image 생성 helper
-- `apps/editor/src/state`: editor reducer와 상태 모델
-- `apps/editor/tests/unit`: pure helper와 protocol unit test
-- `apps/editor/tests/e2e`: create/edit/mock-parent Playwright 회귀 테스트
+```ts
+await controller.invoke("updateImage", [imageSource]);
+const result = await controller.invoke("requestImageResult", []);
+```
+
+`result`에는 SVG 또는 PNG data URL과 `width`, `height`, `mimeType`이 들어 있습니다. wildcard origin은 사용하지 않습니다. 전체 protocol type, notification, error 처리, React가 아닌 host의 factory 사용법은 [INTEGRATION.md](INTEGRATION.md)를 따릅니다.
 
 ## 테스트 기준
 
@@ -213,13 +206,6 @@ pnpm --dir apps/editor run test:svg-crop:diagnostics
 특히 embedded `<image>` SVG는 Fabric parser가 로드 직후 root object의 초기 `angle`/`flipX`/`flipY`를 만들 수 있습니다. crop 로직은 이 baseline transform과 사용자 편집 transform을 구분해야 하며, `<image>`가 있다는 이유만으로 PNG fallback으로 우회하면 vector 품질 회귀가 됩니다.
 
 문제 해결 과정과 장기 설계 메모는 [docs/svg-crop-regression-history.md](docs/svg-crop-regression-history.md)에 정리되어 있습니다.
-
-## 개발 시 주의사항
-
-- Fabric 관련 behavior를 바꿀 때는 viewport resize, maxLength, rotate plus crop, non-uniform scale crop을 같이 생각해야 합니다.
-- `EditorShell`은 orchestration에 집중합니다. Fabric object 조작과 export 세부 동작은 `FabricEditorCanvas`와 `apps/editor/src/fabric` helper 쪽에 두는 방향을 유지합니다.
-- 공개 iframe 계약을 바꿔야 한다면 `@cp949/iframecall` 버전 호환성, `types.ts`, `useImageEditorProtocol.ts`, `messages.ts`, e2e, `mock-parent`를 함께 점검하세요.
-- 이전 preview plus overlay crop 경로는 제거되었습니다. 새 기능은 Fabric workflow 위에 얹어야 합니다.
 
 ## 상용 공개 준비
 
