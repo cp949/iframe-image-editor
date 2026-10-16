@@ -100,7 +100,7 @@ Chrome 75가 아직 지원하지 않는 API. 가드나 검증된 polyfill 없이
 | `fabric@7.4.0` | `Promise.allSettled()`을 가드 없이 사용. 3절의 entry polyfill로 보강 |
 | `core-js@3.50.0` | 선택 module이 전역 `Promise.allSettled()`을 조건부 보강 |
 | `@cp949/web-image-util@4.0.0` | `AbortSignal.timeout()`을 feature detection 뒤 사용하고 `setTimeout`/`AbortController` fallback 제공 |
-| `@cp949/iframecall@0.2.1` | 금지 API 직접 사용 0건 |
+| `@cp949/iframecall@0.3.1` | 금지 API 직접 사용 0건 |
 | `@repo/exif-orientation` | `createImageBitmap(blob, { imageOrientation: "none" })` 사용. Chrome 75에서 지원되는 값 |
 | `react@19.2.8`, `react-dom@19.2.8`, `lucide-react@1.34.0` | 금지 API 직접 사용 0건 |
 | `apps/host-test/src` | `crypto.randomUUID()`을 가드와 fallback 뒤 사용. 계약 대상이 아니므로 참고만 유지 |

@@ -13,7 +13,7 @@
     "test:e2e:preview": "PLAYWRIGHT_SERVER_MODE=preview playwright test tests/e2e/host-integration.spec.ts --project=chromium --grep 'host shell이 editor iframe을 띄우고 controller-status가 ready 완료가 된다'"
   },
   "dependencies": {
-    "@cp949/iframecall": "^0.2.1",
+    "@cp949/iframecall": "^0.3.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },

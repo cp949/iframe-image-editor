@@ -17,7 +17,7 @@
     "verify:static-output": "node scripts/verifyStaticOutput.mjs"
   },
   "dependencies": {
-    "@cp949/iframecall": "^0.2.1",
+    "@cp949/iframecall": "^0.3.1",
     "@cp949/web-image-util": "^4.0.0",
     "@repo/exif-orientation": "workspace:*",
     "core-js": "3.50.0",
