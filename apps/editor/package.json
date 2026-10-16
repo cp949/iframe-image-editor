@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@cp949/iframecall": "^0.3.1",
-    "@cp949/web-image-util": "^4.0.1",
+    "@cp949/web-image-util": "^5.1.1",
     "@repo/exif-orientation": "workspace:*",
     "core-js": "3.50.0",
     "fabric": "7.4.0",

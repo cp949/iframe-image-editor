@@ -48,8 +48,8 @@ importers:
         specifier: ^0.3.1
         version: 0.3.1(@types/react@19.3.0)(react@19.3.1)
       '@cp949/web-image-util':
-        specifier: ^4.0.1
-        version: 4.0.1
+        specifier: ^5.1.1
+        version: 5.1.1
       '@repo/exif-orientation':
         specifier: workspace:*
         version: link:../../packages/exif-orientation
@@ -247,8 +247,8 @@ packages:
       '@types/react': ^18.0.0 || ^19.0.0
       react: ^18.0.0 || ^19.0.0
 
-  '@cp949/web-image-util@4.0.1':
-    resolution: {integrity: sha512-NyqrQ/sk5pSx6dC3t/KLYebddjndT/us1A3jxUuLozIPk06vVcG11Ev2BKMgMMqHy1AYagcIJSWnoCLHpQvcbg==}
+  '@cp949/web-image-util@5.1.1':
+    resolution: {integrity: sha512-xyt5H4CAPKCmBi4cNAamOTIWOcVrL0LKrPSKYfhJhywWhpgXrUqloIXZrT8jKBhHiD2glgum5H1aldu5M1xNpQ==}
 
   '@csstools/color-helpers@5.1.0':
     resolution: {integrity: sha512-S11EXWJyy0Mz5SYvRmY8nJYTFFd1LCNV+7cXyAgQtOOuzb4EsgfqDufL+9esx72/eLhsRdGZwaldu/h+E4t4BA==}
@@ -2375,7 +2375,7 @@ snapshots:
       '@types/react': 19.3.0
       react: 19.3.1
 
-  '@cp949/web-image-util@4.0.1':
+  '@cp949/web-image-util@5.1.1':
     dependencies:
       dompurify: 3.4.17
 
