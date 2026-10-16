@@ -18,24 +18,24 @@
   },
   "dependencies": {
     "@cp949/iframecall": "^0.3.1",
-    "@cp949/web-image-util": "^4.0.0",
+    "@cp949/web-image-util": "^4.0.1",
     "@repo/exif-orientation": "workspace:*",
     "core-js": "3.50.0",
     "fabric": "7.4.0",
-    "lucide-react": "^1.34.0",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "lucide-react": "^1.58.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@playwright/test": "^1.59.1",
+    "@playwright/test": "^1.64.1",
     "@repo/typescript-config": "workspace:*",
-    "@types/node": "^26.3.0",
-    "@types/react": "19.2.18",
-    "@types/react-dom": "19.2.5",
-    "@vitejs/plugin-react": "^6.1.0",
-    "happy-dom": "^20.11.6",
+    "@types/node": "^26.6.5",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "happy-dom": "^20.14.6",
     "typescript": "6.0.3",
-    "vite": "^8.2.2",
-    "vitest": "^4.1.11"
+    "vite": "^8.3.4",
+    "vitest": "^4.1.12"
   }
 }
