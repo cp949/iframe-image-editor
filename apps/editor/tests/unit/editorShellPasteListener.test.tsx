@@ -38,7 +38,7 @@ vi.mock("../../src/editor/useEditorImagePreparation", () => ({
         if (!pasteListenerMocks.forceLoading) return;
         input.dispatch({ type: "image/loading" });
         // mock input 객체의 재생성은 effect 재실행 조건이 아니며 stable dispatch만 추적한다.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // oxlint-disable-next-line react-hooks/exhaustive-deps
       }, [input.dispatch]);
 
       return {

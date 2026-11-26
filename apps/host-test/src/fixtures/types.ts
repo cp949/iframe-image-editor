@@ -8,7 +8,12 @@
 // fixture 분류. host UI는 카테고리별로 fixture를 묶어 보여줄 수 있다.
 // 새 분류를 늘릴 때는 README의 fixture 표도 함께 갱신한다.
 export type FixtureCategory =
-  "basic" | "transparent" | "vector" | "large" | "broken" | "exif";
+  | "basic"
+  | "transparent"
+  | "vector"
+  | "large"
+  | "broken"
+  | "exif";
 
 // fixture가 editor 쪽에서 어떻게 동작할 것으로 기대되는지를 표현한다.
 // - load-success: updateImage 호출이 성공하고 editor가 정상 디코드한다.

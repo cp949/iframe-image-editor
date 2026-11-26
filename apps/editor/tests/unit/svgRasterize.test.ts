@@ -17,7 +17,9 @@ import { rasterizeSvgForOutput } from "../../src/image/svgRasterize";
  */
 function makeProcessImageStub(
   outcome:
-    { dataURL: string } | { reject: unknown } | { toDataURLThrows: unknown },
+    | { dataURL: string }
+    | { reject: unknown }
+    | { toDataURLThrows: unknown },
 ) {
   const calls = {
     sources: [] as unknown[],

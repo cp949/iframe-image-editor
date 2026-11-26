@@ -107,7 +107,7 @@ export function useFabricImageLifecycle({
       cancelled = true;
     };
     // vectorSource는 src/loadKey와 함께 바뀌므로 객체 참조만 dependency에서 제외한다.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [
     canvasReady,
     cropRectRef,

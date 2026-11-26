@@ -1,7 +1,8 @@
 import type { EditorAction } from "../state/editorReducer";
 
 export type ExportOutcome =
-  { type: "succeeded" } | { type: "failed"; message: string };
+  | { type: "succeeded" }
+  | { type: "failed"; message: string };
 
 export type ExportGuard = {
   tryBeginExport: () => string;

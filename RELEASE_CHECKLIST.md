@@ -22,8 +22,8 @@
 
 | 항목 | 명령 | 대상 | 기대 결과 | 증거 | 상태 | 비고 |
 | --- | --- | --- | --- | --- | --- | --- |
-| ESLint 검사 | `pnpm lint` (자동 수정 시 `pnpm lint:fix`) | 루트 (`eslint .`) | exit 0, no fixes applied | 터미널 출력 또는 CI log | green (2026-08-25, no warnings/errors) | 코드 변경 시 필수 |
-| Prettier format 무변경 확인 | `pnpm exec prettier --check .` | 루트 Prettier formatter (check 모드) | exit 0, no fixes applied | 터미널 출력 | green (2026-08-25, all matched) | 루트 `format` script(`prettier --write .`)는 부수효과가 있어 release 검증에는 `--check`를 사용한다. |
+| oxlint 검사 | `pnpm lint` (자동 수정 시 `pnpm lint:fix`) | 루트 (`oxlint`) | exit 0, no fixes applied | 터미널 출력 또는 CI log | green (2026-11-27, no warnings/errors) | 코드 변경 시 필수 |
+| oxfmt format 무변경 확인 | `pnpm exec oxfmt --check .` | 루트 oxfmt formatter (check 모드) | exit 0, no fixes applied | 터미널 출력 | green (2026-11-27, all matched) | 루트 `format` script(`oxfmt .`)는 파일을 수정하므로 release 검증에는 `--check`를 사용한다. |
 | TypeScript check-types | `pnpm check-types` | 루트 turbo (editor / host-test / exif-orientation: `tsc --noEmit`) | exit 0, tsc no-error | 터미널 출력 | green (2026-08-25, 3/3 successful) | 코드 변경 시 필수 |
 
 <a id="build"></a>

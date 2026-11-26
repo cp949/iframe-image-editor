@@ -19,7 +19,10 @@ import type {
 export type { ImageEditorProtocolCommands } from "./imageEditorProtocolCommands";
 
 export type EditorLifecycleErrorCode =
-  "invalid_image" | "image_decode_failed" | "image_too_large" | "export_failed";
+  | "invalid_image"
+  | "image_decode_failed"
+  | "image_too_large"
+  | "export_failed";
 
 export type ImageEditorProtocolErrorInput = {
   readonly code: EditorLifecycleErrorCode;

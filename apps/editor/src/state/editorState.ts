@@ -14,7 +14,10 @@ export type CropAspectRatio = {
 };
 
 export type EditorErrorCode =
-  "invalid_image" | "image_decode_failed" | "image_too_large" | "export_failed";
+  | "invalid_image"
+  | "image_decode_failed"
+  | "image_too_large"
+  | "export_failed";
 
 export type EditorError = {
   readonly code: EditorErrorCode;

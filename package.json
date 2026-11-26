@@ -8,9 +8,9 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "format": "prettier --write .",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "format": "oxfmt .",
     "check-types": "turbo run check-types",
     "test": "turbo run test",
     "test:e2e": "pnpm --filter @iframe-image-editor/editor test:e2e && pnpm --filter @iframe-image-editor/host-test test:e2e",
@@ -18,17 +18,11 @@
     "test:svg-crop:diagnostics": "pnpm --dir apps/editor run test:svg-crop:diagnostics"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
-    "eslint": "9.39.5",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-jsx-a11y": "^6.10.2",
-    "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-turbo": "^2.11.8",
-    "prettier": "3.9.10",
+    "oxfmt": "0.80.0",
+    "oxlint": "^1.95.0",
     "turbo": "^2.11.8",
-    "typescript": "6.0.3",
-    "typescript-eslint": "^8.71.2"
+    "typescript": "6.0.3"
   },
   "packageManager": "pnpm@10.34.5",
   "engines": {

@@ -11,11 +11,11 @@ Fabric 기반 이미지 에디터 워크스페이스입니다. Vite iframe 앱�
 - 모노레포: Turborepo
 - 앱: Vite 8, React 19, TypeScript 6
 - 에디터 캔버스: `fabric@7.4.0`
-- 린트: ESLint 9
-- 포맷: Prettier
+- 린트: oxlint
+- 포맷: oxfmt
 - 테스트: Vitest, Playwright
 
-ESLint는 `9.39.5`로 고정한다. ESLint 10에서는 현재 사용하는 `eslint-plugin-react@7.37.5`가 제거된 rule context API를 호출해 lint가 실패하며, `eslint-plugin-react`와 `eslint-plugin-jsx-a11y`의 공식 peer 범위도 ESLint 10을 포함하지 않는다. 두 플러그인이 ESLint 10을 공식 지원하고 전체 lint가 통과할 때 업그레이드를 다시 검토한다.
+lint 규칙은 [`.oxlintrc.json`](.oxlintrc.json), 포맷 설정은 [`.oxfmtrc.json`](.oxfmtrc.json)에 둔다. `turbo/no-undeclared-env-vars`는 oxlint에 내장 규칙이 없어 `eslint-plugin-turbo`를 `jsPlugins`로 불러온다. ESLint 본체는 설치하지 않는다. [`pnpm-workspace.yaml`](pnpm-workspace.yaml)의 `packageExtensions`가 이 플러그인의 `eslint` peer를 optional로 낮춘다.
 
 ## 워크스페이스
 
@@ -73,10 +73,10 @@ pnpm dev
 # 전체 빌드
 pnpm build
 
-# ESLint 검사
+# oxlint 검사
 pnpm lint
 
-# Prettier 포맷
+# oxfmt 포맷
 pnpm format
 
 # TypeScript 검사

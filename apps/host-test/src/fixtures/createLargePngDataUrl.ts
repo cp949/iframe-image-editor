@@ -22,7 +22,8 @@ const GRADIENT_END = "#082f49";
 //   예: { width: 6000, height: 4001 }은 24MP 경계를 막 넘어 image_too_large를 트리거한다.
 export const createLargePngDataUrl = async (
   sizeOrInput:
-    number | { readonly height: number; readonly width: number } = DEFAULT_SIZE,
+    | number
+    | { readonly height: number; readonly width: number } = DEFAULT_SIZE,
 ): Promise<string> => {
   if (typeof window === "undefined" || typeof document === "undefined") {
     throw new Error(

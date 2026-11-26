@@ -8,7 +8,8 @@ import {
 import type { InFlightCommand } from "./hostShellTypes";
 
 export type InFlightExecutionResult<T> =
-  { status: "ok"; value: T } | { status: "error"; error: unknown };
+  | { status: "ok"; value: T }
+  | { status: "error"; error: unknown };
 
 export type HostCommandRunner = {
   inFlightCommand: InFlightCommand | null;
