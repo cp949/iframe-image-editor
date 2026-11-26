@@ -88,21 +88,21 @@ Chrome 75가 아직 지원하지 않는 API. 가드나 검증된 polyfill 없이
 
 `apps/editor/tests/unit/browserCompat/polyfills.test.ts`는 `Promise.allSettled`이 없는 환경을 만든 뒤 polyfill이 fulfilled/rejected 표준 결과를 생성하는지 검증한다.
 
-2026-08-26 production build 비교에서 polyfill의 bundle 증가는 raw 약 **15.5 KB**, gzip 약 **5.5 KB**였다. 세 entry의 import는 Vite shared chunk로 묶여 중복되지 않았다. 이 수치는 `core-js@3.50.0`과 당시 dependency graph 기준이므로 관련 upgrade 뒤 다시 측정한다.
+2026-11-27 production build 비교에서 polyfill의 bundle 증가는 raw 약 **15.5 KB**, gzip 약 **5.4 KB**였다. 세 entry의 import는 Vite shared chunk로 묶여 중복되지 않았다. 이 수치는 `core-js@3.51.0`과 당시 dependency graph 기준이므로 관련 upgrade 뒤 다시 측정한다.
 
 ## 4. 의존성 감사 결과
 
-2026-08-27 현재 설치된 version과 `직접 사용 금지` 목록을 다시 대조했다.
+2026-08-27 당시 설치된 version과 `직접 사용 금지` 목록을 다시 대조했다. 2026-11-27에는 version을 올린 `core-js`, `@cp949/web-image-util`, `@cp949/iframecall`, `lucide-react`만 다시 확인했다.
 
 | 대상 | 프로젝트 판정 |
 | --- | --- |
 | `apps/editor/src` | 금지 API 직접 사용 0건 |
 | `fabric@7.4.0` | `Promise.allSettled()`을 가드 없이 사용. 3절의 entry polyfill로 보강 |
-| `core-js@3.50.0` | 선택 module이 전역 `Promise.allSettled()`을 조건부 보강 |
-| `@cp949/web-image-util@5.1.1` | `AbortSignal.timeout()`을 feature detection 뒤 사용하고 `setTimeout`/`AbortController` fallback 제공 |
-| `@cp949/iframecall@0.3.1` | 금지 API 직접 사용 0건 |
+| `core-js@3.51.0` | 선택 module이 전역 `Promise.allSettled()`을 조건부 보강 |
+| `@cp949/web-image-util@5.1.3` | timeout은 `setTimeout`/`AbortController`로 구현. `AbortSignal.any()`는 feature detection 뒤 사용하고 `AbortController` fallback 제공 |
+| `@cp949/iframecall@0.3.2` | 금지 API 직접 사용 0건 |
 | `@repo/exif-orientation` | `createImageBitmap(blob, { imageOrientation: "none" })` 사용. Chrome 75에서 지원되는 값 |
-| `react@19.3.1`, `react-dom@19.3.1`, `lucide-react@1.58.0` | 금지 API 직접 사용 0건 |
+| `react@19.3.1`, `react-dom@19.3.1`, `lucide-react@1.81.0` | 금지 API 직접 사용 0건 |
 | `apps/host-test/src` | `crypto.randomUUID()`을 가드와 fallback 뒤 사용. 계약 대상이 아니므로 참고만 유지 |
 
 Vite가 bundle에 포함된 dependency 문법을 `chrome75` target으로 변환하더라도 dependency가 호출하는 런타임 API나 Web API를 만들지는 않는다. 위 표는 package의 지원 주장만 인용한 것이 아니라 현재 설치된 dist와 workspace source를 확인한 결과다.
@@ -122,7 +122,7 @@ Fabric dist patch 대신 application polyfill을 선택한 이유는 다음과 �
 - 다른 dependency가 같은 API를 사용해도 entry polyfill을 재사용할 수 있다.
 - 향후 JSON 역직렬화 경로를 추가해도 같은 런타임 격차가 발생하지 않는다.
 
-대가는 전역 `Promise` 변경과 gzip 약 5.5 KB다.
+대가는 전역 `Promise` 변경과 gzip 약 5.4 KB다.
 
 다음 변경에서는 Fabric 호출 경로와 dist를 다시 감사한다.
 

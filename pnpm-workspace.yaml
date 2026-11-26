@@ -4,7 +4,7 @@ packages:
 
 allowBuilds:
   "canvas@3.2.3": false
-  "core-js@3.50.0": false
+  "core-js@3.51.0": false
 
 # eslint-plugin-turbo는 oxlint jsPlugins로만 불러온다.
 # eslint peer를 optional로 낮춰 eslint가 따라 설치되지 않게 한다.
