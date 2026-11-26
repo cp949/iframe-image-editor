@@ -1,8 +1,8 @@
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
-import { normalizeViteBasePath } from "./src/config/viteBasePath";
-import { rewriteEditorRouteRequest } from "./src/config/viteRouteFallback";
+import { normalizeViteBasePath } from "./src/config/viteBasePath.ts";
+import { rewriteEditorRouteRequest } from "./src/config/viteRouteFallback.ts";
 
 /**
  * Vite MPA entry의 절대 파일 경로를 만든다.

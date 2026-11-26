@@ -1,4 +1,4 @@
-import { normalizeViteBasePath } from "./viteBasePath";
+import { normalizeViteBasePath } from "./viteBasePath.ts";
 
 const editorRoutePaths = new Set(["/create", "/edit", "/mock-parent"]);
 
