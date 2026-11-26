@@ -383,6 +383,14 @@ export async function wheelZoomAtViewportCenter(
       viewport.dispatchEvent(event);
     }, deltaY);
   }
+  // overlay 값은 이벤트 처리 뒤 React가 다시 그려야 바뀐다.
+  // 호출부가 textContent를 한 번만 읽어도 이전 값을 받지 않게 두 프레임을 기다린다.
+  await canvasLocator.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
 }
 
 /**
@@ -567,7 +575,7 @@ export async function enterMobileCropMode(page: Page) {
   });
   // canvas mount만으로는 image preparation 완료를 뜻하지 않는다.
   await expect(page.getByTestId("fabric-active-image")).toBeVisible();
-  await page.getByRole("button", { name: "Crop" }).click();
+  await page.getByRole("button", { name: "자르기" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("crop");
 }
 

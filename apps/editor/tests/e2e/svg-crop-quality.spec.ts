@@ -43,9 +43,9 @@ test("codiny.svg는 zoom 16, zoom 24, zoom 32에서 모두 crop 결과 raster de
     await expect(page.getByTestId("fabric-active-image")).toBeVisible();
     await wheelZoomAtViewportCenter(page, "in", { times: zoomTimes });
 
-    await page.getByRole("button", { name: "Crop" }).click();
+    await page.getByRole("button", { name: "자르기" }).click();
     await expect(page.getByTestId("fabric-mode")).toHaveText("crop");
-    await page.getByRole("button", { name: "Apply crop" }).click();
+    await page.getByRole("button", { name: "자르기 완료" }).click();
     await expect(page.getByTestId("fabric-mode")).toHaveText("edit");
 
     const metadataText =

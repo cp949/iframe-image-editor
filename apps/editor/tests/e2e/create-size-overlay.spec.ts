@@ -94,7 +94,7 @@ test("직접 create는 active image rotate 후 image size overlay가 회전된 b
   await expect(overlay).toHaveText("200 × 100");
 
   // toolbar의 Rotate right 버튼은 90도 회전을 보장하는 결정적 조작이다.
-  await page.getByRole("button", { name: "Rotate right" }).click();
+  await page.getByRole("button", { name: "오른쪽으로 회전" }).click();
   await expect(overlay).toHaveText("100 × 200");
 });
 
@@ -178,7 +178,7 @@ test("직접 create는 crop 모드 진입 시 crop size overlay에 결과 크기
   });
 
   await expect(page.getByTestId("fabric-active-image")).toBeVisible();
-  await page.getByRole("button", { name: "Crop" }).click();
+  await page.getByRole("button", { name: "자르기" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("crop");
 
   const overlay = page.getByTestId("fabric-crop-size-overlay");
@@ -201,7 +201,7 @@ test("직접 create는 crop size overlay를 crop rect 상단 근처에 표시한
   });
 
   await expect(page.getByTestId("fabric-active-image")).toBeVisible();
-  await page.getByRole("button", { name: "Crop" }).click();
+  await page.getByRole("button", { name: "자르기" }).click();
 
   const cropRect = page.getByTestId("fabric-crop-rect");
   const overlay = page.getByTestId("fabric-crop-size-overlay");
@@ -240,7 +240,7 @@ test("직접 create는 crop rect resize 후 crop size overlay 값이 갱신된�
   });
 
   await expect(page.getByTestId("fabric-active-image")).toBeVisible();
-  await page.getByRole("button", { name: "Crop" }).click();
+  await page.getByRole("button", { name: "자르기" }).click();
 
   const overlay = page.getByTestId("fabric-crop-size-overlay");
   await expect(overlay).toBeVisible();
@@ -281,7 +281,7 @@ test("직접 create는 crop ratio 변경 후 crop size overlay 값이 갱신된�
   });
 
   await expect(page.getByTestId("fabric-active-image")).toBeVisible();
-  await page.getByRole("button", { name: "Crop" }).click();
+  await page.getByRole("button", { name: "자르기" }).click();
 
   const overlay = page.getByTestId("fabric-crop-size-overlay");
   await expect(overlay).toBeVisible();
@@ -314,7 +314,7 @@ test("직접 create는 crop 모드 wheel zoom에서 화면 crop 영역을 유지
   });
 
   await expect(page.getByTestId("fabric-active-image")).toBeVisible();
-  await page.getByRole("button", { name: "Crop" }).click();
+  await page.getByRole("button", { name: "자르기" }).click();
 
   const overlay = page.getByTestId("fabric-crop-size-overlay");
   await expect(overlay).toBeVisible();
@@ -391,7 +391,7 @@ test("모의 parent Apply crop은 raw crop 영역을 viewport outputScale PNG로
 
   const editorFrame = page.frameLocator('[data-testid="editor-frame"]');
   await expect(editorFrame.getByTestId("fabric-active-image")).toBeVisible();
-  await editorFrame.getByRole("button", { name: "Crop" }).click();
+  await editorFrame.getByRole("button", { name: "자르기" }).click();
 
   const overlay = editorFrame.getByTestId("fabric-crop-size-overlay");
   await expect(overlay).toBeVisible();
@@ -405,7 +405,7 @@ test("모의 parent Apply crop은 raw crop 영역을 viewport outputScale PNG로
   if (!cropBox) throw new Error("Expected crop rect before apply.");
   expect(Math.abs(cropBox.width / cropBox.height - 16 / 9)).toBeLessThan(0.03);
 
-  await editorFrame.getByRole("button", { name: "Apply crop" }).click();
+  await editorFrame.getByRole("button", { name: "자르기 완료" }).click();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("edit");
 
   const metadata = JSON.parse(
@@ -451,7 +451,7 @@ test("crop size overlay와 image size overlay는 모드별로 한쪽만 노출�
   await expect(page.getByTestId("fabric-image-size-overlay")).toBeVisible();
   await expect(page.getByTestId("fabric-crop-size-overlay")).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Crop" }).click();
+  await page.getByRole("button", { name: "자르기" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("crop");
   await expect(page.getByTestId("fabric-crop-size-overlay")).toBeVisible();
   await expect(page.getByTestId("fabric-image-size-overlay")).toHaveCount(0);
@@ -471,7 +471,7 @@ test("crop size overlay는 canvas pointer 조작을 가로채지 않는다", asy
   });
 
   await expect(page.getByTestId("fabric-active-image")).toBeVisible();
-  await page.getByRole("button", { name: "Crop" }).click();
+  await page.getByRole("button", { name: "자르기" }).click();
 
   const overlay = page.getByTestId("fabric-crop-size-overlay");
   await expect(overlay).toBeVisible();

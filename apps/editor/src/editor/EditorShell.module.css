@@ -2,11 +2,13 @@
   --bg: #f6f7f8;
   --panel: #ffffff;
   --panel-strong: #eef1f3;
-  --line: #d8dde2;
+  --line: #dcdfe4;
   --text: #1f2933;
   --muted: #66717d;
-  --accent: #0f766e;
-  --accent-strong: #0b5f59;
+  /* fabricSelectionControls.ts의 EDITOR_ACCENT_COLOR와 같은 값이다. */
+  --accent: #1677d2;
+  --accent-strong: #0f5ea8;
+  --accent-soft: #e8f2fc;
   --danger: #b42318;
   --shadow: 0 16px 48px rgba(31, 41, 51, 0.12);
 
@@ -84,13 +86,6 @@
 .workspace {
   display: grid;
   min-height: 0;
-  padding: 4px;
-}
-
-/* host iframe 안에서 padding이 과해지지 않도록 standalone보다 좁게 잡는다.
-   .workspace 정의 직후에 둬서 specificity 오름차순을 유지한다. */
-.shell[data-ui="embedded"] .workspace {
-  padding: clamp(8px, 1.5vw, 16px);
 }
 
 .dropZone,
@@ -105,8 +100,8 @@
 
 .dropZone {
   background:
-    linear-gradient(90deg, rgba(15, 118, 110, 0.08) 1px, transparent 1px),
-    linear-gradient(rgba(15, 118, 110, 0.08) 1px, transparent 1px), var(--panel);
+    linear-gradient(90deg, rgba(22, 119, 210, 0.08) 1px, transparent 1px),
+    linear-gradient(rgba(22, 119, 210, 0.08) 1px, transparent 1px), var(--panel);
   background-size: 28px 28px;
   border-style: dashed;
   justify-items: center;
@@ -116,7 +111,7 @@
 
 .dropZoneActive {
   border-color: var(--accent);
-  box-shadow: inset 0 0 0 2px rgba(15, 118, 110, 0.16);
+  box-shadow: inset 0 0 0 2px rgba(22, 119, 210, 0.16);
 }
 
 .imageStage {
@@ -135,16 +130,8 @@
   z-index: 3;
 }
 
-.resetImageDock {
-  inset-block-end: 12px;
-  inset-inline-end: 12px;
-  position: absolute;
-  z-index: 3;
-}
-
 .replaceImageButton,
-.downloadImageButton,
-.resetImageButton {
+.downloadImageButton {
   backdrop-filter: blur(8px);
   background: rgba(255, 255, 255, 0.92);
   color: var(--text);
@@ -240,73 +227,152 @@
   padding: 10px 12px;
 }
 
+/* 하단 바는 편집과 자르기 모드의 높이가 같아야 한다.
+   높이가 달라지면 canvas가 다시 맞춰져 모드를 바꿀 때 이미지가 움직인다. */
 .toolbarWrap {
   background: var(--panel);
   border-top: 1px solid var(--line);
-  padding: 10px clamp(12px, 2vw, 22px);
+  padding: 0 12px;
 }
 
 .toolbarSurface {
   align-items: center;
   display: grid;
   gap: 12px;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: "zoom tools reset";
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  height: 63px;
   min-width: 0;
+}
+
+.zoomSlot {
+  grid-area: zoom;
+  justify-self: start;
 }
 
 .toolbarCenterGroups {
-  align-items: center;
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  grid-column: 2;
-  justify-content: center;
+  gap: 8px;
+  grid-area: tools;
   min-width: 0;
 }
 
-/* crop mode 는 footer toolbar 안에서 Apply/Cancel 두 action 만 짝지어 보여준다.
-   center 정렬과 12px gap 으로 두 button 이 보조 도구가 아니라 현재 가능한 핵심 action pair
-   임을 시각적으로 드러낸다. surface 안쪽에서만 동작해 다른 mode 의 toolbar layout 에는 영향이 없다. */
-.cropActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: center;
-}
-
-/* Apply crop: 기존 doneButton accent 를 그대로 쓰되, crop surface 안에서 충분히 강조되도록
-   horizontal padding 을 키우고 accent 톤을 유지한다. */
-.cropApplyButton {
-  min-height: 44px;
-  padding: 0 18px;
-}
-
-/* Cancel crop: action pair 의 secondary 자리지만 outline neutral 만으로는 약해 보여
-   border 를 강조하고 padding/min-height 를 Apply 와 맞춰 시각 균형을 맞춘다. */
-.cropCancelButton {
-  border-color: #b7c0c8;
-  min-height: 44px;
-  padding: 0 18px;
-}
-
 .toolGroup {
-  align-items: center;
   border: 1px solid var(--line);
   border-radius: 6px;
   display: flex;
-  gap: 0;
-  margin: 0;
-  min-inline-size: 0;
-  overflow: hidden;
+  min-width: 0;
+}
+
+.toolButton,
+.resetButton {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  color: var(--text);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  justify-content: center;
+  line-height: 1;
+  min-height: 36px;
+}
+
+.toolButton {
+  gap: 6px;
+  min-width: 40px;
   padding: 0;
 }
 
-.toolLegend {
-  block-size: 1px;
-  inline-size: 1px;
-  opacity: 0;
-  overflow: hidden;
-  position: absolute;
+.textToolButton {
+  padding: 0 12px;
+}
+
+.resetButton {
+  color: var(--muted);
+  grid-area: reset;
+  justify-self: end;
+  padding: 0 8px;
+}
+
+.toolButton:hover:not(:disabled),
+.resetButton:hover:not(:disabled) {
+  background: var(--panel-strong);
+}
+
+.toolButton:disabled,
+.resetButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+.activeToolButton,
+.activeToolButton:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.angleValue {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 넓은 화면은 아이콘과 title로 충분해 보조 글자를 숨긴다. */
+.toolCaption {
+  display: none;
+}
+
+.cropSurface {
+  grid-template-areas: "ratios actions";
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* host가 비율을 많이 설정해도 줄이 늘지 않도록 가로로 스크롤한다. */
+.cropRatios {
+  display: flex;
+  gap: 6px;
+  grid-area: ratios;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.cropRatioButton {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  cursor: pointer;
+  flex: 0 0 auto;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  min-height: 38px;
+  min-width: 52px;
+  padding: 0 12px;
+}
+
+.cropRatioButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+.cropRatioButton[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.cropActions {
+  display: grid;
+  gap: 8px;
+  grid-area: actions;
+  grid-auto-flow: column;
+}
+
+.cropCancelButton {
+  border-color: #b9c0c9;
 }
 
 .popoverAnchor {
@@ -315,20 +381,27 @@
 }
 
 .transformPopover {
-  background: rgba(255, 255, 255, 0.5);
-  backdrop-filter: none;
-  border: none;
+  align-items: center;
+  background: var(--panel);
+  border: 1px solid var(--line);
   border-radius: 6px;
-  bottom: 68px;
+  bottom: 72px;
   box-shadow: 0 12px 28px rgba(31, 41, 51, 0.14);
   color: var(--text);
-  left: 50vw;
-  max-width: calc(100vw - 16px);
+  display: flex;
+  justify-content: center;
+  left: 50%;
+  max-width: calc(100% - 16px);
   padding: 8px;
   position: fixed;
   transform: translateX(-50%);
   width: max-content;
   z-index: 3;
+}
+
+/* 넓은 화면은 바깥을 눌러 닫는다. */
+.popoverCloseButton {
+  display: none;
 }
 
 .scaleGrid {
@@ -405,7 +478,6 @@
 .downloadImageButton,
 .fileButton,
 .replaceImageButton,
-.resetImageButton,
 .textButton {
   align-items: center;
   border: 1px solid var(--line);
@@ -428,7 +500,6 @@
 .doneButton,
 .fileButton,
 .replaceImageButton,
-.resetImageButton,
 .textButton {
   padding: 0 13px;
 }
@@ -445,21 +516,10 @@
   padding: 0;
 }
 
-.activeIconButton {
-  background: var(--panel-strong);
-  color: var(--accent);
-}
-
-.toolGroup .iconButton {
-  border: 0;
-  border-radius: 0;
-}
-
 .button,
 .downloadImageButton,
 .fileButton,
-.replaceImageButton,
-.resetImageButton {
+.replaceImageButton {
   background: var(--panel);
   color: var(--text);
 }
@@ -489,14 +549,13 @@
 .button:hover:not(:disabled),
 .downloadImageButton:hover:not(:disabled),
 .iconButton:hover:not(:disabled),
-.replaceImageButton:hover:not(:disabled),
-.resetImageButton:hover:not(:disabled) {
+.replaceImageButton:hover:not(:disabled) {
   background: var(--panel-strong);
   border-color: #b7c0c8;
 }
 
 .textButton:hover:not(:disabled) {
-  background: rgba(15, 118, 110, 0.1);
+  background: rgba(22, 119, 210, 0.1);
   border-color: transparent;
 }
 
@@ -516,7 +575,6 @@
 .doneButton:disabled,
 .fileButton:disabled,
 .replaceImageButton:disabled,
-.resetImageButton:disabled,
 .textButton:disabled {
   cursor: not-allowed;
   opacity: 0.48;
@@ -570,17 +628,9 @@
     flex: 1 1 auto;
   }
 
-  .workspace {
-    padding: 10px;
-  }
-
   .dropZone,
   .waitingStage {
     min-height: 52vh;
-  }
-
-  .toolbarSurface {
-    justify-content: flex-start;
   }
 
   .sliderControl,
@@ -591,5 +641,182 @@
   .sliderControl input,
   .selectControl select {
     flex: 1 1 auto;
+  }
+}
+
+/* 하단 바의 두 줄 배치. 680px부터는 한 줄 배치를 쓴다.
+   윗줄 52px은 배율/원래대로 또는 crop 비율, 아랫줄 64px은 도구 또는 crop 동작이다. */
+@media (max-width: 679px) {
+  .toolbarWrap {
+    padding: 0;
+  }
+
+  .toolbarSurface {
+    gap: 0;
+    grid-template-areas:
+      "zoom reset"
+      "tools tools";
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 52px 64px;
+    height: 116px;
+  }
+
+  .zoomSlot {
+    padding-left: 8px;
+  }
+
+  .resetButton {
+    margin-right: 8px;
+    min-height: 44px;
+  }
+
+  .toolbarCenterGroups {
+    align-self: stretch;
+    gap: 0;
+  }
+
+  /* 도구 7개가 같은 폭이 되도록 그룹은 버튼 수만큼 늘어난다. */
+  .toolGroup {
+    border: 0;
+    flex: 1 1 0;
+  }
+
+  .toolGroup[data-tool-group="rotate"] {
+    flex-grow: 3;
+  }
+
+  .toolGroup[data-tool-group="flip"] {
+    flex-grow: 2;
+  }
+
+  .popoverAnchor,
+  .toolButton {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .toolButton {
+    flex-direction: column;
+    font-size: 11px;
+    gap: 5px;
+    padding: 0;
+  }
+
+  .toolCaption {
+    display: inline;
+  }
+
+  .angleValue {
+    font-size: 15px;
+    line-height: 18px;
+  }
+
+  .cropSurface {
+    grid-template-areas:
+      "ratios"
+      "actions";
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cropRatios {
+    padding: 0 8px;
+  }
+
+  .cropRatioButton {
+    flex-grow: 1;
+    min-height: 44px;
+  }
+
+  .cropActions {
+    grid-template-columns: 1fr 1fr;
+    padding: 0 8px;
+  }
+
+  .cropActions > button {
+    min-height: 44px;
+  }
+
+  /* 입력 패널은 canvas를 가리지 않고 하단 바 윗줄을 대신한다. */
+  .transformPopover {
+    border: 0;
+    border-radius: 0;
+    bottom: 64px;
+    box-shadow: none;
+    height: 52px;
+    left: 0;
+    max-width: none;
+    padding: 4px 8px;
+    right: 0;
+    transform: none;
+    width: auto;
+    /* 입력 패널이 대신하는 윗줄의 배율 chip(z-index 4)보다 위에 둔다. */
+    z-index: 5;
+  }
+
+  .popoverCloseButton {
+    background: transparent;
+    border: 0;
+    color: var(--accent);
+    cursor: pointer;
+    display: inline-block;
+    flex: 0 0 auto;
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 700;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 4px;
+  }
+
+  .scaleGrid {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+
+  .scaleSizeRow {
+    flex: 2 1 0;
+    min-width: 0;
+  }
+
+  .scaleGrid > .unitInputWrap,
+  .scaleSizeRow > .unitInputWrap {
+    flex: 1 1 0;
+  }
+
+  .scaleGrid .transformInput {
+    inline-size: 100%;
+  }
+
+  .rotateGrid {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .angleSlider {
+    flex: 1 1 auto;
+    inline-size: auto;
+    min-width: 0;
+  }
+
+  /* 16px 미만이면 iOS Safari가 입력 focus 때 화면을 확대한다. */
+  .transformInput {
+    -moz-appearance: textfield;
+    -webkit-appearance: textfield;
+    appearance: textfield;
+    font-size: 16px;
+    height: 44px;
+    padding: 0 18px 0 6px;
+  }
+
+  /* 좁은 칸에서는 증감 화살표가 숫자를 가린다. */
+  .transformInput::-webkit-inner-spin-button,
+  .transformInput::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .unitSuffix {
+    inset-inline-end: 5px;
   }
 }

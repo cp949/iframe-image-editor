@@ -7,7 +7,6 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FabricEditorOverlays } from "../../src/fabric/FabricEditorOverlays";
-import type { CropAspectRatio } from "../../src/state/editorState";
 
 (
   globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
@@ -15,21 +14,20 @@ import type { CropAspectRatio } from "../../src/state/editorState";
 
 /**
  * FabricEditorOverlays를 실제 DOM에 렌더링한다.
- * 테스트는 props를 최소 surface로 고정해 overlay 텍스트만 검증한다.
+ * 배율 조절 UI는 하단 바가 제공하는 자리에 그려지므로, 그 자리 역할의 DOM도 함께 만든다.
  */
 function renderOverlays(input?: {
-  cropAspectRatios?: readonly CropAspectRatio[];
-  isCropRatioOverlayDisabled?: boolean;
   mode?: "crop" | "edit";
   onDisplayZoomFit?: () => void;
   onDisplayZoomIn?: () => void;
   onDisplayZoomOut?: () => void;
-  onSelectCropRatio?: (key: string | null) => void;
-  selectedCropAspectRatioKey?: string | null;
 }) {
   const container = document.createElement("div");
+  const canvasArea = document.createElement("div");
+  const zoomSlot = document.createElement("div");
+  container.append(canvasArea, zoomSlot);
   document.body.appendChild(container);
-  const root = createRoot(container);
+  const root = createRoot(canvasArea);
   act(() => {
     root.render(
       <FabricEditorOverlays
@@ -38,23 +36,20 @@ function renderOverlays(input?: {
         activeImageOverlaySize={{ height: 335, width: 558 }}
         activeImageProbe={null}
         activeImageTransform={null}
-        cropAspectRatios={input?.cropAspectRatios ?? []}
         cropOverlaySize={null}
         cropRectProbe={null}
         cropSizeOverlayPosition={null}
         displayZoom={0.42}
-        isCropRatioOverlayDisabled={input?.isCropRatioOverlayDisabled ?? false}
+        displayZoomSlot={zoomSlot}
         lastCropApplySnapshot={null}
         mode={input?.mode ?? "edit"}
         onDisplayZoomFit={input?.onDisplayZoomFit}
         onDisplayZoomIn={input?.onDisplayZoomIn}
         onDisplayZoomOut={input?.onDisplayZoomOut}
-        onSelectCropRatio={input?.onSelectCropRatio ?? (() => undefined)}
-        selectedCropAspectRatioKey={input?.selectedCropAspectRatioKey ?? null}
       />,
     );
   });
-  return { container, root };
+  return { canvasArea, container, root, zoomSlot };
 }
 
 describe("FabricEditorOverlays", () => {
@@ -70,8 +65,9 @@ describe("FabricEditorOverlays", () => {
     }
   });
 
-  it("edit 모드에서 좌측 상단에는 zoom 비율을, 우측 상단에는 이미지 크기를 표시한다", () => {
-    rendered = renderOverlays();
+  it("edit 모드에서 zoom 비율은 하단 바 자리에, 이미지 크기는 canvas 위에 표시한다", () => {
+    const view = renderOverlays();
+    rendered = view;
 
     const zoomButton = rendered.container.querySelector(
       '[data-testid="fabric-display-zoom-button"]',
@@ -80,10 +76,10 @@ describe("FabricEditorOverlays", () => {
     expect(
       zoomButton?.querySelector('[data-testid="fabric-display-zoom-chevron"]'),
     ).not.toBeNull();
+    expect(view.zoomSlot.contains(zoomButton)).toBe(true);
     expect(
-      rendered.container.querySelector(
-        '[data-testid="fabric-image-size-overlay"]',
-      )?.textContent,
+      view.canvasArea.querySelector('[data-testid="fabric-image-size-overlay"]')
+        ?.textContent,
     ).toBe("558 × 335");
   });
 
@@ -109,7 +105,7 @@ describe("FabricEditorOverlays", () => {
       '[data-testid="fabric-display-zoom-controls"]',
     );
     expect(controls).not.toBeNull();
-    expect(controls?.getAttribute("data-placement")).toBe("below");
+    expect(controls?.getAttribute("data-placement")).toBe("above");
 
     const zoomInButton = rendered.container.querySelector<HTMLButtonElement>(
       '[data-testid="fabric-display-zoom-in"]',
@@ -158,64 +154,5 @@ describe("FabricEditorOverlays", () => {
         '[data-testid="fabric-display-zoom-controls"]',
       ),
     ).toBeNull();
-  });
-
-  it("crop 모드 ratio overlay는 toolbar popover 배치 계약과 선택 상태를 유지한다", () => {
-    const onSelectCropRatio = vi.fn();
-    rendered = renderOverlays({
-      cropAspectRatios: [
-        { key: "1:1", ratio: 1 },
-        { key: "16:9", ratio: 16 / 9 },
-      ],
-      mode: "crop",
-      onSelectCropRatio,
-      selectedCropAspectRatioKey: "16:9",
-    });
-
-    const overlay = rendered.container.querySelector(
-      '[data-testid="crop-ratio-overlay"]',
-    );
-    expect(overlay?.getAttribute("aria-label")).toBe("Crop ratio");
-    expect(overlay?.getAttribute("data-placement")).toBe("toolbar-popover");
-
-    const freeButton = rendered.container.querySelector<HTMLButtonElement>(
-      '[data-testid="crop-ratio-option-Free"]',
-    );
-    const squareButton = rendered.container.querySelector<HTMLButtonElement>(
-      '[data-testid="crop-ratio-option-1:1"]',
-    );
-    const wideButton = rendered.container.querySelector<HTMLButtonElement>(
-      '[data-testid="crop-ratio-option-16:9"]',
-    );
-
-    expect(freeButton?.getAttribute("aria-pressed")).toBe("false");
-    expect(squareButton?.getAttribute("aria-pressed")).toBe("false");
-    expect(wideButton?.getAttribute("aria-pressed")).toBe("true");
-
-    act(() => {
-      squareButton?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    });
-
-    expect(onSelectCropRatio).toHaveBeenCalledWith("1:1");
-  });
-
-  it("crop 모드 ratio overlay가 비활성화되면 모든 비율 버튼을 누를 수 없다", () => {
-    rendered = renderOverlays({
-      cropAspectRatios: [
-        { key: "3:4", ratio: 3 / 4 },
-        { key: "4:3", ratio: 4 / 3 },
-      ],
-      isCropRatioOverlayDisabled: true,
-      mode: "crop",
-    });
-
-    const buttons = rendered.container.querySelectorAll<HTMLButtonElement>(
-      '[data-testid^="crop-ratio-option-"]',
-    );
-
-    expect(buttons).toHaveLength(3);
-    for (const button of buttons) {
-      expect(button.disabled).toBe(true);
-    }
   });
 });

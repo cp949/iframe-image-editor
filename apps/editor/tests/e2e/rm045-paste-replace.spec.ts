@@ -146,7 +146,7 @@ test("crop 모드 중 image paste는 crop을 종료하고 새 이미지 edit mod
   const editorFrame = page.frameLocator('[data-testid="editor-frame"]');
   await expect(editorFrame.getByTestId("fabric-active-image")).toBeVisible();
 
-  await editorFrame.getByRole("button", { name: "Crop" }).click();
+  await editorFrame.getByRole("button", { name: "자르기" }).click();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("crop");
   await expect(editorFrame.getByTestId("fabric-crop-rect")).toBeVisible();
 

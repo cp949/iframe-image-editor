@@ -190,7 +190,9 @@ test("host iframe 내부는 header/file picker 없이 embedded 편집 toolbar를
   ).toBeVisible();
   await expect(editorFrame.locator("header")).toHaveCount(0);
   await expect(editorFrame.locator("footer")).toHaveCount(1);
-  await expect(editorFrame.getByRole("button", { name: "Crop" })).toBeVisible();
+  await expect(
+    editorFrame.getByRole("button", { name: "자르기" }),
+  ).toBeVisible();
   await expect(editorFrame.locator("#editor-replace-file-picker")).toHaveCount(
     0,
   );
@@ -203,18 +205,20 @@ test("host iframe embedded toolbar의 Crop 버튼은 crop mode action을 연다"
   await loadFixture(page, "basic-png");
 
   const editorFrame = page.frameLocator('[data-testid="host-editor-frame"]');
-  await expect(editorFrame.getByRole("button", { name: "Crop" })).toBeEnabled();
-  await editorFrame.getByRole("button", { name: "Crop" }).click();
+  await expect(
+    editorFrame.getByRole("button", { name: "자르기" }),
+  ).toBeEnabled();
+  await editorFrame.getByRole("button", { name: "자르기" }).click();
 
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("crop");
   await expect(
-    editorFrame.getByRole("region", { name: "Crop actions" }),
+    editorFrame.getByRole("region", { name: "자르기 작업" }),
   ).toBeVisible();
   await expect(
-    editorFrame.getByRole("button", { name: "Apply crop" }),
+    editorFrame.getByRole("button", { name: "자르기 완료" }),
   ).toBeVisible();
   await expect(
-    editorFrame.getByRole("button", { name: "Cancel crop" }),
+    editorFrame.getByRole("button", { name: "자르기 취소" }),
   ).toBeVisible();
 });
 
@@ -280,7 +284,7 @@ test("host iframe 내부 wheel zoom은 image 표시 크기를 키우고 host chr
   );
   await expect(editorFrame.locator("#editor-drop-file-picker")).toHaveCount(0);
   await expect(
-    editorFrame.getByRole("region", { name: "Crop actions" }),
+    editorFrame.getByRole("region", { name: "자르기 작업" }),
   ).toHaveCount(0);
   expect(Number(await image.getAttribute("data-scale-x"))).toBeCloseTo(1, 3);
   expect(Number(await image.getAttribute("data-scale-y"))).toBeCloseTo(1, 3);

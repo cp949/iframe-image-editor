@@ -9,7 +9,7 @@
  * RM-004 전용 보강 검증은 모두 이 파일에 모은다.
  *
  * RM-023 추가 검증:
- * - crop 모드 footer toolbar 가 "Crop actions" accessible region 으로 노출되고
+ * - crop 모드 footer toolbar 가 "자르기 작업" accessible region 으로 노출되고
  *   Apply crop 은 primary, Cancel crop 은 secondary action affordance 를 갖는다.
  * - crop 모드에서 Enter 는 crop apply, Escape 는 crop cancel 로 동작하며
  *   둘 다 같은 reducer 경로를 거쳐 edit 모드로 복귀한다.
@@ -77,20 +77,20 @@ test("자르기 모드에서는 Done이 사라지고 crop 전용 버튼만 활�
     name: "wide.svg",
   });
 
-  await page.getByRole("button", { name: "Crop" }).click();
+  await page.getByRole("button", { name: "자르기" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("crop");
   // crop 진입은 새 이미지 로드 직후이므로 dirty 는 false 가 유지되어야 한다.
   await expect(page.locator('main[data-dirty="false"]')).toBeVisible();
 
-  // RM-023: crop action surface 는 "Crop actions" accessible name 을 가진 region 으로 노출된다.
+  // RM-023: crop action surface 는 "자르기 작업" accessible name 을 가진 region 으로 노출된다.
   // section[aria-label] 은 implicit role="region" 을 갖는다.
-  const cropActions = page.getByRole("region", { name: "Crop actions" });
+  const cropActions = page.getByRole("region", { name: "자르기 작업" });
   await expect(cropActions).toBeVisible();
 
   // RM-023: Apply crop 은 primary, Cancel crop 은 secondary 의도를 stable data-action-intent
   // 로 식별한다. CSS class 와 직접 결합하지 않고 의도(intent) 만 검증한다.
-  const applyCrop = cropActions.getByRole("button", { name: "Apply crop" });
-  const cancelCrop = cropActions.getByRole("button", { name: "Cancel crop" });
+  const applyCrop = cropActions.getByRole("button", { name: "자르기 완료" });
+  const cancelCrop = cropActions.getByRole("button", { name: "자르기 취소" });
   await expect(applyCrop).toBeVisible();
   await expect(cancelCrop).toBeVisible();
   await expect(applyCrop).toHaveAttribute("data-action-intent", "primary");
@@ -109,7 +109,7 @@ test("자르기 모드에서 Enter는 crop을 적용하고 edit 모드로 돌아
     name: "wide.svg",
   });
 
-  await page.getByRole("button", { name: "Crop" }).click();
+  await page.getByRole("button", { name: "자르기" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("crop");
   await expect(page.getByTestId("fabric-crop-rect")).toBeVisible();
 
@@ -141,7 +141,7 @@ test("자르기 모드에서 Escape는 crop을 취소하고 edit 모드로 돌�
   // crop 진입 직전 dirty 는 false 여야 cancel 후 dirty 복원을 비교할 수 있다.
   await expect(page.locator('main[data-dirty="false"]')).toBeVisible();
 
-  await page.getByRole("button", { name: "Crop" }).click();
+  await page.getByRole("button", { name: "자르기" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("crop");
   await expect(page.getByTestId("fabric-crop-rect")).toBeVisible();
 
@@ -175,7 +175,7 @@ test("자르기 단축키는 contenteditable과 input 포커스에서는 crop ac
     name: "wide.svg",
   });
 
-  await page.getByRole("button", { name: "Crop" }).click();
+  await page.getByRole("button", { name: "자르기" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("crop");
 
   // contenteditable 과 input 두 종류의 편집 표면을 임시로 삽입한다.
@@ -239,12 +239,12 @@ test("Cancel crop 버튼 포커스에서 Enter는 전역 단축키에 가로채�
     name: "wide.svg",
   });
 
-  await page.getByRole("button", { name: "Crop" }).click();
+  await page.getByRole("button", { name: "자르기" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("crop");
 
   await expect(page.locator('main[data-dirty="false"]')).toBeVisible();
 
-  const cancelButton = page.getByRole("button", { name: "Cancel crop" });
+  const cancelButton = page.getByRole("button", { name: "자르기 취소" });
 
   // Cancel crop 버튼이 cancel 직후 DOM 에서 사라지므로 카운트는 `window` 에 보관해
   // 노드 제거 후에도 읽을 수 있게 한다. capture phase 로 등록해 React onClick 이
@@ -318,8 +318,8 @@ test("자르기 적용 실패는 crop overlay를 제거하고 edit 모드 오류
 
   // 회전한 SVG는 vector crop으로 표현할 수 없어 raster export 경로를 탄다.
   // 이 경로의 최종 Fabric toDataURL 실패가 public export_failed로 전이돼야 한다.
-  await page.getByRole("button", { name: "Rotate right" }).click();
-  await page.getByRole("button", { name: "Crop" }).click();
+  await page.getByRole("button", { name: "오른쪽으로 회전" }).click();
+  await page.getByRole("button", { name: "자르기" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("crop");
   await expect(page.getByTestId("fabric-crop-rect")).toBeVisible();
 
@@ -333,7 +333,7 @@ test("자르기 적용 실패는 crop overlay를 제거하고 edit 모드 오류
     };
   });
 
-  await page.getByRole("button", { name: "Apply crop" }).click();
+  await page.getByRole("button", { name: "자르기 완료" }).click();
 
   await expect(page.getByTestId("fabric-mode")).toHaveText("edit");
   await expect(page.getByTestId("fabric-crop-rect")).toHaveCount(0);
@@ -355,17 +355,17 @@ test("도구 모음의 rotate와 flip이 성공하면 dirty가 true로 바뀐다
 
   await expect(page.locator('main[data-dirty="false"]')).toBeVisible();
 
-  await page.getByRole("button", { name: "Rotate right" }).click();
+  await page.getByRole("button", { name: "오른쪽으로 회전" }).click();
   await expect(page.getByTestId("fabric-active-image")).toHaveAttribute(
     "data-angle",
     "90",
   );
   await expect(page.locator('main[data-dirty="true"]')).toBeVisible();
 
-  await page.getByRole("button", { name: "Reset adjustments" }).click();
+  await page.getByRole("button", { name: "원래대로" }).click();
   await expect(page.locator('main[data-dirty="false"]')).toBeVisible();
 
-  await page.getByRole("button", { name: "Flip horizontally" }).click();
+  await page.getByRole("button", { name: "좌우 반전" }).click();
   await expect(page.getByTestId("fabric-active-image")).toHaveAttribute(
     "data-flip-x",
     "true",

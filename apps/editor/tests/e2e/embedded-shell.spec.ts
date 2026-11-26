@@ -44,7 +44,7 @@ async function expectEmbeddedShellContract(
   ).toBeVisible();
   await expect(page.locator("header")).toHaveCount(0);
   await expect(page.locator("footer")).toHaveCount(1);
-  await expect(page.getByRole("button", { name: "Crop" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "자르기" })).toBeVisible();
   await expect(page.locator("#editor-replace-file-picker")).toHaveCount(0);
   await expect(page.locator("#editor-drop-file-picker")).toHaveCount(0);
   await expect(page.getByText(EMBEDDED_WAITING_TEXT)).toBeVisible();
@@ -117,8 +117,8 @@ test("embedded create는 host 이미지 대기 중에도 Crop 버튼 위치를 �
   // host가 이미지를 보낸 뒤 사용자가 찾을 위치는 iframe 내부에 미리 유지한다.
   await page.goto("/create?ui=embedded");
   await expect(page.locator('main[data-ui="embedded"]')).toBeVisible();
-  await expect(page.getByRole("button", { name: "Crop" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Crop" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "자르기" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "자르기" })).toBeDisabled();
 });
 
 test("embedded create에는 footer toolbar의 Crop ratio combobox가 노출되지 않는다", async ({
@@ -130,7 +130,7 @@ test("embedded create에는 footer toolbar의 Crop ratio combobox가 노출되�
   // 다시 끼워 넣는 회귀를 막는다.
   await page.goto("/create?ui=embedded");
   await expect(page.locator('main[data-ui="embedded"]')).toBeVisible();
-  await expect(page.getByRole("combobox", { name: "Crop ratio" })).toHaveCount(
+  await expect(page.getByRole("combobox", { name: "자르기 비율" })).toHaveCount(
     0,
   );
 });

@@ -7,6 +7,7 @@ import {
   getContainScale,
   setFabricImageMeta,
 } from "./fabricImage";
+import { configureImageSelectionControls } from "./fabricSelectionControls";
 import { applyDisplayViewportFit } from "./fabricViewport";
 
 type UseFabricImageLifecycleInput = {
@@ -78,10 +79,9 @@ export function useFabricImageLifecycle({
       nextImage.set({
         scaleX: 1,
         scaleY: 1,
-        cornerSize: 20,
-        touchCornerSize: 28,
         objectCaching: false,
       });
+      configureImageSelectionControls(nextImage);
       centerObjectInCanvas(nextImage, {
         width: canvas.getWidth(),
         height: canvas.getHeight(),

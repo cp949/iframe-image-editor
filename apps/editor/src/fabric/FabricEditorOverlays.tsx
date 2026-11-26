@@ -1,6 +1,7 @@
 import { ChevronDown, Maximize2, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type { CropAspectRatio, EditorMode } from "../state/editorState";
+import { createPortal } from "react-dom";
+import type { EditorMode } from "../state/editorState";
 import styles from "./FabricEditorCanvas.module.css";
 import type { LastCropApplySnapshot } from "./fabricCropDebug";
 import type { Rect, Size } from "./fabricGeometry";
@@ -8,10 +9,6 @@ import type {
   ActiveImageDebugProbe,
   ActiveImageRawProbe,
 } from "./useFabricObjectProbes";
-
-// crop ratio overlay 옵션 타입.
-// 첫 항목은 항상 synthetic Free(`key === null`)이고, 그 뒤로 host configurable 비율이 온다.
-type CropRatioOption = { key: string | null; label: string };
 
 type ImageTransformProbe = {
   angle: number;
@@ -37,9 +34,8 @@ type FabricEditorOverlaysProps = {
   cropOverlaySize: Size | null;
   cropSizeOverlayPosition: OverlayPosition | null;
   displayZoom: number | null;
-  cropAspectRatios: readonly CropAspectRatio[];
-  selectedCropAspectRatioKey: string | null;
-  isCropRatioOverlayDisabled: boolean;
+  // 하단 바가 제공하는 화면 배율 UI 자리. 바가 그려지기 전에는 null이다.
+  displayZoomSlot: HTMLElement | null;
   // SVG zoom crop 회귀 진단용 test-only 스냅샷.
   // 일반 사용자 흐름에서는 hidden span 으로만 직렬화돼 layout/accessibility 에 영향이 없으며,
   // e2e 측정 spec 이 read 한다.
@@ -47,7 +43,6 @@ type FabricEditorOverlaysProps = {
   onDisplayZoomFit?: () => void;
   onDisplayZoomIn?: () => void;
   onDisplayZoomOut?: () => void;
-  onSelectCropRatio(key: string | null): void;
 };
 
 /**
@@ -64,26 +59,15 @@ export function FabricEditorOverlays({
   cropOverlaySize,
   cropSizeOverlayPosition,
   displayZoom,
-  cropAspectRatios,
-  selectedCropAspectRatioKey,
-  isCropRatioOverlayDisabled,
+  displayZoomSlot,
   lastCropApplySnapshot,
   onDisplayZoomFit,
   onDisplayZoomIn,
   onDisplayZoomOut,
-  onSelectCropRatio,
 }: FabricEditorOverlaysProps) {
   const [isDisplayZoomControlsOpen, setIsDisplayZoomControlsOpen] =
     useState(false);
   const displayZoomOverlayRef = useRef<HTMLSpanElement>(null);
-  // overlay 옵션 목록.
-  // 첫 항목은 synthetic Free(`key === null`), 이어서 host configurable 비율이 들어온다.
-  // 이 배열은 mode === "crop"일 때만 사용된다.
-  const cropRatioOptions: readonly CropRatioOption[] = [
-    { key: null, label: "Free" },
-    ...cropAspectRatios.map((ratio) => ({ key: ratio.key, label: ratio.key })),
-  ];
-
   useEffect(() => {
     if (!isDisplayZoomControlsOpen) return;
 
@@ -161,70 +145,78 @@ export function FabricEditorOverlays({
       <span className={styles.mode} data-testid="fabric-mode">
         {mode}
       </span>
-      {mode === "edit" && displayZoom ? (
-        // display zoom controls.
-        // viewport 좌상단 chip은 표시 배율을 보여주면서 모바일 사용자가
-        // wheel 없이도 viewport zoom을 조절할 수 있는 진입점이 된다.
-        <span className={styles.displayZoomOverlay} ref={displayZoomOverlayRef}>
-          <button
-            aria-expanded={isDisplayZoomControlsOpen}
-            aria-label="Display zoom"
-            className={styles.displayZoomButton}
-            data-testid="fabric-display-zoom-button"
-            onClick={() => setIsDisplayZoomControlsOpen((isOpen) => !isOpen)}
-            type="button"
-          >
-            {Math.round(displayZoom * 100)}%
-            <ChevronDown
-              aria-hidden="true"
-              className={styles.displayZoomChevron}
-              data-testid="fabric-display-zoom-chevron"
-              size={14}
-            />
-          </button>
-          {isDisplayZoomControlsOpen ? (
+      {mode === "edit" && displayZoom && displayZoomSlot
+        ? createPortal(
+            // display zoom controls.
+            // 하단 바의 chip은 표시 배율을 보여주면서 모바일 사용자가
+            // wheel 없이도 viewport zoom을 조절할 수 있는 진입점이 된다.
             <span
-              className={styles.displayZoomControls}
-              data-placement="below"
-              data-testid="fabric-display-zoom-controls"
+              className={styles.displayZoomOverlay}
+              ref={displayZoomOverlayRef}
             >
               <button
-                aria-label="Zoom in"
-                className={styles.displayZoomControlButton}
-                data-testid="fabric-display-zoom-in"
-                disabled={!onDisplayZoomIn}
-                onClick={onDisplayZoomIn}
-                title="Zoom in"
+                aria-expanded={isDisplayZoomControlsOpen}
+                aria-label="화면 배율"
+                className={styles.displayZoomButton}
+                data-testid="fabric-display-zoom-button"
+                onClick={() =>
+                  setIsDisplayZoomControlsOpen((isOpen) => !isOpen)
+                }
                 type="button"
               >
-                <ZoomIn aria-hidden="true" size={16} />
+                {Math.round(displayZoom * 100)}%
+                <ChevronDown
+                  aria-hidden="true"
+                  className={styles.displayZoomChevron}
+                  data-testid="fabric-display-zoom-chevron"
+                  size={14}
+                />
               </button>
-              <button
-                aria-label="Zoom out"
-                className={styles.displayZoomControlButton}
-                data-testid="fabric-display-zoom-out"
-                disabled={!onDisplayZoomOut}
-                onClick={onDisplayZoomOut}
-                title="Zoom out"
-                type="button"
-              >
-                <ZoomOut aria-hidden="true" size={16} />
-              </button>
-              <button
-                aria-label="Fit display zoom"
-                className={styles.displayZoomControlButton}
-                data-testid="fabric-display-zoom-fit"
-                disabled={!onDisplayZoomFit}
-                onClick={onDisplayZoomFit}
-                title="Fit display zoom"
-                type="button"
-              >
-                <Maximize2 aria-hidden="true" size={16} />
-              </button>
-            </span>
-          ) : null}
-        </span>
-      ) : null}
+              {isDisplayZoomControlsOpen ? (
+                <span
+                  className={styles.displayZoomControls}
+                  data-placement="above"
+                  data-testid="fabric-display-zoom-controls"
+                >
+                  <button
+                    aria-label="확대"
+                    className={styles.displayZoomControlButton}
+                    data-testid="fabric-display-zoom-in"
+                    disabled={!onDisplayZoomIn}
+                    onClick={onDisplayZoomIn}
+                    title="확대"
+                    type="button"
+                  >
+                    <ZoomIn aria-hidden="true" size={16} />
+                  </button>
+                  <button
+                    aria-label="축소"
+                    className={styles.displayZoomControlButton}
+                    data-testid="fabric-display-zoom-out"
+                    disabled={!onDisplayZoomOut}
+                    onClick={onDisplayZoomOut}
+                    title="축소"
+                    type="button"
+                  >
+                    <ZoomOut aria-hidden="true" size={16} />
+                  </button>
+                  <button
+                    aria-label="화면에 맞춤"
+                    className={styles.displayZoomControlButton}
+                    data-testid="fabric-display-zoom-fit"
+                    disabled={!onDisplayZoomFit}
+                    onClick={onDisplayZoomFit}
+                    title="화면에 맞춤"
+                    type="button"
+                  >
+                    <Maximize2 aria-hidden="true" size={16} />
+                  </button>
+                </span>
+              ) : null}
+            </span>,
+            displayZoomSlot,
+          )
+        : null}
       {mode === "edit" && activeImageOverlaySize ? (
         // image size overlay.
         // viewport 우상단에 떠 있는 비간섭 텍스트 panel. edit 모드에서만 렌더되며
@@ -256,34 +248,6 @@ export function FabricEditorOverlays({
         >
           {cropOverlaySize.width} × {cropOverlaySize.height}
         </span>
-      ) : null}
-      {mode === "crop" ? (
-        // ratio overlay.
-        // <fieldset>은 implicit role="group"을 가지므로 crop ratio 묶음을 의미적으로 전달한다.
-        // 시각적 border/legend는 CSS에서 제거하고, accessible name은 aria-label로 노출한다.
-        <fieldset
-          aria-label="Crop ratio"
-          className={styles.cropRatioOverlay}
-          data-placement="toolbar-popover"
-          data-testid="crop-ratio-overlay"
-        >
-          {cropRatioOptions.map((option) => {
-            const isSelected = selectedCropAspectRatioKey === option.key;
-            return (
-              <button
-                aria-pressed={isSelected}
-                className={styles.cropRatioButton}
-                data-testid={`crop-ratio-option-${option.label}`}
-                disabled={isCropRatioOverlayDisabled}
-                key={option.label}
-                onClick={() => onSelectCropRatio(option.key)}
-                type="button"
-              >
-                {option.label}
-              </button>
-            );
-          })}
-        </fieldset>
       ) : null}
     </>
   );

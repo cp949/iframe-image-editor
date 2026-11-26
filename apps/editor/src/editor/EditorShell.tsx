@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import type { FabricEditorHandle } from "../fabric/fabricTypes";
 import { createNoopHandle } from "../protocol/useImageEditorProtocol";
 import { EditorProvider, useEditorState } from "../state/EditorProvider";
@@ -43,6 +43,11 @@ function EditorWorkbench({ title }: { title?: string }) {
   const { state, dispatch } = useEditorState();
   const fabricEditorRef = useRef<FabricEditorHandle>(null);
   const exportGuardRef = useRef(createExportGuard({ dispatch }));
+  // canvas와 하단 바는 형제라, 바에 표시할 canvas 상태와 배율 UI 자리를 여기서 잇는다.
+  const [imageAngle, setImageAngle] = useState(0);
+  const [displayZoomSlot, setDisplayZoomSlot] = useState<HTMLElement | null>(
+    null,
+  );
 
   const snapshot = createEditorStateSnapshot(state);
   const hasImage = snapshot.hasImage;
@@ -167,7 +172,7 @@ function EditorWorkbench({ title }: { title?: string }) {
       ) : null}
 
       <EditorWorkspace
-        dispatch={dispatch}
+        displayZoomSlot={displayZoomSlot}
         fabricEditorRef={fabricEditorRef}
         hasImage={hasImage}
         isDragging={isDragging}
@@ -179,11 +184,11 @@ function EditorWorkbench({ title }: { title?: string }) {
         onDrop={handleDrop}
         onFabricImageLoadFailed={handleFabricImageLoadFailed}
         onFabricImageReady={handleFabricImageReady}
+        onImageAngleChange={setImageAngle}
         onFileChange={handleFileChange}
         onDownloadImage={() => {
           void requestDownloadFromUi().catch(() => undefined);
         }}
-        onResetImage={() => dispatch({ type: "image/reset" })}
         onTouchEdit={touchEdit}
         state={state}
       />
@@ -204,6 +209,13 @@ function EditorWorkbench({ title }: { title?: string }) {
       </output>
 
       <EditorToolbarFooter
+        angle={hasImage ? imageAngle : 0}
+        canReset={snapshot.isDirty}
+        cropAspectRatios={state.cropAspectRatios}
+        onResetImage={() => dispatch({ type: "image/reset" })}
+        onSelectCropRatio={(key) => dispatch({ type: "cropRatio/select", key })}
+        onZoomSlotChange={setDisplayZoomSlot}
+        selectedCropAspectRatioKey={state.selectedCropAspectRatioKey}
         disabled={!hasImage || state.status !== "ready"}
         fabricEditorRef={fabricEditorRef}
         isExporting={isExporting}

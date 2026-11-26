@@ -41,6 +41,8 @@ function renderToolbar(
     onEnterCrop: vi.fn(),
     onFlipX: vi.fn(),
     onFlipY: vi.fn(),
+    onReset: vi.fn(),
+    onSelectCropRatio: vi.fn(),
     onPreviewAngle: vi.fn(),
     onRotateLeft: vi.fn(),
     onRotateRight: vi.fn(),
@@ -99,7 +101,7 @@ describe("Toolbar transform popovers", () => {
 
     act(() => {
       rendered?.container
-        .querySelector<HTMLButtonElement>('[aria-label="Scale"]')
+        .querySelector<HTMLButtonElement>('[aria-label="크기"]')
         ?.click();
     });
 
@@ -123,11 +125,11 @@ describe("Toolbar transform popovers", () => {
     rendered = renderToolbar({ onApplyScale });
     act(() => {
       rendered?.container
-        .querySelector<HTMLButtonElement>('[aria-label="Scale"]')
+        .querySelector<HTMLButtonElement>('[aria-label="크기"]')
         ?.click();
     });
     const widthInput = rendered.container.querySelector<HTMLInputElement>(
-      '[aria-label="Width in pixels"]',
+      '[aria-label="너비(px)"]',
     );
     expect(widthInput).not.toBeNull();
     if (!widthInput) return;
@@ -163,11 +165,11 @@ describe("Toolbar transform popovers", () => {
     rendered = renderToolbar({ onApplyAngle, onPreviewAngle });
     act(() => {
       rendered?.container
-        .querySelector<HTMLButtonElement>('[aria-label="Rotate"]')
+        .querySelector<HTMLButtonElement>('[aria-label="각도 조절"]')
         ?.click();
     });
     const slider = rendered.container.querySelector<HTMLInputElement>(
-      '[aria-label="Rotation angle slider"]',
+      '[aria-label="회전 각도 슬라이더"]',
     );
     expect(slider).not.toBeNull();
     if (!slider) return;
@@ -185,12 +187,12 @@ describe("Toolbar transform popovers", () => {
     rendered = renderToolbar({ onApplyAngle });
     act(() => {
       rendered?.container
-        .querySelector<HTMLButtonElement>('[aria-label="Rotate"]')
+        .querySelector<HTMLButtonElement>('[aria-label="각도 조절"]')
         ?.click();
     });
 
     const angleInput = rendered.container.querySelector<HTMLInputElement>(
-      '[aria-label="Rotation angle"]',
+      '[aria-label="회전 각도"]',
     );
     expect(angleInput).not.toBeNull();
     if (!angleInput) return;
@@ -208,7 +210,7 @@ describe("Toolbar transform popovers", () => {
     rendered = renderToolbar();
     act(() => {
       rendered?.container
-        .querySelector<HTMLButtonElement>('[aria-label="Scale"]')
+        .querySelector<HTMLButtonElement>('[aria-label="크기"]')
         ?.click();
     });
     expect(rendered.container.querySelector('[role="dialog"]')).toBeTruthy();
@@ -223,10 +225,10 @@ describe("Toolbar transform popovers", () => {
   it("scale과 rotate popover가 열리면 해당 버튼을 pressed 상태로 표시한다", () => {
     rendered = renderToolbar();
     const scaleButton = rendered.container.querySelector<HTMLButtonElement>(
-      '[aria-label="Scale"]',
+      '[aria-label="크기"]',
     );
     const rotateButton = rendered.container.querySelector<HTMLButtonElement>(
-      '[aria-label="Rotate"]',
+      '[aria-label="각도 조절"]',
     );
 
     act(() => {

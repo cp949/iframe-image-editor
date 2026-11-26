@@ -1,14 +1,7 @@
 // EditorShell의 화면 영역을 작게 나눈 presentational component 모음.
 // 상태 전이와 Fabric 명령은 상위 Shell이 소유하고, 이 파일은 렌더링과 이벤트 전달만 맡는다.
 
-import {
-  Check,
-  Download,
-  Image as ImageIcon,
-  RefreshCcw,
-  Upload,
-  X,
-} from "lucide-react";
+import { Check, Download, Image as ImageIcon, Upload, X } from "lucide-react";
 import {
   type ChangeEventHandler,
   type DragEventHandler,
@@ -17,8 +10,11 @@ import {
 } from "react";
 import { FabricEditorCanvas } from "../fabric/FabricEditorCanvas";
 import type { FabricEditorHandle } from "../fabric/fabricTypes";
-import type { EditorAction } from "../state/editorReducer";
-import type { EditorMode, EditorState } from "../state/editorState";
+import type {
+  CropAspectRatio,
+  EditorMode,
+  EditorState,
+} from "../state/editorState";
 import styles from "./EditorShell.module.css";
 import { Toolbar } from "./Toolbar";
 
@@ -79,7 +75,7 @@ export function EditorHeader({
 }
 
 type EditorWorkspaceProps = {
-  dispatch: (action: EditorAction) => void;
+  displayZoomSlot: HTMLElement | null;
   fabricEditorRef: RefObject<FabricEditorHandle | null>;
   hasImage: boolean;
   isDragging: boolean;
@@ -91,9 +87,9 @@ type EditorWorkspaceProps = {
   onDrop: DragEventHandler<HTMLElement>;
   onFabricImageLoadFailed: (loadKey: string) => void;
   onFabricImageReady: (loadKey: string) => void;
+  onImageAngleChange: (angle: number) => void;
   onFileChange: ChangeEventHandler<HTMLInputElement>;
   onDownloadImage: () => void;
-  onResetImage: () => void;
   onTouchEdit: () => void;
   state: EditorState;
 };
@@ -103,7 +99,7 @@ type EditorWorkspaceProps = {
  * Fabric ref와 reducer 이벤트는 상위에서 받은 callback으로만 전달한다.
  */
 export function EditorWorkspace({
-  dispatch,
+  displayZoomSlot,
   fabricEditorRef,
   hasImage,
   isDragging,
@@ -115,9 +111,9 @@ export function EditorWorkspace({
   onDrop,
   onFabricImageLoadFailed,
   onFabricImageReady,
+  onImageAngleChange,
   onFileChange,
   onDownloadImage,
-  onResetImage,
   onTouchEdit,
   state,
 }: EditorWorkspaceProps) {
@@ -130,15 +126,13 @@ export function EditorWorkspace({
         <div className={styles.imageStage}>
           <FabricEditorCanvas
             cropAspectRatios={state.cropAspectRatios}
+            displayZoomSlot={displayZoomSlot}
             image={image}
-            isCropRatioOverlayDisabled={state.status !== "ready" || isExporting}
             mode={state.editorMode}
+            onImageAngleChange={onImageAngleChange}
             onImageEdited={onTouchEdit}
             onImageLoadFailed={onFabricImageLoadFailed}
             onImageReady={onFabricImageReady}
-            onSelectCropRatio={(key) =>
-              dispatch({ type: "cropRatio/select", key })
-            }
             ref={fabricEditorRef}
             selectedCropAspectRatioKey={state.selectedCropAspectRatioKey}
           />
@@ -172,24 +166,6 @@ export function EditorWorkspace({
                 type="button"
               >
                 <Download aria-hidden="true" size={16} />
-              </button>
-            </div>
-          ) : null}
-          {state.editorMode === "edit" ? (
-            <div className={styles.resetImageDock}>
-              <button
-                aria-label="Reset adjustments"
-                className={styles.resetImageButton}
-                disabled={state.status !== "ready" || isExporting}
-                onClick={() => {
-                  if (fabricEditorRef.current?.resetView()) {
-                    onResetImage();
-                  }
-                }}
-                title="Reset adjustments"
-                type="button"
-              >
-                <RefreshCcw aria-hidden="true" size={16} />
               </button>
             </div>
           ) : null}
@@ -251,6 +227,13 @@ export function EditorWorkspace({
 }
 
 type EditorToolbarFooterProps = {
+  angle: number;
+  canReset: boolean;
+  cropAspectRatios: readonly CropAspectRatio[];
+  selectedCropAspectRatioKey: string | null;
+  onResetImage: () => void;
+  onSelectCropRatio: (key: string | null) => void;
+  onZoomSlotChange: (node: HTMLElement | null) => void;
   disabled: boolean;
   fabricEditorRef: RefObject<FabricEditorHandle | null>;
   isExporting: boolean;
@@ -267,6 +250,13 @@ type EditorToolbarFooterProps = {
  * crop 진입만은 예외로, 언제 전이할지를 도메인이 가드하도록 onEnterCrop을 그대로 전달한다.
  */
 export function EditorToolbarFooter({
+  angle,
+  canReset,
+  cropAspectRatios,
+  selectedCropAspectRatioKey,
+  onResetImage,
+  onSelectCropRatio,
+  onZoomSlotChange,
   disabled,
   fabricEditorRef,
   isExporting,
@@ -279,6 +269,9 @@ export function EditorToolbarFooter({
   return (
     <footer className={styles.toolbarWrap}>
       <Toolbar
+        angle={angle}
+        canReset={canReset}
+        cropAspectRatios={cropAspectRatios}
         disabled={disabled}
         isBusy={isExporting}
         mode={mode}
@@ -318,6 +311,14 @@ export function EditorToolbarFooter({
             onTouchEdit();
           }
         }}
+        onReset={() => {
+          if (fabricEditorRef.current?.resetView()) {
+            onResetImage();
+          }
+        }}
+        onSelectCropRatio={onSelectCropRatio}
+        onZoomSlotChange={onZoomSlotChange}
+        selectedCropAspectRatioKey={selectedCropAspectRatioKey}
         onRotateRight={() => {
           if (fabricEditorRef.current?.rotateActiveObject(90)) {
             onTouchEdit();

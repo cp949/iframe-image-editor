@@ -157,9 +157,9 @@ async function measureSvgZoomCrop(
   if (!preCropImageBox)
     throw new Error("pre-crop fabric-active-image bounding box missing");
 
-  await page.getByRole("button", { name: "Crop" }).click();
+  await page.getByRole("button", { name: "자르기" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("crop");
-  await page.getByRole("button", { name: "Apply crop" }).click();
+  await page.getByRole("button", { name: "자르기 완료" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("edit");
 
   // applyCrop 직전에 fabric 입력값이 hidden span 으로 노출된다.

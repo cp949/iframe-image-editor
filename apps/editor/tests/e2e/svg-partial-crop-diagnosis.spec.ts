@@ -174,7 +174,7 @@ test("[진단] partial crop 영역: <img> raster bbox 와 Fabric 재로드 표�
   });
   await expect(page.getByTestId("fabric-editor-canvas")).toBeVisible();
 
-  await page.getByRole("button", { name: "Crop" }).click();
+  await page.getByRole("button", { name: "자르기" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("crop");
 
   // partial 영역을 만들기 위해 cropRect 의 mr (middle-right), mb (middle-bottom)
@@ -228,7 +228,7 @@ test("[진단] partial crop 영역: <img> raster bbox 와 Fabric 재로드 표�
     .getByTestId("fabric-active-image")
     .boundingBox();
 
-  await page.getByRole("button", { name: "Apply crop" }).click();
+  await page.getByRole("button", { name: "자르기 완료" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("edit");
 
   const snapshotText =

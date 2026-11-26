@@ -97,10 +97,10 @@ test("직접 create는 crop 적용 후 edit mode로 돌아간다", async ({ page
     name: "wide.svg",
   });
 
-  await page.getByRole("button", { name: "Crop" }).click();
+  await page.getByRole("button", { name: "자르기" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("crop");
 
-  await page.getByRole("button", { name: "Apply crop" }).click();
+  await page.getByRole("button", { name: "자르기 완료" }).click();
 
   await expect(page.getByTestId("fabric-mode")).toHaveText("edit");
   await expect(page.getByRole("button", { name: "Done" })).toBeEnabled();
@@ -117,10 +117,10 @@ test("직접 create는 crop 중 cancel crop과 apply crop action만 노출한다
     name: "wide.svg",
   });
 
-  await page.getByRole("button", { name: "Crop" }).click();
+  await page.getByRole("button", { name: "자르기" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("crop");
-  await expect(page.getByRole("button", { name: "Cancel crop" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Apply crop" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "자르기 취소" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "자르기 완료" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Select" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Clear" })).toHaveCount(0);
   await expect(
@@ -144,9 +144,7 @@ test("직접 create 모바일 footer는 초기화 없이 도구를 한 줄로 �
   await expect(page.getByTestId("fabric-editor-canvas")).toBeVisible();
 
   await expect(page.locator("[data-toolbar-zone='reset']")).toHaveCount(0);
-  await expect(
-    page.getByRole("button", { name: "Reset adjustments" }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "원래대로" })).toBeVisible();
 
   const toolGroupRects = await getEditorToolGroupRects(page);
   expect(new Set(toolGroupRects.map((rect) => Math.round(rect.top))).size).toBe(
@@ -166,9 +164,9 @@ test("모의 parent iframe은 crop 취소 후 내부 문서 높이가 늘어나�
 
   const before = await getEditorFrameViewportHeight(editorFrameElement);
 
-  await editorFrame.getByRole("button", { name: "Crop" }).click();
+  await editorFrame.getByRole("button", { name: "자르기" }).click();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("crop");
-  await editorFrame.getByRole("button", { name: "Cancel crop" }).click();
+  await editorFrame.getByRole("button", { name: "자르기 취소" }).click();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("edit");
 
   const after = await getEditorFrameViewportHeight(editorFrameElement);

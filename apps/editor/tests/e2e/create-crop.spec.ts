@@ -11,7 +11,7 @@ import {
   wheelZoomAtViewportCenter,
 } from "./helpers/editorCreate";
 
-test("자르기 모드에서는 crop ratio overlay 버튼들이 접근 가능하고 38px 높이를 만족한다", async ({
+test("자르기 모드의 비율 버튼은 접근 가능하고 화면 폭에 맞는 높이를 가진다", async ({
   page,
 }) => {
   await page.goto("/create");
@@ -22,28 +22,30 @@ test("자르기 모드에서는 crop ratio overlay 버튼들이 접근 가능하
     name: "wide.svg",
   });
 
-  await page.getByRole("button", { name: "Crop" }).click();
+  await page.getByRole("button", { name: "자르기" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("crop");
 
-  // overlay는 role="group" + accessible name="Crop ratio"로 노출된다.
-  const overlay = page.getByRole("group", { name: "Crop ratio" });
+  // overlay는 role="group" + accessible name="자르기 비율"로 노출된다.
+  const overlay = page.getByRole("group", { name: "자르기 비율" });
   await expect(overlay).toBeVisible();
 
+  // 680px 미만은 터치 대상 44px, 그 이상은 toolbar 버튼과 맞춘 38px이다.
+  const isNarrow = (page.viewportSize()?.width ?? 0) < 680;
+
   // 기본 옵션이 모두 접근 가능한 button이어야 한다.
-  const labels = ["Free", "3:4", "9:16", "1:1", "16:9", "4:3"] as const;
+  const labels = ["자유", "3:4", "9:16", "1:1", "16:9", "4:3"] as const;
   for (const label of labels) {
     const button = getCropRatioButton(page, label);
     await expect(button).toBeVisible();
     const box = await button.boundingBox();
     if (!box)
       throw new Error(`crop ratio button ${label} bounding box missing`);
-    // transform popover 계열 버튼과 맞춘 crop ratio 버튼 크기.
     expect(box.width).toBeGreaterThanOrEqual(38);
-    expect(box.height).toBe(38);
+    expect(box.height).toBe(isNarrow ? 44 : 38);
   }
 
   // 초기 selected state: Free만 aria-pressed=true.
-  await expect(getCropRatioButton(page, "Free")).toHaveAttribute(
+  await expect(getCropRatioButton(page, "자유")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
@@ -66,7 +68,7 @@ test("직접 create는 portrait crop ratio를 선택하면 세로형 crop rect�
     name: "wide.svg",
   });
 
-  await page.getByRole("button", { name: "Crop" }).click();
+  await page.getByRole("button", { name: "자르기" }).click();
   await getCropRatioButton(page, "9:16").click();
   await expect(getCropRatioButton(page, "9:16")).toHaveAttribute(
     "aria-pressed",
@@ -101,7 +103,7 @@ test("직접 create는 고정 비율 corner drag와 Free edge drag를 구분한�
     name: "wide.svg",
   });
 
-  await page.getByRole("button", { name: "Crop" }).click();
+  await page.getByRole("button", { name: "자르기" }).click();
   await getCropRatioButton(page, "1:1").click();
   await expect(getCropRatioButton(page, "1:1")).toHaveAttribute(
     "aria-pressed",
@@ -141,8 +143,8 @@ test("직접 create는 고정 비율 corner drag와 Free edge drag를 구분한�
   if (!squareAfter) throw new Error("Expected resized square crop bounds.");
   expect(Math.abs(squareAfter.width - squareAfter.height)).toBeLessThan(2);
 
-  await getCropRatioButton(page, "Free").click();
-  await expect(getCropRatioButton(page, "Free")).toHaveAttribute(
+  await getCropRatioButton(page, "자유").click();
+  await expect(getCropRatioButton(page, "자유")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
@@ -202,9 +204,9 @@ test("직접 create는 이미지를 축소한 뒤에도 crop을 적용할 수 �
   if (!after) throw new Error("Expected scaled active image bounds.");
   expect(after.width).toBeLessThan(before.width);
 
-  await page.getByRole("button", { name: "Crop" }).click();
+  await page.getByRole("button", { name: "자르기" }).click();
   await expect(page.getByTestId("fabric-crop-rect")).toBeVisible();
-  await page.getByRole("button", { name: "Apply crop" }).click();
+  await page.getByRole("button", { name: "자르기 완료" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("edit");
 });
 
@@ -225,7 +227,7 @@ test("직접 create는 이미지 bounds 밖 crop 영역을 투명 PNG로 만든�
     name: "wide.svg",
   });
 
-  await page.getByRole("button", { name: "Crop" }).click();
+  await page.getByRole("button", { name: "자르기" }).click();
   const cropArea = page.getByTestId("fabric-crop-rect");
   const imageArea = page.getByTestId("fabric-active-image");
   const cropInitial = await cropArea.boundingBox();
@@ -263,7 +265,7 @@ test("직접 create는 이미지 bounds 밖 crop 영역을 투명 PNG로 만든�
     imageBefore.x + imageBefore.width + 40,
   );
 
-  await page.getByRole("button", { name: "Apply crop" }).click();
+  await page.getByRole("button", { name: "자르기 완료" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("edit");
 
   const metadata = JSON.parse(
@@ -288,7 +290,7 @@ test("모의 parent setCropAspectRatios는 active crop rect를 즉시 갱신한�
 
   const editorFrame = page.frameLocator('[data-testid="editor-frame"]');
   await expect(editorFrame.getByTestId("fabric-editor-canvas")).toBeVisible();
-  await editorFrame.getByRole("button", { name: "Crop" }).click();
+  await editorFrame.getByRole("button", { name: "자르기" }).click();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("crop");
 
   // command 전 overlay에는 landscape/portrait 기본 목록 + Free가 표시된다.
@@ -315,7 +317,7 @@ test("모의 parent setCropAspectRatios는 active crop rect를 즉시 갱신한�
   ).toBeGreaterThan(4);
 });
 
-test("모의 parent setCropAspectRatios는 긴 목록도 iframe viewport 안에 표시한다", async ({
+test("모의 parent setCropAspectRatios의 긴 목록은 iframe 폭 안에서 가로로 스크롤해 선택할 수 있다", async ({
   page,
 }) => {
   // RM-081: (b) helper-spec 좌표 — webkit/mobile-webkit project에서 skip한다.
@@ -331,17 +333,16 @@ test("모의 parent setCropAspectRatios는 긴 목록도 iframe viewport 안에 
 
   const editorFrame = page.frameLocator('[data-testid="editor-frame"]');
   await expect(editorFrame.getByTestId("fabric-editor-canvas")).toBeVisible();
-  await editorFrame.getByRole("button", { name: "Crop" }).click();
+  await editorFrame.getByRole("button", { name: "자르기" }).click();
   await page.getByTestId("command-set-ratios").click();
 
   const overlay = editorFrame.getByTestId("crop-ratio-overlay");
   await expect(overlay).toBeVisible();
-  await expect(
-    editorFrame.getByRole("button", {
-      name: "Very wide custom crop",
-      exact: true,
-    }),
-  ).toBeVisible();
+  const lastRatio = editorFrame.getByRole("button", {
+    name: "Very wide custom crop",
+    exact: true,
+  });
+  await expect(lastRatio).toBeVisible();
 
   const overlayBox = await overlay.boundingBox();
   const frameBox = await page.getByTestId("editor-frame").boundingBox();
@@ -352,7 +353,16 @@ test("모의 parent setCropAspectRatios는 긴 목록도 iframe viewport 안에 
   expect(overlayBox.x + overlayBox.width).toBeLessThanOrEqual(
     frameBox.x + frameBox.width,
   );
-  expect(overlayBox.width).toBeLessThanOrEqual(frameBox.width - 32);
+
+  // 목록은 줄을 늘리지 않고 스크롤하므로, 마지막 항목도 끌어와 선택할 수 있어야 한다.
+  await lastRatio.click();
+  await expect(lastRatio).toHaveAttribute("aria-pressed", "true");
+  const lastBox = await lastRatio.boundingBox();
+  if (!lastBox) throw new Error("Expected last ratio bounds.");
+  expect(lastBox.x).toBeGreaterThanOrEqual(frameBox.x);
+  expect(lastBox.x + lastBox.width).toBeLessThanOrEqual(
+    frameBox.x + frameBox.width,
+  );
 });
 
 test("모의 parent Apply crop metadata는 디코드된 crop 이미지 size와 일치한다", async ({
@@ -370,7 +380,7 @@ test("모의 parent Apply crop metadata는 디코드된 crop 이미지 size와 �
 
   const editorFrame = page.frameLocator('[data-testid="editor-frame"]');
   await expect(editorFrame.getByTestId("fabric-editor-canvas")).toBeVisible();
-  await editorFrame.getByRole("button", { name: "Crop" }).click();
+  await editorFrame.getByRole("button", { name: "자르기" }).click();
   const cropArea = editorFrame.getByTestId("fabric-crop-rect");
   const before = await cropArea.boundingBox();
   if (!before) throw new Error("Expected crop rect before resize.");
@@ -382,7 +392,7 @@ test("모의 parent Apply crop metadata는 디코드된 crop 이미지 size와 �
     before.y + before.height - 21,
   );
   await page.mouse.up();
-  await editorFrame.getByRole("button", { name: "Apply crop" }).click();
+  await editorFrame.getByRole("button", { name: "자르기 완료" }).click();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("edit");
 
   const metadata = JSON.parse(
@@ -408,9 +418,9 @@ test("모의 parent SVG zoom crop 결과는 적용 직후 화면 fit 크기보�
     times: 16,
   });
 
-  await editorFrame.getByRole("button", { name: "Crop" }).click();
+  await editorFrame.getByRole("button", { name: "자르기" }).click();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("crop");
-  await editorFrame.getByRole("button", { name: "Apply crop" }).click();
+  await editorFrame.getByRole("button", { name: "자르기 완료" }).click();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("edit");
 
   const metadata = JSON.parse(
@@ -457,9 +467,9 @@ test("모의 parent의 고주파 SVG zoom crop 결과는 얇은 선 디테일을
     times: 16,
   });
 
-  await editorFrame.getByRole("button", { name: "Crop" }).click();
+  await editorFrame.getByRole("button", { name: "자르기" }).click();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("crop");
-  await editorFrame.getByRole("button", { name: "Apply crop" }).click();
+  await editorFrame.getByRole("button", { name: "자르기 완료" }).click();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("edit");
 
   const metadata = JSON.parse(

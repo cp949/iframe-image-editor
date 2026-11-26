@@ -527,7 +527,7 @@ describe("crop rect Fabric 객체 설정", () => {
     expect(cropRect.originX).toBe("left");
     expect(cropRect.originY).toBe("top");
     expect(cropRect.fill).toBe("rgba(255,255,255,0.08)");
-    expect(cropRect.stroke).toBe("#0f766e");
+    expect(cropRect.stroke).toBe("#1677d2");
     expect(cropRect.strokeWidth).toBe(CROP_RECT_STROKE_WIDTH_PX);
     expect(cropRect.strokeUniform).toBe(true);
     expect(cropRect.lockRotation).toBe(true);

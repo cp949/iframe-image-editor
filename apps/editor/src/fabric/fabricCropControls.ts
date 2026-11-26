@@ -1,5 +1,11 @@
 import * as fabric from "fabric";
 import type { Rect } from "./fabricGeometry";
+import { EDITOR_ACCENT_COLOR } from "./fabricSelectionControls";
+
+// crop 결과에서 제외될 영역을 구분하는 어두운 덮개 색.
+const CROP_OUTSIDE_DIM_COLOR = "rgba(31,41,51,0.45)";
+// 덮개 바깥 사각형의 반지름. 어떤 viewport 크기도 덮을 만큼 크게 둔다.
+const CROP_OUTSIDE_DIM_EXTENT_PX = 10000;
 
 // crop rect 외곽선 두께는 생성 옵션과 초기 viewport margin 계산이 함께 사용한다.
 export const CROP_RECT_STROKE_WIDTH_PX = 2;
@@ -83,14 +89,14 @@ export function createCropRect(crop: Rect): fabric.Rect {
     width: crop.width,
     height: crop.height,
     fill: "rgba(255,255,255,0.08)",
-    stroke: "#0f766e",
+    stroke: EDITOR_ACCENT_COLOR,
     strokeWidth: CROP_RECT_STROKE_WIDTH_PX,
     strokeUniform: true,
     lockRotation: true,
     lockScalingFlip: true,
     transparentCorners: true,
-    cornerColor: "#0f766e",
-    borderColor: "#0f766e",
+    cornerColor: EDITOR_ACCENT_COLOR,
+    borderColor: EDITOR_ACCENT_COLOR,
     cornerSize: CROP_HANDLE_HIT_SIZE_PX,
     touchCornerSize: CROP_HANDLE_TOUCH_HIT_SIZE_PX,
     data: { testId: "fabric-crop-rect" },
@@ -133,7 +139,7 @@ export function configureCropRectControls(cropRect: fabric.Rect): void {
       styleOverride?.cornerStrokeColor ??
       fabricObject.cornerStrokeColor ??
       fabricObject.cornerColor ??
-      "#0f766e";
+      EDITOR_ACCENT_COLOR;
     ctx.save();
     ctx.fillStyle = fill;
     ctx.strokeStyle = stroke;
@@ -150,4 +156,24 @@ export function configureCropRectControls(cropRect: fabric.Rect): void {
   }
   cropRect.controls = handleControls;
   cropRect.setControlVisible("mtr", false);
+
+  // 선택 장식은 export canvas에 그려지지 않아, 덮개가 결과 이미지에 섞이지 않는다.
+  const drawBorders = cropRect.drawBorders;
+  cropRect.drawBorders = function drawDimmedBorders(
+    ctx,
+    options,
+    styleOverride,
+  ) {
+    // 이 시점의 ctx 원점은 crop rect 중심이고 회전각이 반영돼 있다.
+    const size = this._calculateCurrentDimensions();
+    const extent = CROP_OUTSIDE_DIM_EXTENT_PX;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(-extent, -extent, extent * 2, extent * 2);
+    ctx.rect(-size.x / 2, -size.y / 2, size.x, size.y);
+    ctx.fillStyle = CROP_OUTSIDE_DIM_COLOR;
+    ctx.fill("evenodd");
+    ctx.restore();
+    return drawBorders.call(this, ctx, options, styleOverride);
+  };
 }

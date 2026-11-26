@@ -5,6 +5,7 @@ import type {
   EditorMode,
   ImageRequest,
 } from "../state/editorState";
+import { normalizeAngle } from "../editor/toolbarTransformMath";
 import styles from "./FabricEditorCanvas.module.css";
 import { FabricEditorOverlays } from "./FabricEditorOverlays";
 import { getCropSizeOverlayPosition } from "./fabricOverlay";
@@ -20,11 +21,12 @@ type FabricEditorCanvasProps = {
   cropAspectRatios: readonly CropAspectRatio[];
   selectedCropAspectRatioKey: string | null;
   mode: EditorMode;
-  isCropRatioOverlayDisabled?: boolean;
+  displayZoomSlot: HTMLElement | null;
+  /** 이미지 회전각(각도 입력칸과 같은 정규화 값의 정수)이 바뀔 때의 알림 */
+  onImageAngleChange(angle: number): void;
   onImageEdited(): void;
   onImageReady(loadKey: string): void;
   onImageLoadFailed(loadKey: string): void;
-  onSelectCropRatio(key: string | null): void;
 };
 
 export const FabricEditorCanvas = forwardRef<
@@ -36,11 +38,11 @@ export const FabricEditorCanvas = forwardRef<
     cropAspectRatios,
     selectedCropAspectRatioKey,
     mode,
-    isCropRatioOverlayDisabled = false,
+    displayZoomSlot,
+    onImageAngleChange,
     onImageEdited,
     onImageReady,
     onImageLoadFailed,
-    onSelectCropRatio,
   },
   ref,
 ) {
@@ -144,6 +146,14 @@ export const FabricEditorCanvas = forwardRef<
       }
     : null;
 
+  // toolbar 회전, 슬라이더, 원래대로 중 어느 경로로 바뀌어도 하단 바 각도를 맞춘다.
+  const imageAngle = Math.round(
+    normalizeAngle(activeImageTransform?.angle ?? 0),
+  );
+  useEffect(() => {
+    onImageAngleChange(imageAngle);
+  }, [imageAngle, onImageAngleChange]);
+
   return (
     <div className={styles.viewport} ref={viewportRef}>
       <canvas
@@ -157,19 +167,16 @@ export const FabricEditorCanvas = forwardRef<
         activeImageRawProbe={activeImageRawProbe}
         activeImageProbe={activeImageProbe}
         activeImageTransform={activeImageTransform}
-        cropAspectRatios={cropAspectRatios}
         cropOverlaySize={cropOverlaySize}
         cropRectProbe={cropRectProbe}
         cropSizeOverlayPosition={cropSizeOverlayPosition}
         displayZoom={displayZoom}
-        isCropRatioOverlayDisabled={isCropRatioOverlayDisabled}
+        displayZoomSlot={displayZoomSlot}
         lastCropApplySnapshot={lastCropApplySnapshot}
         mode={mode}
         onDisplayZoomFit={resetDisplayView}
         onDisplayZoomIn={() => zoomDisplayByStep("in")}
         onDisplayZoomOut={() => zoomDisplayByStep("out")}
-        onSelectCropRatio={onSelectCropRatio}
-        selectedCropAspectRatioKey={selectedCropAspectRatioKey}
       />
     </div>
   );

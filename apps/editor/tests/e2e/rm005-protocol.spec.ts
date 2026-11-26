@@ -170,7 +170,7 @@ test("자르기 진입 직후 stateChanged payload는 mode=crop, canApply=false,
     .locator("li")
     .allTextContents();
 
-  await editorFrame.getByRole("button", { name: "Crop" }).click();
+  await editorFrame.getByRole("button", { name: "자르기" }).click();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("crop");
 
   await expect
@@ -204,7 +204,7 @@ test("자르기 모드 중 host requestImageResult는 not_applicable로 거부�
   const editorFrame = page.frameLocator('[data-testid="editor-frame"]');
   await expect(editorFrame.getByTestId("fabric-active-image")).toBeVisible();
 
-  await editorFrame.getByRole("button", { name: "Crop" }).click();
+  await editorFrame.getByRole("button", { name: "자르기" }).click();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("crop");
 
   const logsBeforeRequest = await page
@@ -258,8 +258,8 @@ test("자르기 적용 실패는 export_failed stateChanged와 error notify를 �
 
   // 회전한 SVG는 vector crop으로 표현할 수 없어 raster export 경로를 탄다.
   // 이 경로의 최종 Fabric toDataURL 실패가 protocol export_failed로 전이돼야 한다.
-  await editorFrame.getByRole("button", { name: "Rotate right" }).click();
-  await editorFrame.getByRole("button", { name: "Crop" }).click();
+  await editorFrame.getByRole("button", { name: "오른쪽으로 회전" }).click();
+  await editorFrame.getByRole("button", { name: "자르기" }).click();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("crop");
 
   const frame = await getEditorContentFrame(page);
@@ -269,7 +269,7 @@ test("자르기 적용 실패는 export_failed stateChanged와 error notify를 �
     };
   });
 
-  await editorFrame.getByRole("button", { name: "Apply crop" }).click();
+  await editorFrame.getByRole("button", { name: "자르기 완료" }).click();
 
   await expect(
     editorFrame.getByText("The edited image could not be generated."),

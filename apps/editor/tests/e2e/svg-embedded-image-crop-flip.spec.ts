@@ -41,9 +41,9 @@ test("직접 create는 embedded image SVG를 원본 크기로 crop해도 좌우 
     initialRight: "red",
   });
 
-  await page.getByRole("button", { name: "Crop" }).click();
+  await page.getByRole("button", { name: "자르기" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("crop");
-  await page.getByRole("button", { name: "Apply crop" }).click();
+  await page.getByRole("button", { name: "자르기 완료" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("edit");
 
   const postImageBox = await page
@@ -122,7 +122,7 @@ test("host edit는 embedded image SVG를 좌우 flip한 뒤 결과 PNG의 좌우
     initialRight: "red",
   });
 
-  await editorFrame.getByRole("button", { name: "Flip horizontally" }).click();
+  await editorFrame.getByRole("button", { name: "좌우 반전" }).click();
   await editorFrame
     .locator("header")
     .getByRole("button", { name: "Done" })
