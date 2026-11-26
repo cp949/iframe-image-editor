@@ -7,7 +7,7 @@ Fabric 기반 이미지 에디터 워크스페이스입니다. Vite iframe 앱�
 ## 기술 스택
 
 - 패키지 매니저: `pnpm@10.34.5`
-- 런타임: Node.js `^20.19.0 || >=22.12.0`
+- 런타임: Node.js `^22.22.2 || ^24.15.0 || >=26.0.0`
 - 모노레포: Turborepo
 - 앱: Vite 8, React 19, TypeScript 6
 - 에디터 캔버스: `fabric@7.4.0`
