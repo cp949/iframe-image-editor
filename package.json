@@ -18,10 +18,10 @@
     "test:svg-crop:diagnostics": "pnpm --dir apps/editor run test:svg-crop:diagnostics"
   },
   "devDependencies": {
-    "eslint-plugin-turbo": "^2.11.13",
-    "oxfmt": "0.80.0",
-    "oxlint": "^1.95.0",
-    "turbo": "^2.11.13",
+    "eslint-plugin-turbo": "^2.11.16",
+    "oxfmt": "0.83.0",
+    "oxlint": "^1.98.0",
+    "turbo": "^2.11.16",
     "typescript": "7.0.2"
   },
   "packageManager": "pnpm@10.34.5",
