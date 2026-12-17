@@ -69,8 +69,10 @@ export function FabricEditorOverlays({
   const [isDisplayZoomControlsOpen, setIsDisplayZoomControlsOpen] =
     useState(false);
   const displayZoomOverlayRef = useRef<HTMLSpanElement>(null);
+  const displayZoomButtonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (!isDisplayZoomControlsOpen) return;
+    // crop 모드에서는 메뉴가 안 보이므로 Escape를 자르기 취소에 남긴다.
+    if (!isDisplayZoomControlsOpen || mode !== "edit") return;
 
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target;
@@ -78,12 +80,21 @@ export function FabricEditorOverlays({
       if (displayZoomOverlayRef.current?.contains(target)) return;
       setIsDisplayZoomControlsOpen(false);
     };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
+      setIsDisplayZoomControlsOpen(false);
+      // 메뉴 안에서 닫으면 focus가 문서 처음으로 떨어지므로 연 버튼에 돌려준다.
+      displayZoomButtonRef.current?.focus();
+    };
 
     document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isDisplayZoomControlsOpen]);
+  }, [isDisplayZoomControlsOpen, mode]);
 
   return (
     <>
@@ -162,6 +173,7 @@ export function FabricEditorOverlays({
                 aria-label="화면 배율"
                 className={styles.displayZoomButton}
                 data-testid="fabric-display-zoom-button"
+                ref={displayZoomButtonRef}
                 onClick={() =>
                   setIsDisplayZoomControlsOpen((isOpen) => !isOpen)
                 }

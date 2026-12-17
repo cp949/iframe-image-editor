@@ -240,6 +240,24 @@ test("화면 배율 메뉴는 하단 바 위로 열리고 화면 안에 머문�
   await expect(zoomButton).not.toHaveText(before ?? "");
 });
 
+test("화면 배율 메뉴는 Escape로 닫으면 배율 버튼에 focus를 돌려준다", async ({
+  page,
+}) => {
+  await openEditorWithImage(page, DESKTOP_VIEWPORT);
+  const zoomButton = page.getByRole("button", { name: "화면 배율" });
+  const menu = page.getByTestId("fabric-display-zoom-controls");
+
+  await zoomButton.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "확대" })).toBeFocused();
+
+  await page.keyboard.press("Escape");
+
+  await expect(menu).toBeHidden();
+  await expect(zoomButton).toBeFocused();
+});
+
 test("회전 탭은 회전과 원래대로를 따라 값을 갱신한다", async ({ page }) => {
   await openEditorWithImage(page, DESKTOP_VIEWPORT);
   const angle = page.getByRole("button", { name: "회전", exact: true });
