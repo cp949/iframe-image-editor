@@ -1,6 +1,6 @@
 /**
  * 하단 편집 바의 구성과 상태 표시를 검증한다.
- * 한글 도구 이름, 현재 각도, 원래대로 버튼, 배율 자리, crop 비율 선택과 자유 비율 숨김, 입력 패널 닫기를 Toolbar 표면에서 고정한다.
+ * 도구 탭 구성과 현재 값, 회전 패널, 원래대로 버튼, 배율 자리, crop 비율 선택과 자유 비율 숨김, 입력 패널 닫기를 Toolbar 표면에서 고정한다.
  */
 
 import { act } from "react";
@@ -73,27 +73,68 @@ afterEach(() => {
 });
 
 describe("하단 편집 바", () => {
-  it("도구마다 한글 이름과 화면에 보이는 짧은 글자를 제공한다", () => {
+  it("편집 모드 하단 바는 자르기, 회전, 크기 탭 세 개만 보여준다", () => {
     const container = renderToolbar();
 
-    const expected: Array<[string, string]> = [
-      ["크기", "크기"],
-      ["왼쪽으로 회전", "왼쪽"],
-      ["각도 조절", "0°각도"],
-      ["오른쪽으로 회전", "오른쪽"],
-      ["좌우 반전", "좌우"],
-      ["상하 반전", "상하"],
-      ["자르기", "자르기"],
-    ];
-    for (const [label, text] of expected) {
-      expect(getButton(container, label).textContent).toBe(text);
+    const tools = container.querySelectorAll(
+      '[role="toolbar"][aria-label="편집 도구"] button',
+    );
+    expect(
+      Array.from(tools, (button) => button.getAttribute("aria-label")),
+    ).toEqual(["자르기", "회전", "크기"]);
+  });
+
+  it("회전 탭과 크기 탭은 현재 값을 함께 보여준다", () => {
+    const container = renderToolbar({ angle: -90, scalePercent: 150 });
+
+    expect(getButton(container, "회전").textContent).toBe("회전-90°");
+    expect(getButton(container, "크기").textContent).toBe("크기150%");
+  });
+
+  it("회전 탭을 누르기 전에는 90도 회전과 반전 버튼이 없다", () => {
+    const container = renderToolbar();
+
+    for (const label of [
+      "왼쪽으로 회전",
+      "오른쪽으로 회전",
+      "좌우 반전",
+      "상하 반전",
+    ]) {
+      expect(container.querySelector(`[aria-label="${label}"]`)).toBeNull();
     }
   });
 
-  it("각도 버튼은 현재 각도를 표시한다", () => {
-    const container = renderToolbar({ angle: -90 });
+  it("회전 패널은 90도 회전, 반전 버튼과 각도 입력을 함께 보여준다", () => {
+    const container = renderToolbar();
 
-    expect(getButton(container, "각도 조절").textContent).toContain("-90°");
+    act(() => getButton(container, "회전").click());
+
+    const panel = container.querySelector('[role="dialog"]');
+    for (const label of [
+      "왼쪽으로 회전",
+      "오른쪽으로 회전",
+      "좌우 반전",
+      "상하 반전",
+      "회전 각도 슬라이더",
+      "회전 각도",
+    ]) {
+      expect(panel?.querySelector(`[aria-label="${label}"]`)).not.toBeNull();
+    }
+  });
+
+  it("회전 패널 안에서 90도 회전을 눌러도 패널이 닫히지 않는다", () => {
+    const onRotateRight = vi.fn();
+    const container = renderToolbar({ onRotateRight });
+    act(() => getButton(container, "회전").click());
+
+    const rotateRight = getButton(container, "오른쪽으로 회전");
+    act(() => {
+      rotateRight.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+      rotateRight.click();
+    });
+
+    expect(onRotateRight).toHaveBeenCalledTimes(1);
+    expect(container.querySelector('[role="dialog"]')).not.toBeNull();
   });
 
   it("변경이 없으면 원래대로 버튼을 누를 수 없다", () => {
@@ -120,7 +161,7 @@ describe("하단 편집 바", () => {
     );
   });
 
-  it("자르기 모드는 비율 선택과 자르기 취소, 완료를 한 영역에 둔다", () => {
+  it("자르기 모드는 비율 선택과 취소, 자르기 적용을 한 영역에 둔다", () => {
     const container = renderToolbar({
       mode: "crop",
       cropAspectRatios: [
@@ -143,8 +184,12 @@ describe("하단 편집 바", () => {
         ?.querySelector('[data-testid="crop-ratio-option-Free"]')
         ?.getAttribute("aria-pressed"),
     ).toBe("false");
-    expect(bar?.textContent).toContain("자르기 취소");
-    expect(bar?.textContent).toContain("자르기 완료");
+    expect(
+      Array.from(
+        bar?.querySelectorAll("[data-action-intent]") ?? [],
+        (button) => button.textContent,
+      ),
+    ).toEqual(["취소", "자르기 적용"]);
   });
 
   it("비율 버튼을 누르면 선택한 비율 key를 전달하고 자유는 null을 전달한다", () => {
@@ -222,7 +267,7 @@ describe("하단 편집 바", () => {
 
   it("입력 패널의 닫기 버튼을 누르면 패널이 닫힌다", () => {
     const container = renderToolbar();
-    act(() => getButton(container, "각도 조절").click());
+    act(() => getButton(container, "회전").click());
 
     act(() => getButton(container, "닫기").click());
 

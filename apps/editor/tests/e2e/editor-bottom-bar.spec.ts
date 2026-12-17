@@ -3,20 +3,12 @@
  * 모드가 바뀌어도 하단 바 높이가 유지되는지, 좁은 화면의 터치 영역, 입력 패널 위치, 상태 표시 연동을 다룬다.
  */
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { WIDE_IMAGE_BUFFER } from "./helpers/editorCreate";
+import { openRotatePanel, WIDE_IMAGE_BUFFER } from "./helpers/editorCreate";
 
 const MOBILE_VIEWPORT = { width: 390, height: 720 };
 const NARROW_VIEWPORT = { width: 320, height: 568 };
 const DESKTOP_VIEWPORT = { width: 892, height: 700 };
-const TOOL_NAMES = [
-  "크기",
-  "왼쪽으로 회전",
-  "각도 조절",
-  "오른쪽으로 회전",
-  "좌우 반전",
-  "상하 반전",
-  "자르기",
-];
+const TOOL_NAMES = ["자르기", "회전", "크기"];
 
 /**
  * 지정한 viewport에서 embedded editor 대신 standalone create에 이미지를 올린다.
@@ -66,7 +58,7 @@ for (const [name, viewport, barHeight] of [
   });
 }
 
-test("320px 화면에서도 도구 7개가 한 줄에 있고 터치 영역이 44px 이상이다", async ({
+test("320px 화면에서도 도구 탭 3개가 한 줄에 있고 터치 영역이 44px 이상이다", async ({
   page,
 }) => {
   await openEditorWithImage(page, NARROW_VIEWPORT);
@@ -87,26 +79,51 @@ test("320px 화면에서도 도구 7개가 한 줄에 있고 터치 영역이 44
   expect(rightEdge).toBeLessThanOrEqual(NARROW_VIEWPORT.width);
 });
 
-for (const toolName of ["크기", "각도 조절"]) {
-  test(`320px 화면의 ${toolName} 입력 패널은 하단 바 윗줄 안에 들어온다`, async ({
-    page,
-  }) => {
-    await openEditorWithImage(page, NARROW_VIEWPORT);
-    const footer = await readBox(page.locator("footer"));
+test("320px 화면의 크기 입력 패널은 하단 바 윗줄 안에 들어온다", async ({
+  page,
+}) => {
+  await openEditorWithImage(page, NARROW_VIEWPORT);
+  const footer = await readBox(page.locator("footer"));
 
-    await page.getByRole("button", { name: toolName, exact: true }).click();
-    const panel = await readBox(page.getByRole("dialog"));
-    const close = await readBox(page.getByRole("button", { name: "닫기" }));
+  await page.getByRole("button", { name: "크기", exact: true }).click();
+  const panel = await readBox(page.getByRole("dialog"));
+  const close = await readBox(page.getByRole("button", { name: "닫기" }));
 
-    expect(panel.y).toBeGreaterThanOrEqual(footer.y);
-    expect(panel.y + panel.height).toBeLessThanOrEqual(footer.y + 53);
-    expect(close.x + close.width).toBeLessThanOrEqual(NARROW_VIEWPORT.width);
-  });
-}
+  expect(panel.y).toBeGreaterThanOrEqual(footer.y);
+  expect(panel.y + panel.height).toBeLessThanOrEqual(footer.y + 53);
+  expect(close.x + close.width).toBeLessThanOrEqual(NARROW_VIEWPORT.width);
+});
+
+test("320px 화면의 회전 패널은 도구 탭 위 두 줄에 들어오고 버튼이 44px 이상이다", async ({
+  page,
+}) => {
+  await openEditorWithImage(page, NARROW_VIEWPORT);
+  const footer = await readBox(page.locator("footer"));
+
+  await openRotatePanel(page);
+  const panel = await readBox(page.getByRole("dialog"));
+  const close = await readBox(page.getByRole("button", { name: "닫기" }));
+
+  expect(Math.round(panel.height)).toBe(104);
+  expect(panel.y).toBeGreaterThanOrEqual(footer.y - 52);
+  expect(panel.y + panel.height).toBeLessThanOrEqual(footer.y + 53);
+  expect(close.x + close.width).toBeLessThanOrEqual(NARROW_VIEWPORT.width);
+  for (const name of [
+    "왼쪽으로 회전",
+    "오른쪽으로 회전",
+    "좌우 반전",
+    "상하 반전",
+  ]) {
+    const box = await readBox(page.getByRole("button", { name }));
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(NARROW_VIEWPORT.width);
+  }
+});
 
 for (const [toolName, inputName] of [
   ["크기", "너비(px)"],
-  ["각도 조절", "회전 각도 슬라이더"],
+  ["회전", "회전 각도 슬라이더"],
 ] as const) {
   test(`320px 화면의 ${toolName} 입력 패널은 다른 요소에 가려지지 않는다`, async ({
     page,
@@ -162,14 +179,16 @@ test("320px 화면의 크기 입력칸은 네 자리 값을 잘리지 않게 보
   }
 });
 
-test("모바일 자르기 취소와 완료 버튼은 높이가 44px 이상이다", async ({
+test("모바일 자르기 취소와 적용 버튼은 높이가 44px 이상이다", async ({
   page,
 }) => {
   await openEditorWithImage(page, MOBILE_VIEWPORT);
   await page.getByRole("button", { name: "자르기", exact: true }).click();
 
-  for (const actionName of ["자르기 취소", "자르기 완료"]) {
-    const box = await readBox(page.getByRole("button", { name: actionName }));
+  for (const actionName of ["취소", "자르기 적용"]) {
+    const box = await readBox(
+      page.getByRole("button", { name: actionName, exact: true }),
+    );
     expect(box.height).toBeGreaterThanOrEqual(44);
   }
 });
@@ -205,17 +224,29 @@ test("화면 배율 메뉴는 하단 바 위로 열리고 화면 안에 머문�
   await expect(zoomButton).not.toHaveText(before ?? "");
 });
 
-test("각도 버튼은 회전과 원래대로를 따라 값을 갱신한다", async ({ page }) => {
+test("회전 탭은 회전과 원래대로를 따라 값을 갱신한다", async ({ page }) => {
   await openEditorWithImage(page, DESKTOP_VIEWPORT);
-  const angle = page.getByRole("button", { name: "각도 조절" });
+  const angle = page.getByRole("button", { name: "회전", exact: true });
   const reset = page.getByRole("button", { name: "원래대로" });
   await expect(angle).toContainText("0°");
   await expect(reset).toBeDisabled();
 
+  await openRotatePanel(page);
   await page.getByRole("button", { name: "왼쪽으로 회전" }).click();
   await expect(angle).toContainText("270°");
 
   await reset.click();
   await expect(angle).toContainText("0°");
   await expect(reset).toBeDisabled();
+});
+
+test("크기 탭은 크기 패널에서 바꾼 배율을 표시한다", async ({ page }) => {
+  await openEditorWithImage(page, DESKTOP_VIEWPORT);
+  const scale = page.getByRole("button", { name: "크기", exact: true });
+  await expect(scale).toContainText("100%");
+
+  await scale.click();
+  await page.getByLabel("비율(%)").fill("50");
+
+  await expect(scale).toContainText("50%");
 });

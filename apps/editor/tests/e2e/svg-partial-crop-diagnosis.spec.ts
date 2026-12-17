@@ -228,7 +228,7 @@ test("[진단] partial crop 영역: <img> raster bbox 와 Fabric 재로드 표�
     .getByTestId("fabric-active-image")
     .boundingBox();
 
-  await page.getByRole("button", { name: "자르기 완료" }).click();
+  await page.getByRole("button", { name: "자르기 적용" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("edit");
 
   const snapshotText =

@@ -24,6 +24,7 @@ type FabricEditorCanvasProps = {
   displayZoomSlot: HTMLElement | null;
   /** 이미지 회전각(각도 입력칸과 같은 정규화 값의 정수)이 바뀔 때의 알림 */
   onImageAngleChange(angle: number): void;
+  onImageScaleChange(percent: number): void;
   onImageEdited(): void;
   onImageReady(loadKey: string): void;
   onImageLoadFailed(loadKey: string): void;
@@ -40,6 +41,7 @@ export const FabricEditorCanvas = forwardRef<
     mode,
     displayZoomSlot,
     onImageAngleChange,
+    onImageScaleChange,
     onImageEdited,
     onImageReady,
     onImageLoadFailed,
@@ -153,6 +155,14 @@ export const FabricEditorCanvas = forwardRef<
   useEffect(() => {
     onImageAngleChange(imageAngle);
   }, [imageAngle, onImageAngleChange]);
+
+  // 크기 패널, canvas 핸들 어느 쪽으로 바꿔도 하단 바 배율을 맞춘다.
+  const imageScalePercent = Math.round(
+    (activeImageTransform?.scaleX ?? 1) * 100,
+  );
+  useEffect(() => {
+    onImageScaleChange(imageScalePercent);
+  }, [imageScalePercent, onImageScaleChange]);
 
   return (
     <div className={styles.viewport} ref={viewportRef}>

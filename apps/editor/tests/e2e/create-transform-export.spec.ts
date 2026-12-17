@@ -12,6 +12,7 @@ import {
   samplePngDataUrlPixel,
   WIDE_IMAGE_BUFFER,
   waitForLatestImageResult,
+  openRotatePanel,
 } from "./helpers/editorCreate";
 
 test("직접 create는 Done 전에 active fabric image를 변환할 수 있다", async ({
@@ -25,6 +26,7 @@ test("직접 create는 Done 전에 active fabric image를 변환할 수 있다",
     name: "wide.svg",
   });
 
+  await openRotatePanel(page);
   await page.getByRole("button", { name: "오른쪽으로 회전" }).click();
   await page.getByRole("button", { name: "좌우 반전" }).click();
 
@@ -49,6 +51,7 @@ test("회전한 SVG를 다운로드하면 실시간 transform을 반영한 PNG �
     mimeType: "image/svg+xml",
     name: "wide.svg",
   });
+  await openRotatePanel(page);
   await page.getByRole("button", { name: "오른쪽으로 회전" }).click();
 
   const downloadPromise = page.waitForEvent("download");
@@ -75,10 +78,11 @@ test("직접 create는 회전 후 crop한 결과를 계속 편집할 수 있다"
     name: "wide.svg",
   });
 
+  await openRotatePanel(page);
   await page.getByRole("button", { name: "오른쪽으로 회전" }).click();
   await page.getByRole("button", { name: "자르기" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("crop");
-  await page.getByRole("button", { name: "자르기 완료" }).click();
+  await page.getByRole("button", { name: "자르기 적용" }).click();
 
   await expect(page.getByTestId("fabric-mode")).toHaveText("edit");
   await expect(page.getByTestId("fabric-active-image")).toHaveAttribute(
@@ -86,6 +90,7 @@ test("직접 create는 회전 후 crop한 결과를 계속 편집할 수 있다"
     "0",
   );
 
+  await openRotatePanel(page);
   await page.getByRole("button", { name: "오른쪽으로 회전" }).click();
   await expect(page.getByTestId("fabric-active-image")).toHaveAttribute(
     "data-angle",
@@ -230,6 +235,7 @@ test("직접 create는 편집 후 viewport resize에도 display transform을 다
   const viewport = page.getByTestId("fabric-editor-canvas");
   const image = page.getByTestId("fabric-active-image");
   await expect(image).toBeVisible();
+  await openRotatePanel(page);
   await page.getByRole("button", { name: "오른쪽으로 회전" }).click();
   await expect(image).toHaveAttribute("data-angle", "90");
 
@@ -284,6 +290,7 @@ test("모의 parent Done은 max length가 적용된 편집 이미지 bounds만 e
 
   const editorFrame = page.frameLocator('[data-testid="editor-frame"]');
   await expect(editorFrame.getByTestId("fabric-editor-canvas")).toBeVisible();
+  await openRotatePanel(editorFrame);
   await editorFrame.getByRole("button", { name: "좌우 반전" }).click();
   await editorFrame
     .locator("header")
@@ -311,6 +318,7 @@ test("모의 parent Done export size는 iframe viewport fit과 독립적이다",
 
   const editorFrame = page.frameLocator('[data-testid="editor-frame"]');
   await expect(editorFrame.getByTestId("fabric-editor-canvas")).toBeVisible();
+  await openRotatePanel(editorFrame);
   await editorFrame.getByRole("button", { name: "좌우 반전" }).click();
   await editorFrame
     .locator("header")
@@ -325,6 +333,7 @@ test("모의 parent Done export size는 iframe viewport fit과 독립적이다",
   await expect(page.getByTestId("protocol-status")).toHaveText("ready");
   await page.getByTestId("command-update-image").click();
   await expect(editorFrame.getByTestId("fabric-editor-canvas")).toBeVisible();
+  await openRotatePanel(editorFrame);
   await editorFrame.getByRole("button", { name: "좌우 반전" }).click();
   await editorFrame
     .locator("header")
@@ -347,6 +356,7 @@ test("모의 parent 편집 export size는 iframe viewport fit과 독립적이다
 
   const editorFrame = page.frameLocator('[data-testid="editor-frame"]');
   await expect(editorFrame.getByTestId("fabric-editor-canvas")).toBeVisible();
+  await openRotatePanel(editorFrame);
   await editorFrame.getByRole("button", { name: "오른쪽으로 회전" }).click();
   await editorFrame.getByRole("button", { name: "좌우 반전" }).click();
   await editorFrame
@@ -361,6 +371,7 @@ test("모의 parent 편집 export size는 iframe viewport fit과 독립적이다
   await expect(page.getByTestId("protocol-status")).toHaveText("ready");
   await page.getByTestId("command-update-image").click();
   await expect(editorFrame.getByTestId("fabric-editor-canvas")).toBeVisible();
+  await openRotatePanel(editorFrame);
   await editorFrame.getByRole("button", { name: "오른쪽으로 회전" }).click();
   await editorFrame.getByRole("button", { name: "좌우 반전" }).click();
   await editorFrame
@@ -383,6 +394,7 @@ test("모의 parent flip export는 뒤집힌 fixture 픽셀을 디코드한다",
 
   const editorFrame = page.frameLocator('[data-testid="editor-frame"]');
   await expect(editorFrame.getByTestId("fabric-editor-canvas")).toBeVisible();
+  await openRotatePanel(editorFrame);
   await editorFrame.getByRole("button", { name: "좌우 반전" }).click();
   await editorFrame
     .locator("header")
@@ -407,6 +419,7 @@ test("모의 parent rotate export는 회전된 fixture 픽셀을 디코드한다
 
   const editorFrame = page.frameLocator('[data-testid="editor-frame"]');
   await expect(editorFrame.getByTestId("fabric-editor-canvas")).toBeVisible();
+  await openRotatePanel(editorFrame);
   await editorFrame.getByRole("button", { name: "오른쪽으로 회전" }).click();
   await editorFrame
     .locator("header")
@@ -431,9 +444,10 @@ test("모의 parent rotate 후 crop export는 flatten된 렌더링 픽셀을 디
 
   const editorFrame = page.frameLocator('[data-testid="editor-frame"]');
   await expect(editorFrame.getByTestId("fabric-editor-canvas")).toBeVisible();
+  await openRotatePanel(editorFrame);
   await editorFrame.getByRole("button", { name: "오른쪽으로 회전" }).click();
   await editorFrame.getByRole("button", { name: "자르기" }).click();
-  await editorFrame.getByRole("button", { name: "자르기 완료" }).click();
+  await editorFrame.getByRole("button", { name: "자르기 적용" }).click();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("edit");
   const metadata = JSON.parse(
     (await editorFrame.getByTestId("current-image-metadata").textContent()) ??
@@ -471,6 +485,7 @@ test("모의 parent 회전된 부분 crop은 전체 이미지가 아니라 crop 
 
   const editorFrame = page.frameLocator('[data-testid="editor-frame"]');
   await expect(editorFrame.getByTestId("fabric-editor-canvas")).toBeVisible();
+  await openRotatePanel(editorFrame);
   await editorFrame.getByRole("button", { name: "오른쪽으로 회전" }).click();
   await editorFrame.getByRole("button", { name: "자르기" }).click();
   await page.getByTestId("command-set-ratios").click();
@@ -487,7 +502,7 @@ test("모의 parent 회전된 부분 crop은 전체 이미지가 아니라 crop 
     .getByTestId("fabric-crop-rect")
     .boundingBox();
   if (!cropBox) throw new Error("Expected crop rect bounds.");
-  await editorFrame.getByRole("button", { name: "자르기 완료" }).click();
+  await editorFrame.getByRole("button", { name: "자르기 적용" }).click();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("edit");
   await editorFrame
     .locator("header")
@@ -580,7 +595,7 @@ test("모의 parent 비균등 scale crop은 현재 렌더링 픽셀을 디코드
   expect(Math.abs(cropBeforeApply.width - cropBeforeApply.height)).toBeLessThan(
     2,
   );
-  await editorFrame.getByRole("button", { name: "자르기 완료" }).click();
+  await editorFrame.getByRole("button", { name: "자르기 적용" }).click();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("edit");
   await editorFrame
     .locator("header")

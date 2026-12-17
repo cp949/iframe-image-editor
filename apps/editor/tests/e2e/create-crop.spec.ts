@@ -206,7 +206,7 @@ test("직접 create는 이미지를 축소한 뒤에도 crop을 적용할 수 �
 
   await page.getByRole("button", { name: "자르기" }).click();
   await expect(page.getByTestId("fabric-crop-rect")).toBeVisible();
-  await page.getByRole("button", { name: "자르기 완료" }).click();
+  await page.getByRole("button", { name: "자르기 적용" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("edit");
 });
 
@@ -265,7 +265,7 @@ test("직접 create는 이미지 bounds 밖 crop 영역을 투명 PNG로 만든�
     imageBefore.x + imageBefore.width + 40,
   );
 
-  await page.getByRole("button", { name: "자르기 완료" }).click();
+  await page.getByRole("button", { name: "자르기 적용" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("edit");
 
   const metadata = JSON.parse(
@@ -430,7 +430,7 @@ test("모의 parent Apply crop metadata는 디코드된 crop 이미지 size와 �
     before.y + before.height - 21,
   );
   await page.mouse.up();
-  await editorFrame.getByRole("button", { name: "자르기 완료" }).click();
+  await editorFrame.getByRole("button", { name: "자르기 적용" }).click();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("edit");
 
   const metadata = JSON.parse(
@@ -458,7 +458,7 @@ test("모의 parent SVG zoom crop 결과는 적용 직후 화면 fit 크기보�
 
   await editorFrame.getByRole("button", { name: "자르기" }).click();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("crop");
-  await editorFrame.getByRole("button", { name: "자르기 완료" }).click();
+  await editorFrame.getByRole("button", { name: "자르기 적용" }).click();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("edit");
 
   const metadata = JSON.parse(
@@ -507,7 +507,7 @@ test("모의 parent의 고주파 SVG zoom crop 결과는 얇은 선 디테일을
 
   await editorFrame.getByRole("button", { name: "자르기" }).click();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("crop");
-  await editorFrame.getByRole("button", { name: "자르기 완료" }).click();
+  await editorFrame.getByRole("button", { name: "자르기 적용" }).click();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("edit");
 
   const metadata = JSON.parse(

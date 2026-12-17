@@ -3,6 +3,7 @@
  * mock parent에서 ready/stateChanged 순서, command response, metadata, error/cancel notify를 확인한다.
  */
 import { expect, type Frame, type Page, test } from "@playwright/test";
+import { openRotatePanel } from "./helpers/editorCreate";
 
 declare global {
   interface Window {
@@ -258,6 +259,7 @@ test("자르기 적용 실패는 export_failed stateChanged와 error notify를 �
 
   // 회전한 SVG는 vector crop으로 표현할 수 없어 raster export 경로를 탄다.
   // 이 경로의 최종 Fabric toDataURL 실패가 protocol export_failed로 전이돼야 한다.
+  await openRotatePanel(editorFrame);
   await editorFrame.getByRole("button", { name: "오른쪽으로 회전" }).click();
   await editorFrame.getByRole("button", { name: "자르기" }).click();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("crop");
@@ -269,7 +271,7 @@ test("자르기 적용 실패는 export_failed stateChanged와 error notify를 �
     };
   });
 
-  await editorFrame.getByRole("button", { name: "자르기 완료" }).click();
+  await editorFrame.getByRole("button", { name: "자르기 적용" }).click();
 
   await expect(
     editorFrame.getByTestId("editor-error-alert"),

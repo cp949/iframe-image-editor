@@ -12,7 +12,6 @@ import type { useEditorImageDownload } from "../../src/editor/useEditorImageDown
 import type { useEditorImageExport } from "../../src/editor/useEditorImageExport";
 import type { useEditorImagePreparation } from "../../src/editor/useEditorImagePreparation";
 import type { useEditorProtocolBridge } from "../../src/editor/useEditorProtocolBridge";
-import type { EditorAction } from "../../src/state/editorReducer";
 
 (
   globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
@@ -91,18 +90,14 @@ vi.mock("../../src/editor/useEditorProtocolBridge", () => ({
 }));
 
 vi.mock("../../src/editor/EditorShellSections", () => ({
-  EditorHeader: () => null,
+  EditorHeader: (props: { onDownloadImage: () => void }) => (
+    <button onClick={props.onDownloadImage} type="button">
+      Download
+    </button>
+  ),
   EditorToolbarFooter: () => null,
-  EditorWorkspace: (props: {
-    dispatch: (action: EditorAction) => void;
-    isEmbedded: boolean;
-    onDownloadImage: () => void;
-  }) => (
-    <section data-embedded={props.isEmbedded} data-testid="editor-workspace">
-      <button onClick={props.onDownloadImage} type="button">
-        Download
-      </button>
-    </section>
+  EditorWorkspace: (props: { isEmbedded: boolean }) => (
+    <section data-embedded={props.isEmbedded} data-testid="editor-workspace" />
   ),
 }));
 

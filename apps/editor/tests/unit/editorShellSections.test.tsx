@@ -105,6 +105,7 @@ function renderWorkspace({
       onFabricImageReady={vi.fn()}
       onFileChange={vi.fn()}
       onImageAngleChange={vi.fn()}
+      onImageScaleChange={vi.fn()}
       onTouchEdit={vi.fn()}
       state={{ ...createInitialEditorState({ routeMode }), ...state }}
     />,

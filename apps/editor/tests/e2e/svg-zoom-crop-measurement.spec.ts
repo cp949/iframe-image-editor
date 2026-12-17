@@ -159,7 +159,7 @@ async function measureSvgZoomCrop(
 
   await page.getByRole("button", { name: "자르기" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("crop");
-  await page.getByRole("button", { name: "자르기 완료" }).click();
+  await page.getByRole("button", { name: "자르기 적용" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("edit");
 
   // applyCrop 직전에 fabric 입력값이 hidden span 으로 노출된다.

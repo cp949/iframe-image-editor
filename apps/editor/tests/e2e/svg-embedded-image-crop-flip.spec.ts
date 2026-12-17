@@ -5,7 +5,10 @@
  * nested SVG image 조합에서 crop 후 좌우가 뒤집히는 사용자 재현을 고정한다.
  */
 import { expect, type Page, test } from "@playwright/test";
-import { waitForLatestImageResult } from "./helpers/editorCreate";
+import {
+  waitForLatestImageResult,
+  openRotatePanel,
+} from "./helpers/editorCreate";
 
 type Pixel = { r: number; g: number; b: number; a: number };
 
@@ -43,7 +46,7 @@ test("직접 create는 embedded image SVG를 원본 크기로 crop해도 좌우 
 
   await page.getByRole("button", { name: "자르기" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("crop");
-  await page.getByRole("button", { name: "자르기 완료" }).click();
+  await page.getByRole("button", { name: "자르기 적용" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("edit");
 
   const postImageBox = await page
@@ -122,6 +125,7 @@ test("host edit는 embedded image SVG를 좌우 flip한 뒤 결과 PNG의 좌우
     initialRight: "red",
   });
 
+  await openRotatePanel(editorFrame);
   await editorFrame.getByRole("button", { name: "좌우 반전" }).click();
   await editorFrame
     .locator("header")

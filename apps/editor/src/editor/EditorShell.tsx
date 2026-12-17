@@ -46,6 +46,7 @@ function EditorWorkbench({ title }: { title?: string }) {
   const exportGuardRef = useRef(createExportGuard({ dispatch }));
   // canvas와 하단 바는 형제라, 바에 표시할 canvas 상태와 배율 UI 자리를 여기서 잇는다.
   const [imageAngle, setImageAngle] = useState(0);
+  const [imageScalePercent, setImageScalePercent] = useState(100);
   const [displayZoomSlot, setDisplayZoomSlot] = useState<HTMLElement | null>(
     null,
   );
@@ -195,6 +196,7 @@ function EditorWorkbench({ title }: { title?: string }) {
         onFabricImageLoadFailed={handleFabricImageLoadFailed}
         onFabricImageReady={handleFabricImageReady}
         onImageAngleChange={setImageAngle}
+        onImageScaleChange={setImageScalePercent}
         onFileChange={handleFileChange}
         onTouchEdit={touchEdit}
         state={state}
@@ -222,6 +224,7 @@ function EditorWorkbench({ title }: { title?: string }) {
       {isEmbedded || hasImage ? (
       <EditorToolbarFooter
         angle={hasImage ? imageAngle : 0}
+        scalePercent={hasImage ? imageScalePercent : 100}
         canReset={snapshot.isDirty}
         cropAllowFree={state.cropAllowFree}
         cropAspectRatios={state.cropAspectRatios}

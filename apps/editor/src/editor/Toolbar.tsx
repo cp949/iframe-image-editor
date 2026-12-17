@@ -26,8 +26,11 @@ type ToolbarProps = {
   isBusy?: boolean;
   mode: EditorMode;
   transform?: FabricTransformSnapshot | null;
-  /** 각도 버튼에 표시할 현재 회전각(도) */
+  /** 회전 탭에 표시할 현재 회전각(도) */
   angle?: number;
+
+  /** 크기 탭에 표시할 현재 배율(%) */
+  scalePercent?: number;
 
   /** 되돌릴 변경이 있는지 여부 */
   canReset?: boolean;
@@ -64,6 +67,7 @@ export function Toolbar({
   mode,
   transform = null,
   angle = 0,
+  scalePercent = 100,
   canReset = false,
   cropAspectRatios = NO_CROP_ASPECT_RATIOS,
   cropAllowFree = true,
@@ -149,7 +153,7 @@ export function Toolbar({
             type="button"
           >
             <X aria-hidden="true" size={18} />
-            <span>자르기 취소</span>
+            <span>취소</span>
           </button>
           <button
             className={styles.doneButton}
@@ -159,7 +163,7 @@ export function Toolbar({
             type="button"
           >
             <Check aria-hidden="true" size={18} />
-            <span>자르기 완료</span>
+            <span>자르기 적용</span>
           </button>
         </div>
       </section>
@@ -167,192 +171,158 @@ export function Toolbar({
   }
 
   return (
-    <section aria-label="편집 도구" className={styles.toolbarSurface}>
+    <section aria-label="편집 바" className={styles.toolbarSurface}>
       {/* 화면 배율 상태는 canvas가 소유해, 여기에는 portal 대상만 둔다. */}
       <div
         className={styles.zoomSlot}
         data-toolbar-zone="zoom"
         ref={onZoomSlotChange}
       />
-      <div className={styles.toolbarCenterGroups} data-toolbar-zone="center">
-        {/* Chrome 75는 fieldset을 flex로 배치하지 못해 role="group"을 쓴다. */}
-        <div
-          aria-label="크기 도구"
-          className={styles.toolGroup}
-          data-tool-group="scale"
-          role="group"
+      <div
+        aria-label="편집 도구"
+        className={styles.toolTabs}
+        data-toolbar-zone="center"
+        role="toolbar"
+      >
+        <button
+          aria-label="자르기"
+          className={styles.toolTab}
+          disabled={controlsDisabled}
+          onClick={onEnterCrop}
+          title="자르기"
+          type="button"
         >
-          <span className={styles.popoverAnchor} ref={scaleAnchorRef}>
-            <button
-              aria-expanded={openPopover === "scale"}
-              aria-label="크기"
-              aria-pressed={openPopover === "scale"}
-              className={`${styles.toolButton} ${styles.textToolButton} ${
-                openPopover === "scale" ? styles.activeToolButton : ""
-              }`}
-              disabled={controlsDisabled}
-              onClick={() => openTransformPopover("scale")}
-              title="크기"
-              type="button"
-            >
-              <ImageUpscale aria-hidden="true" size={18} />
-              <span>크기</span>
-            </button>
-            {openPopover === "scale" && sizeDraft ? (
-              <TransformPopover onClose={() => openTransformPopover("scale")}>
-                <div className={styles.scaleGrid}>
-                  <div
-                    className={styles.scaleSizeRow}
-                    data-testid="scale-size-row"
-                  >
-                    <UnitInput
-                      ariaLabel="너비(px)"
-                      onInput={(event) => updateScaleDraft("width", event)}
-                      onFocus={selectInputValue}
-                      unit="px"
-                      value={sizeDraft.width}
-                    />
-                    <span className={styles.multiplySign}>×</span>
-                    <UnitInput
-                      ariaLabel="높이(px)"
-                      onInput={(event) => updateScaleDraft("height", event)}
-                      onFocus={selectInputValue}
-                      unit="px"
-                      value={sizeDraft.height}
-                    />
-                  </div>
-                  <UnitInput
-                    ariaLabel="비율(%)"
-                    onInput={(event) => updateScaleDraft("percent", event)}
-                    onFocus={selectInputValue}
-                    unit="%"
-                    value={sizeDraft.scalePercent}
-                  />
-                </div>
-              </TransformPopover>
-            ) : null}
-          </span>
-        </div>
+          <Crop aria-hidden="true" size={18} />
+          <span>자르기</span>
+        </button>
 
-        <div
-          aria-label="회전 도구"
-          className={styles.toolGroup}
-          data-tool-group="rotate"
-          role="group"
-        >
+        <span className={styles.popoverAnchor} ref={rotateAnchorRef}>
           <button
-            aria-label="왼쪽으로 회전"
-            className={styles.toolButton}
+            aria-expanded={openPopover === "rotate"}
+            aria-label="회전"
+            aria-pressed={openPopover === "rotate"}
+            className={`${styles.toolTab} ${
+              openPopover === "rotate" ? styles.activeToolTab : ""
+            }`}
             disabled={controlsDisabled}
-            onClick={onRotateLeft}
-            title="왼쪽으로 회전"
-            type="button"
-          >
-            <RotateCcw aria-hidden="true" size={18} />
-            <span className={styles.toolCaption}>왼쪽</span>
-          </button>
-          <span className={styles.popoverAnchor} ref={rotateAnchorRef}>
-            <button
-              aria-expanded={openPopover === "rotate"}
-              aria-label="각도 조절"
-              aria-pressed={openPopover === "rotate"}
-              className={`${styles.toolButton} ${
-                openPopover === "rotate" ? styles.activeToolButton : ""
-              }`}
-              disabled={controlsDisabled}
-              onClick={() => openTransformPopover("rotate")}
-              title="각도 조절"
-              type="button"
-            >
-              <span className={styles.angleValue}>{angle}°</span>
-              <span className={styles.toolCaption}>각도</span>
-            </button>
-            {openPopover === "rotate" && currentTransform ? (
-              <TransformPopover onClose={() => openTransformPopover("rotate")}>
-                <div className={styles.rotateGrid}>
-                  <input
-                    aria-label="회전 각도 슬라이더"
-                    className={styles.angleSlider}
-                    max={180}
-                    min={-180}
-                    onInput={previewAngle}
-                    step={1}
-                    type="range"
-                    value={getSliderValue(angleDraft, currentTransform.angle)}
-                  />
-                  <UnitInput
-                    ariaLabel="회전 각도"
-                    inputType="text"
-                    onInput={updateAngleDraft}
-                    onFocus={selectInputValue}
-                    unit="°"
-                    value={angleDraft}
-                  />
-                </div>
-              </TransformPopover>
-            ) : null}
-          </span>
-          <button
-            aria-label="오른쪽으로 회전"
-            className={styles.toolButton}
-            disabled={controlsDisabled}
-            onClick={onRotateRight}
-            title="오른쪽으로 회전"
+            onClick={() => openTransformPopover("rotate")}
+            title="회전"
             type="button"
           >
             <RotateCw aria-hidden="true" size={18} />
-            <span className={styles.toolCaption}>오른쪽</span>
+            <span>회전</span>
+            <span className={styles.tabValue}>{angle}°</span>
           </button>
-        </div>
+          {openPopover === "rotate" && currentTransform ? (
+            <TransformPopover
+              className={styles.rotatePopover}
+              onClose={() => openTransformPopover("rotate")}
+            >
+              <div className={styles.quickActions}>
+                <QuickActionButton
+                  ariaLabel="왼쪽으로 회전"
+                  disabled={controlsDisabled}
+                  icon={<RotateCcw aria-hidden="true" size={18} />}
+                  label="왼쪽 90°"
+                  onClick={onRotateLeft}
+                />
+                <QuickActionButton
+                  ariaLabel="오른쪽으로 회전"
+                  disabled={controlsDisabled}
+                  icon={<RotateCw aria-hidden="true" size={18} />}
+                  label="오른쪽 90°"
+                  onClick={onRotateRight}
+                />
+                <QuickActionButton
+                  ariaLabel="좌우 반전"
+                  disabled={controlsDisabled}
+                  icon={<FlipHorizontal aria-hidden="true" size={18} />}
+                  label="좌우 반전"
+                  onClick={onFlipX}
+                />
+                <QuickActionButton
+                  ariaLabel="상하 반전"
+                  disabled={controlsDisabled}
+                  icon={<FlipVertical aria-hidden="true" size={18} />}
+                  label="상하 반전"
+                  onClick={onFlipY}
+                />
+              </div>
+              <div className={styles.rotateGrid}>
+                <input
+                  aria-label="회전 각도 슬라이더"
+                  className={styles.angleSlider}
+                  max={180}
+                  min={-180}
+                  onInput={previewAngle}
+                  step={1}
+                  type="range"
+                  value={getSliderValue(angleDraft, currentTransform.angle)}
+                />
+                <UnitInput
+                  ariaLabel="회전 각도"
+                  inputType="text"
+                  onInput={updateAngleDraft}
+                  onFocus={selectInputValue}
+                  unit="°"
+                  value={angleDraft}
+                />
+              </div>
+            </TransformPopover>
+          ) : null}
+        </span>
 
-        <div
-          aria-label="반전 도구"
-          className={styles.toolGroup}
-          data-tool-group="flip"
-          role="group"
-        >
+        <span className={styles.popoverAnchor} ref={scaleAnchorRef}>
           <button
-            aria-label="좌우 반전"
-            className={styles.toolButton}
+            aria-expanded={openPopover === "scale"}
+            aria-label="크기"
+            aria-pressed={openPopover === "scale"}
+            className={`${styles.toolTab} ${
+              openPopover === "scale" ? styles.activeToolTab : ""
+            }`}
             disabled={controlsDisabled}
-            onClick={onFlipX}
-            title="좌우 반전"
+            onClick={() => openTransformPopover("scale")}
+            title="크기"
             type="button"
           >
-            <FlipHorizontal aria-hidden="true" size={18} />
-            <span className={styles.toolCaption}>좌우</span>
+            <ImageUpscale aria-hidden="true" size={18} />
+            <span>크기</span>
+            <span className={styles.tabValue}>{scalePercent}%</span>
           </button>
-          <button
-            aria-label="상하 반전"
-            className={styles.toolButton}
-            disabled={controlsDisabled}
-            onClick={onFlipY}
-            title="상하 반전"
-            type="button"
-          >
-            <FlipVertical aria-hidden="true" size={18} />
-            <span className={styles.toolCaption}>상하</span>
-          </button>
-        </div>
-
-        <div
-          aria-label="자르기 도구"
-          className={styles.toolGroup}
-          data-tool-group="crop"
-          role="group"
-        >
-          <button
-            aria-label="자르기"
-            className={`${styles.toolButton} ${styles.textToolButton}`}
-            disabled={controlsDisabled}
-            onClick={onEnterCrop}
-            title="자르기"
-            type="button"
-          >
-            <Crop aria-hidden="true" size={18} />
-            <span>자르기</span>
-          </button>
-        </div>
+          {openPopover === "scale" && sizeDraft ? (
+            <TransformPopover onClose={() => openTransformPopover("scale")}>
+              <div className={styles.scaleGrid}>
+                <div
+                  className={styles.scaleSizeRow}
+                  data-testid="scale-size-row"
+                >
+                  <UnitInput
+                    ariaLabel="너비(px)"
+                    onInput={(event) => updateScaleDraft("width", event)}
+                    onFocus={selectInputValue}
+                    unit="px"
+                    value={sizeDraft.width}
+                  />
+                  <span className={styles.multiplySign}>×</span>
+                  <UnitInput
+                    ariaLabel="높이(px)"
+                    onInput={(event) => updateScaleDraft("height", event)}
+                    onFocus={selectInputValue}
+                    unit="px"
+                    value={sizeDraft.height}
+                  />
+                </div>
+                <UnitInput
+                  ariaLabel="비율(%)"
+                  onInput={(event) => updateScaleDraft("percent", event)}
+                  onFocus={selectInputValue}
+                  unit="%"
+                  value={sizeDraft.scalePercent}
+                />
+              </div>
+            </TransformPopover>
+          ) : null}
+        </span>
       </div>
       <button
         aria-label="원래대로"
@@ -368,17 +338,50 @@ export function Toolbar({
 }
 
 /**
- * scale/rotate 입력 패널. 좁은 화면에서는 하단 바 윗줄을 대신하므로 닫기 버튼을 노출한다.
+ * 회전 패널의 90도 회전과 반전 버튼. 누른 뒤에도 패널은 열린 채로 둔다.
+ */
+function QuickActionButton({
+  ariaLabel,
+  disabled,
+  icon,
+  label,
+  onClick,
+}: {
+  ariaLabel: string;
+  disabled: boolean;
+  icon: ReactNode;
+  label: string;
+  onClick(): void;
+}) {
+  return (
+    <button
+      aria-label={ariaLabel}
+      className={styles.quickButton}
+      disabled={disabled}
+      onClick={onClick}
+      title={ariaLabel}
+      type="button"
+    >
+      {icon}
+      <span>{label}</span>
+    </button>
+  );
+}
+
+/**
+ * scale/rotate 입력 패널. 좁은 화면에서는 하단 바 윗줄을 덮으므로 닫기 버튼을 노출한다.
  */
 function TransformPopover({
   children,
+  className = "",
   onClose,
 }: {
   children: ReactNode;
+  className?: string;
   onClose(): void;
 }) {
   return (
-    <div className={styles.transformPopover} role="dialog">
+    <div className={`${styles.transformPopover} ${className}`} role="dialog">
       {children}
       <button
         aria-label="닫기"

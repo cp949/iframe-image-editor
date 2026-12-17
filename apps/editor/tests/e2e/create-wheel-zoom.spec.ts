@@ -12,6 +12,7 @@ import {
   WIDE_IMAGE_BUFFER,
   waitForLatestImageResult,
   wheelZoomAtViewportCenter,
+  openRotatePanel,
 } from "./helpers/editorCreate";
 
 /**
@@ -119,8 +120,8 @@ test("자르기 모드에서는 wheel zoom 후에도 crop rect와 ratio overlay�
 
   // ratio overlay 와 crop action 버튼은 zoom 후에도 계속 visible 이어야 한다.
   await expect(page.getByRole("group", { name: "자르기 비율" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "자르기 완료" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "자르기 취소" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "자르기 적용" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "취소", exact: true })).toBeVisible();
 });
 
 test("자르기 적용 결과는 wheel zoom과 독립적이다", async ({ page }) => {
@@ -152,7 +153,7 @@ test("자르기 적용 결과는 wheel zoom과 독립적이다", async ({ page }
   await expect(editorFrame.getByTestId("fabric-active-image")).toBeVisible();
   await editorFrame.getByRole("button", { name: "자르기" }).click();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("crop");
-  await editorFrame.getByRole("button", { name: "자르기 완료" }).click();
+  await editorFrame.getByRole("button", { name: "자르기 적용" }).click();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("edit");
   const baselineMetadata = JSON.parse(
     (await editorFrame.getByTestId("current-image-metadata").textContent()) ??
@@ -173,7 +174,7 @@ test("자르기 적용 결과는 wheel zoom과 독립적이다", async ({ page }
     frame: editorFrame,
   });
 
-  await editorFrame.getByRole("button", { name: "자르기 완료" }).click();
+  await editorFrame.getByRole("button", { name: "자르기 적용" }).click();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("edit");
   const zoomedMetadata = JSON.parse(
     (await editorFrame.getByTestId("current-image-metadata").textContent()) ??
@@ -198,6 +199,7 @@ test("모의 parent Done export size는 wheel zoom과 독립적이다", async ({
 
   const editorFrame = page.frameLocator('[data-testid="editor-frame"]');
   await expect(editorFrame.getByTestId("fabric-active-image")).toBeVisible();
+  await openRotatePanel(editorFrame);
   await editorFrame.getByRole("button", { name: "좌우 반전" }).click();
   await editorFrame
     .locator("header")
@@ -211,6 +213,7 @@ test("모의 parent Done export size는 wheel zoom과 독립적이다", async ({
   await expect(page.getByTestId("protocol-status")).toHaveText("ready");
   await page.getByTestId("command-update-image").click();
   await expect(editorFrame.getByTestId("fabric-active-image")).toBeVisible();
+  await openRotatePanel(editorFrame);
   await editorFrame.getByRole("button", { name: "좌우 반전" }).click();
 
   await wheelZoomAtViewportCenter(page, "in", {
@@ -349,7 +352,7 @@ test("직접 create는 fixed ratio 상태에서도 zoom 후 crop rect를 viewpor
   // 위에서는 의도적으로 가로채지 않으므로 ratio 버튼 클릭으로 포커스가 옮겨간
   // 직후에는 사용자도 화면의 Cancel crop 버튼을 누르게 된다. 같은 분기를
   // 그대로 따라가 cancel 후 ratio key 가 보존되는지 검증한다.
-  await page.getByRole("button", { name: "자르기 취소" }).click();
+  await page.getByRole("button", { name: "취소", exact: true }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("edit");
 
   const canvas = page.getByTestId("fabric-editor-canvas");

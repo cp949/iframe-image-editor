@@ -302,45 +302,41 @@
   justify-self: start;
 }
 
-.toolbarCenterGroups {
+.toolTabs {
   display: flex;
-  gap: 8px;
+  gap: 4px;
   grid-area: tools;
   min-width: 0;
 }
 
-.toolGroup {
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  display: flex;
-  min-width: 0;
-}
-
-.toolButton,
-.resetButton {
+.toolTab,
+.resetButton,
+.quickButton {
   align-items: center;
   background: transparent;
   border: 0;
-  border-radius: 5px;
+  border-radius: 6px;
   color: var(--text);
   cursor: pointer;
   display: inline-flex;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 0.86rem;
   font-weight: 700;
   justify-content: center;
   line-height: 1;
-  min-height: 36px;
+  min-height: 40px;
+  white-space: nowrap;
 }
 
-.toolButton {
+.toolTab {
+  gap: 7px;
+  padding: 0 14px;
+}
+
+.quickButton {
+  border: 1px solid var(--line);
   gap: 6px;
-  min-width: 40px;
-  padding: 0;
-}
-
-.textToolButton {
-  padding: 0 12px;
+  padding: 0 10px;
 }
 
 .resetButton {
@@ -350,30 +346,37 @@
   padding: 0 8px;
 }
 
-.toolButton:hover:not(:disabled),
-.resetButton:hover:not(:disabled) {
+.toolTab:hover:not(:disabled),
+.resetButton:hover:not(:disabled),
+.quickButton:hover:not(:disabled) {
   background: var(--panel-strong);
 }
 
-.toolButton:disabled,
-.resetButton:disabled {
+.toolTab:disabled,
+.resetButton:disabled,
+.quickButton:disabled {
   cursor: not-allowed;
   opacity: 0.48;
 }
 
-.activeToolButton,
-.activeToolButton:hover:not(:disabled) {
+.activeToolTab,
+.activeToolTab:hover:not(:disabled) {
   background: var(--accent-soft);
   color: var(--accent-strong);
 }
 
-.angleValue {
+/* 값이 바뀌어도 탭 폭이 흔들리지 않게 자리를 잡아 둔다. */
+.tabValue {
+  color: var(--muted);
+  font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
+  min-width: 36px;
+  text-align: left;
 }
 
-/* 넓은 화면은 아이콘과 title로 충분해 보조 글자를 숨긴다. */
-.toolCaption {
-  display: none;
+.quickActions {
+  display: flex;
+  gap: 6px;
 }
 
 .cropSurface {
@@ -430,6 +433,11 @@
 .popoverAnchor {
   display: inline-flex;
   position: relative;
+}
+
+.rotatePopover {
+  flex-wrap: wrap;
+  gap: 8px 12px;
 }
 
 .transformPopover {
@@ -727,45 +735,33 @@
     min-height: 44px;
   }
 
-  .toolbarCenterGroups {
+  .toolTabs {
     align-self: stretch;
     gap: 0;
   }
 
-  /* 도구 7개가 같은 폭이 되도록 그룹은 버튼 수만큼 늘어난다. */
-  .toolGroup {
-    border: 0;
-    flex: 1 1 0;
-  }
-
-  .toolGroup[data-tool-group="rotate"] {
-    flex-grow: 3;
-  }
-
-  .toolGroup[data-tool-group="flip"] {
-    flex-grow: 2;
-  }
-
-  .popoverAnchor,
-  .toolButton {
+  .toolTabs > .toolTab,
+  .popoverAnchor {
     flex: 1 1 0;
     min-width: 0;
   }
 
-  .toolButton {
+  .popoverAnchor > .toolTab {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .toolTab {
     flex-direction: column;
-    font-size: 11px;
-    gap: 5px;
+    font-size: 12px;
+    gap: 4px;
     padding: 0;
   }
 
-  .toolCaption {
-    display: inline;
-  }
-
-  .angleValue {
-    font-size: 15px;
-    line-height: 18px;
+  .tabValue {
+    font-size: 11px;
+    min-width: 0;
+    text-align: center;
   }
 
   .cropSurface {
@@ -808,6 +804,29 @@
     width: auto;
     /* 입력 패널이 대신하는 윗줄의 배율 chip(z-index 4)보다 위에 둔다. */
     z-index: 5;
+  }
+
+  /* 회전 패널은 두 줄이라 canvas 아래쪽 일부까지 덮는다. 하단 바 높이는 그대로다. */
+  .rotatePopover {
+    align-content: space-around;
+    border-top: 1px solid var(--line);
+    box-sizing: border-box;
+    gap: 0 8px;
+    height: 104px;
+  }
+
+  .quickActions {
+    flex: 0 0 100%;
+    gap: 4px;
+  }
+
+  .quickButton {
+    flex: 1 1 0;
+    font-size: 11px;
+    gap: 4px;
+    min-height: 44px;
+    min-width: 0;
+    padding: 0 2px;
   }
 
   .popoverCloseButton {

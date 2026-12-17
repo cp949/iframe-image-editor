@@ -76,24 +76,15 @@ describe("Toolbar transform popovers", () => {
     }
   });
 
-  it("edit toolbar는 scale, rotate, flip, crop 그룹을 한 줄 중앙 영역에 렌더링한다", () => {
+  it("편집 도구 탭은 가운데 영역에 모이고 원래대로는 밖에 둔다", () => {
     rendered = renderToolbar();
 
-    const groups = Array.from(
-      rendered.container.querySelectorAll<HTMLElement>("[data-tool-group]"),
-    ).map((group) => group.dataset.toolGroup);
+    const center = rendered.container.querySelector<HTMLElement>(
+      "[data-toolbar-zone='center']",
+    );
 
-    expect(groups).toEqual(["scale", "rotate", "flip", "crop"]);
-    expect(
-      rendered.container
-        .querySelector<HTMLElement>("[data-toolbar-zone='center']")
-        ?.querySelectorAll("[data-tool-group]"),
-    ).toHaveLength(4);
-    expect(
-      rendered.container.querySelector<HTMLElement>(
-        "[data-toolbar-zone='reset']",
-      ),
-    ).toBe(null);
+    expect(center?.querySelectorAll("button")).toHaveLength(3);
+    expect(center?.querySelector('[aria-label="원래대로"]')).toBeNull();
   });
 
   it("scale popover는 너비와 높이를 같은 행에 두고 내부 단위 suffix를 표시한다", () => {
@@ -165,7 +156,7 @@ describe("Toolbar transform popovers", () => {
     rendered = renderToolbar({ onApplyAngle, onPreviewAngle });
     act(() => {
       rendered?.container
-        .querySelector<HTMLButtonElement>('[aria-label="각도 조절"]')
+        .querySelector<HTMLButtonElement>('[aria-label="회전"]')
         ?.click();
     });
     const slider = rendered.container.querySelector<HTMLInputElement>(
@@ -187,7 +178,7 @@ describe("Toolbar transform popovers", () => {
     rendered = renderToolbar({ onApplyAngle });
     act(() => {
       rendered?.container
-        .querySelector<HTMLButtonElement>('[aria-label="각도 조절"]')
+        .querySelector<HTMLButtonElement>('[aria-label="회전"]')
         ?.click();
     });
 
@@ -228,7 +219,7 @@ describe("Toolbar transform popovers", () => {
       '[aria-label="크기"]',
     );
     const rotateButton = rendered.container.querySelector<HTMLButtonElement>(
-      '[aria-label="각도 조절"]',
+      '[aria-label="회전"]',
     );
 
     act(() => {

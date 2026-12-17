@@ -8,6 +8,7 @@ import { expect, test } from "@playwright/test";
 import {
   countPngPixelsNearColor,
   getPngDataUrlSize,
+  openRotatePanel,
 } from "./helpers/editorCreate";
 
 /**
@@ -46,6 +47,7 @@ test("작은 intrinsic size SVG는 큰 imageMaxLength(512) export에서 long-edg
   // 무변형이면 SVG-safe로 응답해 maxLength 검증이 의미를 잃는다. RM-042 PNG
   // late-rasterize 품질이 본 테스트의 표면이므로, bounds-preserving flip을
   // 한 번 적용해 PNG fallback을 명시적으로 만든다.
+  await openRotatePanel(editorFrame);
   await editorFrame.getByRole("button", { name: "좌우 반전" }).click();
 
   await page.getByTestId("command-request-result").click();
@@ -91,6 +93,7 @@ test("작은 intrinsic size SVG의 큰 export 결과는 16×16 raster 격자가 
 
   // PNG late-rasterize 품질을 검증하는 표면이므로 SVG-safe 응답 대신
   // PNG fallback이 들어오도록 bounds-preserving flip을 한 번 적용한다.
+  await openRotatePanel(editorFrame);
   await editorFrame.getByRole("button", { name: "좌우 반전" }).click();
 
   await page.getByTestId("command-request-result").click();

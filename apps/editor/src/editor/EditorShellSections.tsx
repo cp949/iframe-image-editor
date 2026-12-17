@@ -151,6 +151,7 @@ type EditorWorkspaceProps = {
   onFabricImageLoadFailed: (loadKey: string) => void;
   onFabricImageReady: (loadKey: string) => void;
   onImageAngleChange: (angle: number) => void;
+  onImageScaleChange: (percent: number) => void;
   onFileChange: ChangeEventHandler<HTMLInputElement>;
   onTouchEdit: () => void;
   state: EditorState;
@@ -173,6 +174,7 @@ export function EditorWorkspace({
   onFabricImageLoadFailed,
   onFabricImageReady,
   onImageAngleChange,
+  onImageScaleChange,
   onFileChange,
   onTouchEdit,
   state,
@@ -195,6 +197,7 @@ export function EditorWorkspace({
             onImageEdited={onTouchEdit}
             onImageLoadFailed={onFabricImageLoadFailed}
             onImageReady={onFabricImageReady}
+            onImageScaleChange={onImageScaleChange}
             ref={fabricEditorRef}
             selectedCropAspectRatioKey={state.selectedCropAspectRatioKey}
           />
@@ -299,6 +302,7 @@ function getPasteShortcutLabel() {
 
 type EditorToolbarFooterProps = {
   angle: number;
+  scalePercent: number;
   canReset: boolean;
   cropAspectRatios: readonly CropAspectRatio[];
   cropAllowFree: boolean;
@@ -323,6 +327,7 @@ type EditorToolbarFooterProps = {
  */
 export function EditorToolbarFooter({
   angle,
+  scalePercent,
   canReset,
   cropAspectRatios,
   cropAllowFree,
@@ -343,6 +348,7 @@ export function EditorToolbarFooter({
     <footer className={styles.toolbarWrap}>
       <Toolbar
         angle={angle}
+        scalePercent={scalePercent}
         canReset={canReset}
         cropAllowFree={cropAllowFree}
         cropAspectRatios={cropAspectRatios}

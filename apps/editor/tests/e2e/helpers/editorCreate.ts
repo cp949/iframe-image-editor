@@ -651,3 +651,14 @@ export async function dispatchImagePasteInFrame(input: {
     },
   );
 }
+
+/**
+ * 90도 회전과 반전 버튼이 있는 회전 패널을 연다.
+ * 이미 열려 있으면 다시 누르지 않아 여러 번 호출해도 패널이 닫히지 않는다.
+ */
+export async function openRotatePanel(scope: Page | FrameLocator) {
+  const tab = scope.getByRole("button", { name: "회전", exact: true });
+  if ((await tab.getAttribute("aria-expanded")) !== "true") {
+    await tab.click();
+  }
+}

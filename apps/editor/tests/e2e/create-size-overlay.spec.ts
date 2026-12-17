@@ -8,6 +8,7 @@ import {
   readCropOverlaySize,
   WIDE_IMAGE_BUFFER,
   wheelZoomAtViewportCenter,
+  openRotatePanel,
 } from "./helpers/editorCreate";
 
 test("직접 create는 edit 모드에서 image size overlay에 image bounds 크기를 표시한다", async ({
@@ -94,6 +95,7 @@ test("직접 create는 active image rotate 후 image size overlay가 회전된 b
   await expect(overlay).toHaveText("200 × 100");
 
   // toolbar의 Rotate right 버튼은 90도 회전을 보장하는 결정적 조작이다.
+  await openRotatePanel(page);
   await page.getByRole("button", { name: "오른쪽으로 회전" }).click();
   await expect(overlay).toHaveText("100 × 200");
 });
@@ -405,7 +407,7 @@ test("모의 parent Apply crop은 raw crop 영역을 viewport outputScale PNG로
   if (!cropBox) throw new Error("Expected crop rect before apply.");
   expect(Math.abs(cropBox.width / cropBox.height - 16 / 9)).toBeLessThan(0.03);
 
-  await editorFrame.getByRole("button", { name: "자르기 완료" }).click();
+  await editorFrame.getByRole("button", { name: "자르기 적용" }).click();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("edit");
 
   const metadata = JSON.parse(
