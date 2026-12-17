@@ -121,6 +121,22 @@ test("320px 화면의 회전 패널은 도구 탭 위 두 줄에 들어오고 �
   }
 });
 
+test("글꼴 폭이 넓어도 320px 화면의 회전 버튼은 화면 밖으로 나가지 않는다", async ({
+  page,
+}) => {
+  await openEditorWithImage(page, NARROW_VIEWPORT);
+  // 한글 fallback 글꼴은 환경마다 폭이 달라, 자간을 넓혀 같은 조건을 만든다.
+  await page.addStyleTag({ content: "* { letter-spacing: 1px !important; }" });
+
+  await openRotatePanel(page);
+
+  for (const name of ["왼쪽으로 회전", "상하 반전"]) {
+    const box = await readBox(page.getByRole("button", { name }));
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(NARROW_VIEWPORT.width);
+  }
+});
+
 for (const [toolName, inputName] of [
   ["크기", "너비(px)"],
   ["회전", "회전 각도 슬라이더"],
