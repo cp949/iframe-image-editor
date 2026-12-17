@@ -272,8 +272,8 @@ test("자르기 적용 실패는 export_failed stateChanged와 error notify를 �
   await editorFrame.getByRole("button", { name: "자르기 완료" }).click();
 
   await expect(
-    editorFrame.getByText("The edited image could not be generated."),
-  ).toBeVisible();
+    editorFrame.getByTestId("editor-error-alert"),
+  ).toContainText("편집한 이미지를 만들지 못했어요");
   await expect(page.getByTestId("notify-log")).toContainText(
     /stateChanged .*"errorCode":"export_failed"/,
   );

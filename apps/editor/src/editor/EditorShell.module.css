@@ -117,19 +117,55 @@
 }
 
 .dropZone {
-  background:
-    linear-gradient(90deg, rgba(11, 107, 88, 0.08) 1px, transparent 1px),
-    linear-gradient(rgba(11, 107, 88, 0.08) 1px, transparent 1px), var(--panel);
-  background-size: 28px 28px;
-  border-style: dashed;
+  background: var(--panel);
+  cursor: pointer;
   justify-items: center;
   padding: clamp(24px, 7vw, 72px);
   text-align: center;
 }
 
 .dropZoneActive {
+  background: var(--accent-soft);
+}
+
+/* 네 모서리의 재단선. */
+.dropFrame i {
+  border: 0 solid var(--muted);
+  height: 28px;
+  position: absolute;
+  width: 28px;
+}
+
+.dropFrame i:nth-child(1) {
+  border-left-width: 2px;
+  border-top-width: 2px;
+  left: 20px;
+  top: 20px;
+}
+
+.dropFrame i:nth-child(2) {
+  border-right-width: 2px;
+  border-top-width: 2px;
+  right: 20px;
+  top: 20px;
+}
+
+.dropFrame i:nth-child(3) {
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+  bottom: 20px;
+  left: 20px;
+}
+
+.dropFrame i:nth-child(4) {
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+  bottom: 20px;
+  right: 20px;
+}
+
+.dropZoneActive .dropFrame i {
   border-color: var(--accent);
-  box-shadow: inset 0 0 0 2px rgba(11, 107, 88, 0.16);
 }
 
 .imageStage {
@@ -146,29 +182,38 @@
   max-width: 420px;
 }
 
-.uploadIcon {
-  align-items: center;
-  background: var(--panel-strong);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--accent);
-  display: inline-flex;
-  height: 54px;
-  justify-content: center;
-  width: 54px;
-}
-
 .uploadTitle {
-  font-size: clamp(1.25rem, 3vw, 2rem);
-  line-height: 1.1;
-  margin: 0;
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .uploadHint {
   color: var(--muted);
   font-size: 0.95rem;
   line-height: 1.45;
-  margin: 0;
+}
+
+.selectButton {
+  align-items: center;
+  background: var(--accent);
+  border-radius: 6px;
+  color: #ffffff;
+  display: inline-flex;
+  font-weight: 700;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+}
+
+.dropZone:hover .selectButton {
+  background: var(--accent-strong);
+}
+
+.uploadLimit {
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
 }
 
 .fileInput {
@@ -180,17 +225,9 @@
 }
 
 .waitingStage {
-  background:
-    linear-gradient(45deg, #e8ecef 25%, transparent 25%),
-    linear-gradient(-45deg, #e8ecef 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #e8ecef 75%),
-    linear-gradient(-45deg, transparent 75%, #e8ecef 75%), #f9fafb;
-  background-position:
-    0 0,
-    0 12px,
-    12px -12px,
-    -12px 0;
-  background-size: 24px 24px;
+  align-content: center;
+  background: var(--bg);
+  gap: 16px;
   justify-items: center;
   min-height: min(60vh, 680px);
   padding: 24px;
@@ -198,34 +235,48 @@
 }
 
 .waitingText {
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow);
-  max-width: 360px;
-  padding: 18px;
-}
-
-.waitingText h2 {
-  font-size: 1.1rem;
-  line-height: 1.25;
-  margin: 0 0 6px;
-}
-
-.waitingText p {
+  align-items: center;
   color: var(--muted);
-  font-size: 0.92rem;
-  line-height: 1.45;
-  margin: 0;
+  display: inline-flex;
+  font-size: 0.95rem;
+  gap: 10px;
 }
 
-.errorMessage {
+.waitingText .spinner {
+  border-color: var(--line);
+  border-top-color: var(--accent);
+}
+
+.errorAlert {
+  align-items: flex-start;
   background: #fff7f5;
   border: 1px solid #f4c7c0;
+  border-radius: 6px;
   color: var(--danger);
+  display: inline-flex;
   font-size: 0.9rem;
+  gap: 10px;
   line-height: 1.4;
-  margin: 0;
+  max-width: 420px;
   padding: 10px 12px;
+  text-align: left;
+}
+
+.errorAlert > svg {
+  flex: 0 0 auto;
+}
+
+.errorAlertText {
+  display: grid;
+  gap: 2px;
+}
+
+/* 이미지가 있는 상태의 오류는 canvas 아래 한 줄을 차지한다. */
+.errorBar {
+  background: var(--panel);
+  display: grid;
+  justify-items: center;
+  padding: 8px 12px;
 }
 
 /* 하단 바는 편집과 자르기 모드의 높이가 같아야 한다.

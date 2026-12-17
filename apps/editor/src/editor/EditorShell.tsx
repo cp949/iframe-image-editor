@@ -9,6 +9,7 @@ import {
 } from "../state/editorState";
 import styles from "./EditorShell.module.css";
 import {
+  EditorErrorAlert,
   EditorHeader,
   EditorToolbarFooter,
   EditorWorkspace,
@@ -200,7 +201,9 @@ function EditorWorkbench({ title }: { title?: string }) {
       />
 
       {state.status === "error" && hasImage && state.error ? (
-        <p className={styles.errorMessage}>{state.error.message}</p>
+        <div className={styles.errorBar}>
+          <EditorErrorAlert error={state.error} />
+        </div>
       ) : null}
 
       <output data-testid="current-image-metadata" hidden>
@@ -214,6 +217,9 @@ function EditorWorkbench({ title }: { title?: string }) {
           : ""}
       </output>
 
+      {/* standalone 빈 화면에서는 쓸 수 없는 도구를 내보이지 않는다.
+          embedded는 host 안에서 layout이 밀리지 않게 처음부터 자리를 잡는다. */}
+      {isEmbedded || hasImage ? (
       <EditorToolbarFooter
         angle={hasImage ? imageAngle : 0}
         canReset={snapshot.isDirty}
@@ -232,6 +238,7 @@ function EditorWorkbench({ title }: { title?: string }) {
         onEnterCrop={handleEnterCrop}
         onTouchEdit={touchEdit}
       />
+      ) : null}
     </main>
   );
 }

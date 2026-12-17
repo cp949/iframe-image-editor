@@ -1,7 +1,7 @@
 // EditorShell의 화면 영역을 작게 나눈 presentational component 모음.
 // 상태 전이와 Fabric 명령은 상위 Shell이 소유하고, 이 파일은 렌더링과 이벤트 전달만 맡는다.
 
-import { Check, Download, Upload } from "lucide-react";
+import { Check, CircleAlert, Download, Upload } from "lucide-react";
 import {
   type ChangeEventHandler,
   type DragEventHandler,
@@ -12,10 +12,12 @@ import { FabricEditorCanvas } from "../fabric/FabricEditorCanvas";
 import type { FabricEditorHandle } from "../fabric/fabricTypes";
 import type {
   CropAspectRatio,
+  EditorError,
   EditorMode,
   EditorState,
 } from "../state/editorState";
 import styles from "./EditorShell.module.css";
+import { getEditorErrorCopy, IMAGE_INPUT_LIMIT_SUMMARY } from "./editorErrorCopy";
 import { Toolbar } from "./Toolbar";
 
 type EditorHeaderProps = {
@@ -176,6 +178,10 @@ export function EditorWorkspace({
   state,
 }: EditorWorkspaceProps) {
   const image = state.image;
+  const errorAlert =
+    state.status === "error" && state.error ? (
+      <EditorErrorAlert error={state.error} />
+    ) : null;
   return (
     <section className={styles.workspace} data-testid="editor-workspace">
       {hasImage && image ? (
@@ -212,41 +218,83 @@ export function EditorWorkspace({
             tabIndex={-1}
             type="file"
           />
+          {/* 재단선 모서리. 놓을 수 있는 영역을 장식만으로 표시한다. */}
+          <span aria-hidden="true" className={styles.dropFrame}>
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
           <span className={styles.uploadStack}>
-            <span className={styles.uploadIcon}>
-              <Upload aria-hidden="true" size={24} />
+            <span className={styles.uploadTitle}>
+              {isDragging
+                ? "여기에 놓으면 열려요"
+                : "편집할 이미지를 놓으세요"}
             </span>
-            <span className={styles.uploadTitle}>Select an image</span>
             <span className={styles.uploadHint}>
-              Drop a file here or choose one from your device.
+              {isDragging
+                ? "이미지 파일 하나를 놓으세요."
+                : `파일을 끌어다 놓거나 ${getPasteShortcutLabel()}로 붙여넣으세요.`}
             </span>
-            {state.status === "error" && state.error ? (
-              <span className={styles.errorMessage}>{state.error.message}</span>
-            ) : null}
+            {isDragging ? null : (
+              <>
+                <span className={styles.selectButton}>
+                  <Upload aria-hidden="true" size={18} />
+                  <span>파일 선택</span>
+                </span>
+                {errorAlert ?? (
+                  <span className={styles.uploadLimit}>
+                    {IMAGE_INPUT_LIMIT_SUMMARY}
+                  </span>
+                )}
+              </>
+            )}
           </span>
         </label>
-      ) : isEmbedded ? (
-        // embedded mode는 host가 입력 UI(파일 선택/드롭, fixture 등)를 소유하므로
-        // editor는 host가 updateImage로 이미지를 보낼 때까지 같은 한국어 대기 안내만 노출한다.
-        // create/edit 모두 동일한 waiting workspace를 사용해 host shell 시점에서 일관된 표면을 유지한다.
-        // standalone과 같은 h2+p 시각 위계를 두어 빈 카드처럼 보이지 않게 하고,
-        // aria-live=polite로 스크린리더 사용자가 host의 이미지 전달 시점 변화를 인지할 수 있게 한다.
+      ) : (
+        // embedded mode는 host가 입력 UI(파일 선택/드롭, fixture 등)를 소유한다.
+        // editor는 host가 updateImage로 이미지를 보낼 때까지 대기 안내만 노출하고,
+        // 오류도 host가 error notify로 표시하므로 겹쳐 보이지 않게 경고 블록을 내지 않는다.
+        // aria-live=polite로 스크린리더 사용자가 이미지 전달 시점 변화를 인지하게 한다.
         <div className={styles.waitingStage}>
           <div aria-live="polite" className={styles.waitingText} role="status">
-            <h2>이미지 준비 중</h2>
-            <p>host가 이미지를 보낼 때까지 기다리는 중</p>
+            <span aria-hidden="true" className={styles.spinner} />
+            <span>이미지를 불러오는 중</span>
           </div>
-        </div>
-      ) : (
-        <div className={styles.waitingStage}>
-          <div className={styles.waitingText}>
-            <h2>Waiting for image</h2>
-            <p>The parent page can load an image into this editor.</p>
-          </div>
+          {isEmbedded ? null : errorAlert}
         </div>
       )}
     </section>
   );
+}
+
+/**
+ * 오류 code에 맞는 화면 문구를 경고 블록으로 보여준다.
+ * label 안에도 놓을 수 있게 phrasing 요소만 쓴다.
+ */
+export function EditorErrorAlert({ error }: { error: EditorError }) {
+  const { title, body } = getEditorErrorCopy(error.code);
+
+  return (
+    <span
+      className={styles.errorAlert}
+      data-testid="editor-error-alert"
+      role="alert"
+    >
+      <CircleAlert aria-hidden="true" size={18} />
+      <span className={styles.errorAlertText}>
+        <strong>{title}</strong>
+        <span>{body}</span>
+      </span>
+    </span>
+  );
+}
+
+/**
+ * 붙여넣기 안내에 쓸 단축키 표기. Mac은 Command 키를 쓴다.
+ */
+function getPasteShortcutLabel() {
+  return navigator.platform.indexOf("Mac") === -1 ? "Ctrl+V" : "⌘V";
 }
 
 type EditorToolbarFooterProps = {

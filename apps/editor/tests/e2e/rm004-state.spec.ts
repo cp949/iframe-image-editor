@@ -340,8 +340,8 @@ test("자르기 적용 실패는 crop overlay를 제거하고 edit 모드 오류
   await expect(page.getByTestId("fabric-mode")).toHaveText("edit");
   await expect(page.getByTestId("fabric-crop-rect")).toHaveCount(0);
   await expect(
-    page.getByText("The edited image could not be generated."),
-  ).toBeVisible();
+    page.getByTestId("editor-error-alert"),
+  ).toContainText("편집한 이미지를 만들지 못했어요");
 });
 
 test("도구 모음의 rotate와 flip이 성공하면 dirty가 true로 바뀐다", async ({

@@ -1,12 +1,21 @@
 /**
- * standalone 헤더의 구성과 버튼 활성 조건을 검증한다.
- * 제목, 이미지 크기, 수정됨 표시, 교체·저장·취소·완료 버튼을 다룬다.
+ * standalone 헤더와 이미지 없는 workspace의 구성을 검증한다.
+ * 헤더의 정보와 버튼 활성 조건, 빈 화면·대기 화면의 안내와 오류 표시를 다룬다.
  */
 
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { EditorHeader } from "../../src/editor/EditorShellSections";
+import { IMAGE_INPUT_LIMIT_SUMMARY } from "../../src/editor/editorErrorCopy";
+import {
+  EditorHeader,
+  EditorWorkspace,
+} from "../../src/editor/EditorShellSections";
+import {
+  createInitialEditorState,
+  type EditorState,
+  type RouteMode,
+} from "../../src/state/editorState";
 
 (
   globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
@@ -66,7 +75,57 @@ function findButton(container: HTMLElement, name: string) {
   );
 }
 
+/**
+ * 이미지가 아직 없는 workspace를 렌더링한다.
+ * Fabric canvas 없이 빈 화면과 대기 화면 분기만 확인한다.
+ */
+function renderWorkspace({
+  routeMode = "create",
+  isEmbedded = false,
+  isDragging = false,
+  state,
+}: {
+  routeMode?: RouteMode;
+  isEmbedded?: boolean;
+  isDragging?: boolean;
+  state?: Partial<EditorState>;
+} = {}) {
+  return renderElement(
+    <EditorWorkspace
+      displayZoomSlot={null}
+      fabricEditorRef={{ current: null }}
+      hasImage={false}
+      isDragging={isDragging}
+      isEmbedded={isEmbedded}
+      onDragEnter={vi.fn()}
+      onDragLeave={vi.fn()}
+      onDragOver={vi.fn()}
+      onDrop={vi.fn()}
+      onFabricImageLoadFailed={vi.fn()}
+      onFabricImageReady={vi.fn()}
+      onFileChange={vi.fn()}
+      onImageAngleChange={vi.fn()}
+      onTouchEdit={vi.fn()}
+      state={{ ...createInitialEditorState({ routeMode }), ...state }}
+    />,
+  );
+}
+
+/**
+ * 지정한 오류로 실패한 상태 조각을 만든다.
+ * message는 화면에 나오면 안 되는 protocol 원문을 넣는다.
+ */
+function createErrorState(
+  code: NonNullable<EditorState["error"]>["code"],
+): Partial<EditorState> {
+  return {
+    status: "error",
+    error: { code, message: "The edited image could not be generated." },
+  };
+}
+
 afterEach(() => {
+  vi.restoreAllMocks();
   if (!rendered) return;
   const { container, root } = rendered;
   act(() => root.unmount());
@@ -143,5 +202,90 @@ describe("standalone 헤더", () => {
     expect(
       container.querySelector("#editor-replace-file-picker"),
     ).not.toBeNull();
+  });
+});
+
+describe("이미지 없는 workspace", () => {
+  it("이미지가 없으면 놓기 안내와 파일 선택과 한도를 보여준다", () => {
+    const container = renderWorkspace();
+
+    expect(container.textContent).toContain("편집할 이미지를 놓으세요");
+    expect(container.textContent).toContain("파일 선택");
+    expect(container.textContent).toContain(IMAGE_INPUT_LIMIT_SUMMARY);
+  });
+
+  it("끌어다 놓는 중에는 놓을 위치 안내만 보여준다", () => {
+    const container = renderWorkspace({ isDragging: true });
+
+    expect(container.textContent).toContain("여기에 놓으면 열려요");
+    expect(container.textContent).not.toContain("파일 선택");
+    expect(container.textContent).not.toContain(IMAGE_INPUT_LIMIT_SUMMARY);
+  });
+
+  it("Windows에서는 붙여넣기 단축키를 Ctrl+V로 안내한다", () => {
+    vi.spyOn(navigator, "platform", "get").mockReturnValue("Win32");
+
+    const container = renderWorkspace();
+
+    expect(container.textContent).toContain("Ctrl+V");
+  });
+
+  it("Mac에서는 붙여넣기 단축키를 ⌘V로 안내한다", () => {
+    vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
+
+    const container = renderWorkspace();
+
+    expect(container.textContent).toContain("⌘V");
+    expect(container.textContent).not.toContain("Ctrl+V");
+  });
+
+  it("오류가 나면 한도 대신 경고 블록을 보여준다", () => {
+    const container = renderWorkspace({
+      state: createErrorState("image_too_large"),
+    });
+
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain(
+      "이미지가 너무 커요",
+    );
+    expect(container.textContent).not.toContain(IMAGE_INPUT_LIMIT_SUMMARY);
+  });
+
+  it("경고 블록은 오류 메시지 원문 대신 화면 문구를 보여준다", () => {
+    const container = renderWorkspace({
+      state: createErrorState("export_failed"),
+    });
+
+    expect(container.textContent).toContain(
+      "편집한 이미지를 만들지 못했어요",
+    );
+    expect(container.textContent).not.toContain("could not be generated");
+  });
+
+  it("embedded 대기 화면은 개발 용어 없이 불러오는 중만 보여준다", () => {
+    const container = renderWorkspace({ isEmbedded: true });
+
+    expect(container.querySelector('[role="status"]')?.textContent).toBe(
+      "이미지를 불러오는 중",
+    );
+  });
+
+  it("embedded 대기 화면은 오류가 있어도 경고 블록을 보여주지 않는다", () => {
+    const container = renderWorkspace({
+      isEmbedded: true,
+      state: createErrorState("image_decode_failed"),
+    });
+
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it("standalone edit 대기 화면은 오류가 있으면 경고 블록을 보여준다", () => {
+    const container = renderWorkspace({
+      routeMode: "edit",
+      state: createErrorState("image_decode_failed"),
+    });
+
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain(
+      "이미지를 열 수 없어요",
+    );
   });
 });

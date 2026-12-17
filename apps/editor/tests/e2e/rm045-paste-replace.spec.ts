@@ -225,9 +225,10 @@ test("pixel 제한을 넘는 pasted image는 image_too_large로 실패하고 기
     );
   });
 
-  // editor는 hasImage 상태에서 status=error가 되면 errorMessage <p>를 노출한다.
-  // assertDecodedImagePixelSize의 메시지 prefix("Image is too large")를 그대로 잡는다.
-  await expect(editorFrame.getByText(/Image is too large/)).toBeVisible();
+  // editor는 hasImage 상태에서 status=error가 되면 오류 code에 맞는 경고 블록을 노출한다.
+  await expect(editorFrame.getByTestId("editor-error-alert")).toContainText(
+    "이미지가 너무 커요",
+  );
 
   // 기존 이미지가 보존되어야 한다 — dirty=false 유지, metadata 크기도 paste 전과 같다.
   await expect(editorFrame.locator('main[data-dirty="false"]')).toBeVisible();

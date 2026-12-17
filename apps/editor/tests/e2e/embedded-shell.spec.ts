@@ -27,7 +27,7 @@ import { WIDE_IMAGE_BUFFER } from "./helpers/editorCreate";
  * EditorShell embedded 분기 구현(TASK-02)에서 동일한 문자열을 노출하므로,
  * spec과 구현 양쪽이 같은 한국어 카피를 공유하도록 상수로 묶어 둔다.
  */
-const EMBEDDED_WAITING_TEXT = "host가 이미지를 보낼 때까지 기다리는 중";
+const EMBEDDED_WAITING_TEXT = "이미지를 불러오는 중";
 
 /**
  * embedded shell 계약을 한 번에 검증하는 helper.
@@ -80,7 +80,7 @@ test("embedded edit는 편집 toolbar와 host 입력 대기 안내가 함께 보
   await expectEmbeddedShellContract(page, "edit");
 });
 
-test("standalone create는 header, footer, file picker, drop file picker가 모두 보인다", async ({
+test("standalone create는 빈 화면에서 header와 drop file picker를 보이고 이미지를 열면 footer가 나타난다", async ({
   page,
 }) => {
   await page.goto("/create");
@@ -88,7 +88,7 @@ test("standalone create는 header, footer, file picker, drop file picker가 모�
     page.locator('main[data-route="create"][data-ui="standalone"]'),
   ).toBeVisible();
   await expect(page.locator("header")).toHaveCount(1);
-  await expect(page.locator("footer")).toHaveCount(1);
+  await expect(page.locator("footer")).toHaveCount(0);
   // standalone create는 image 없음 상태에서 drop picker를 제공하고,
   // 이미지를 로드하면 workspace에서 replacement picker로 전환한다.
   await expect(page.locator("#editor-drop-file-picker")).toHaveCount(1);
@@ -99,15 +99,16 @@ test("standalone create는 header, footer, file picker, drop file picker가 모�
   });
   await expect(page.getByTestId("fabric-editor-canvas")).toBeVisible();
   await expect(page.locator("#editor-replace-file-picker")).toHaveCount(1);
+  await expect(page.locator("footer")).toHaveCount(1);
 });
 
-test("standalone edit는 header와 footer가 모두 보인다", async ({ page }) => {
+test("standalone edit는 이미지가 없으면 header만 보이고 footer는 없다", async ({ page }) => {
   await page.goto("/edit");
   await expect(
     page.locator('main[data-route="edit"][data-ui="standalone"]'),
   ).toBeVisible();
   await expect(page.locator("header")).toHaveCount(1);
-  await expect(page.locator("footer")).toHaveCount(1);
+  await expect(page.locator("footer")).toHaveCount(0);
 });
 
 test("embedded create는 host 이미지 대기 중에도 Crop 버튼 위치를 유지한다", async ({

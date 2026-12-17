@@ -13,7 +13,7 @@ test("모의 parent create iframe은 결정적인 이미지를 반환한다", as
   await expect(page.getByTestId("protocol-status")).toHaveText("ready");
 
   const editorFrame = page.frameLocator('[data-testid="editor-frame"]');
-  await expect(editorFrame.getByText("Select an image")).toBeVisible();
+  await expect(editorFrame.getByText("편집할 이미지를 놓으세요")).toBeVisible();
 
   await page.getByTestId("command-update-image").click();
   await expect(editorFrame.getByTestId("fabric-active-image")).toBeVisible();
