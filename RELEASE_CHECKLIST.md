@@ -148,7 +148,7 @@ host-test playwright project 4종은 2026-08-25 전체 E2E 재측정에서 **64 
 | --- | --- | --- | --- | --- | --- | --- |
 | actual Chrome 75 runtime | 실제 Chrome 75 환경에서 create/edit/mock-parent 및 host iframe smoke 수행 | Vite production build (`target: "chrome75"`) | 실제 Chrome 75에서 편집·protocol·export 흐름 확인 | 브라우저 버전/OS가 포함된 수동 검증 기록 | deferred | Chrome 75는 production syntax/CSS target일 뿐, 최신 Playwright Chromium/WebKit/mobile automation으로 대체할 수 없음 |
 | production hardening | 별도 설계 후 도입 | CSP `frame-ancestors` / Permissions-Policy header / COOP / COEP / 다중 host allowlist / runtime origin allowlist | 정책 확정 후 §8로 promotion | 설계 문서 + 검증 결과 | deferred | [`INTEGRATION.md`](INTEGRATION.md) §2 footnote / §9 후속 항목 안내와 같은 범위 |
-| CI 자동화 | 별도 작업에서 도입 | GitHub Actions / Playwright sharding / browser cache 전략 / parallel matrix runner | 자동화 확정 후 §1~§5로 promotion | CI run log | not yet wired | 현재는 로컬 명령과 수동 측정 기준만 문서화 |
+| CI 자동화 | 부분 도입 | `.github/workflows/ci.yml` (PR은 chromium, 예약·수동 실행은 4 project) | 첫 green run 확인 후 §1–§5로 promotion | CI run log | not yet measured | GitHub에서 실행한 기록은 아직 없음. Playwright sharding과 browser cache는 미도입 |
 | 실 디바이스 검증 | 별도 작업에서 도입 | BrowserStack / Sauce Labs / 실 iOS / Android | 정책 확정 후 §4 / §5로 promotion | 디바이스 테스트 리포트 | deferred | Playwright mobile emulation과 별개의 검증 |
 | multi-version negotiation | 별도 설계 후 도입 | URL-level version 협상 / protocol v2 도입 / multi-version compatibility window | wire 계약 갱신 시 §7 / §8 갱신 | protocol 설계 문서 + 호환성 테스트 | deferred | [`ARCHITECTURE.md`](ARCHITECTURE.md) `Protocol Versioning` 절과 [`INTEGRATION.md`](INTEGRATION.md) §9 후속 항목 안내도 같은 범위 |
 | i18n 인프라 | 별도 작업에서 도입 | 영어 등 추가 언어 메시지 카탈로그 (현재 한국어 단일) | INTEGRATION.md §6.5 카탈로그 다국어화 | message catalog diff + 테스트 | deferred | 현재 사용자 가시 메시지는 한국어 기준 |

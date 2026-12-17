@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # 4개 브라우저 project 전체는 느려 하루 한 번만 돌린다.
+  schedule:
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      # pull request와 push는 chromium만, 예약/수동 실행은 전체 project를 돌린다.
+      PLAYWRIGHT_PROJECT_ARGS: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && ' ' || '--project=chromium' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm check-types
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm --filter @iframe-image-editor/editor verify:static-output
+      - run: pnpm --filter @iframe-image-editor/editor exec playwright install --with-deps chromium webkit
+      - run: pnpm --filter @iframe-image-editor/editor test:e2e $PLAYWRIGHT_PROJECT_ARGS
+      - run: pnpm --filter @iframe-image-editor/host-test test:e2e $PLAYWRIGHT_PROJECT_ARGS
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: apps/*/test-results/
+          retention-days: 7

@@ -11,6 +11,7 @@
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
     "check-types": "turbo run check-types",
     "test": "turbo run test",
     "test:e2e": "pnpm --filter @iframe-image-editor/editor test:e2e && pnpm --filter @iframe-image-editor/host-test test:e2e",
