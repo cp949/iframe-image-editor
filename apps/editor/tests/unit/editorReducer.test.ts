@@ -7,6 +7,7 @@ import { editorReducer } from "../../src/state/editorReducer";
 import {
   createEditorStateSnapshot,
   createInitialEditorState,
+  defaultCropAspectRatios,
   type ImageRequest,
 } from "../../src/state/editorState";
 
@@ -143,15 +144,73 @@ describe("이미지 편집 도메인 reducer 상태 전이", () => {
     expect(next.editorMode).toBe("edit");
   });
 
-  it("자르기 비율 목록을 비우면 선택된 비율도 함께 비운다", () => {
+  it("비율 목록을 지정하면 자유 비율을 막고 첫 비율을 선택한다", () => {
     const state = createInitialEditorState({ routeMode: "edit" });
     const next = editorReducer(state, {
+      type: "cropRatios/set",
+      ratios: [
+        { key: "4:3", ratio: 4 / 3 },
+        { key: "16:9", ratio: 16 / 9 },
+      ],
+    });
+
+    expect(next.cropAllowFree).toBe(false);
+    expect(next.cropAspectRatios.map((ratio) => ratio.key)).toEqual([
+      "4:3",
+      "16:9",
+    ]);
+    expect(next.selectedCropAspectRatioKey).toBe("4:3");
+  });
+
+  it("빈 비율 목록을 지정하면 기본 비율과 자유 비율로 돌아간다", () => {
+    const restricted = editorReducer(
+      createInitialEditorState({ routeMode: "edit" }),
+      { type: "cropRatios/set", ratios: [{ key: "1:1", ratio: 1 }] },
+    );
+    const next = editorReducer(restricted, {
       type: "cropRatios/set",
       ratios: [],
     });
 
-    expect(next.cropAspectRatios).toEqual([]);
+    expect(next.cropAllowFree).toBe(true);
+    expect(next.cropAspectRatios).toBe(defaultCropAspectRatios);
     expect(next.selectedCropAspectRatioKey).toBeNull();
+  });
+
+  it("제한 목록을 다른 제한 목록으로 바꾸면 자유 비율은 계속 막히고 새 첫 비율을 선택한다", () => {
+    const first = editorReducer(
+      createInitialEditorState({ routeMode: "edit" }),
+      {
+        type: "cropRatios/set",
+        ratios: [{ key: "1:1", ratio: 1 }],
+      },
+    );
+    const next = editorReducer(first, {
+      type: "cropRatios/set",
+      ratios: [{ key: "16:9", ratio: 16 / 9 }],
+    });
+
+    expect(next.cropAllowFree).toBe(false);
+    expect(next.selectedCropAspectRatioKey).toBe("16:9");
+  });
+
+  it("자유 비율이 막힌 상태에서 자유 선택 요청은 상태를 바꾸지 않는다", () => {
+    const restricted = editorReducer(
+      createInitialEditorState({ routeMode: "edit" }),
+      { type: "cropRatios/set", ratios: [{ key: "1:1", ratio: 1 }] },
+    );
+    const next = editorReducer(restricted, {
+      type: "cropRatio/select",
+      key: null,
+    });
+
+    expect(next).toBe(restricted);
+  });
+
+  it("초기 상태는 자유 비율을 허용한다", () => {
+    expect(
+      createInitialEditorState({ routeMode: "create" }).cropAllowFree,
+    ).toBe(true);
   });
 
   it("음수 imageMaxLength 는 0으로 보정된다", () => {

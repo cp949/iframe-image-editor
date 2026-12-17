@@ -63,7 +63,7 @@ Nexus 배포는 이 repo 안에서 API, error model, lifecycle, typing이 충분
 | Command | 설명 |
 |---------|------|
 | `updateImage` | 편집할 이미지 전달 |
-| `setCropAspectRatios` | crop ratio 목록 갱신 |
+| `setCropAspectRatios` | crop 비율 지정. 빈 목록이면 제한 해제 |
 | `setImageMaxLength` | export output 최대 변 길이 설정 |
 | `requestImageResult` | host 주도 export 요청 |
 | `getStateSnapshot` | 권위 초기 editor 상태 조회 |

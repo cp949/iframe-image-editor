@@ -475,6 +475,30 @@ export function MockParentApp() {
     }
   }, [appendLog]);
 
+  const callSetSquareCropAspectRatio = useCallback(async () => {
+    try {
+      // 비율을 지정하면 그 비율만 남고 "자유"가 사라지는지 e2e가 확인한다.
+      await controllerRef.current?.invoke("setCropAspectRatios", [
+        [{ key: "1:1", ratio: 1 }],
+      ]);
+      appendLog("invoke setCropAspectRatios 1:1 ok");
+    } catch (error) {
+      appendLog(
+        `invoke setCropAspectRatios 1:1 error ${JSON.stringify(error)}`,
+      );
+    }
+  }, [appendLog]);
+
+  const callResetCropAspectRatios = useCallback(async () => {
+    try {
+      // 빈 목록은 제한 해제다. 기본 비율과 "자유"가 돌아와야 한다.
+      await controllerRef.current?.invoke("setCropAspectRatios", [[]]);
+      appendLog("invoke setCropAspectRatios [] ok");
+    } catch (error) {
+      appendLog(`invoke setCropAspectRatios [] error ${JSON.stringify(error)}`);
+    }
+  }, [appendLog]);
+
   const callSetImageMaxLength = useCallback(async () => {
     try {
       await controllerRef.current?.invoke("setImageMaxLength", [128]);
@@ -635,6 +659,22 @@ export function MockParentApp() {
             type="button"
           >
             setCropAspectRatios
+          </button>
+          <button
+            data-testid="command-set-square-ratio"
+            onClick={() => void callSetSquareCropAspectRatio()}
+            style={styles.button}
+            type="button"
+          >
+            setCropAspectRatios 1:1
+          </button>
+          <button
+            data-testid="command-reset-ratios"
+            onClick={() => void callResetCropAspectRatios()}
+            style={styles.button}
+            type="button"
+          >
+            setCropAspectRatios []
           </button>
           <button
             data-testid="command-set-max-length"

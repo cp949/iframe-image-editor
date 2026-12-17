@@ -183,7 +183,7 @@ editor는 6개 public command를 노출한다.
 | Command | 설명 | 주요 인자 |
 |---------|------|-----------|
 | `updateImage` | 편집할 이미지 전달 | `image?: string` — data URL, SVG XML, HTTP(S) 절대 URL |
-| `setCropAspectRatios` | crop ratio 목록 갱신 | `ratios: ProtocolCropAspectRatio[]` |
+| `setCropAspectRatios` | crop 비율 지정. 지정한 비율만 표시하고 자유 비율을 숨긴다. `[]`이면 기본 비율과 자유 비율로 돌아간다 | `ratios: ProtocolCropAspectRatio[]` |
 | `setImageMaxLength` | export output 최대 변 길이 설정 | `maxLength: number` (픽셀) |
 | `requestImageResult` | host 주도 export 요청 | (없음) |
 | `getStateSnapshot` | 권위 초기 editor 상태 조회 | (없음) |
@@ -205,6 +205,30 @@ const result = await controller.invoke("requestImageResult", []);
 console.log(result.width, result.height, result.mimeType);
 await controller.invoke("cancel", []);
 ```
+
+**자르기 비율 제한**
+
+host가 비율을 지정하면 자르기 도구에는 그 비율만 표시된다.
+"자유" 비율은 숨겨지고 목록 첫 비율이 선택된다.
+지정하지 않으면 "자유"와 기본 비율 5개(`3:4`, `9:16`, `1:1`, `16:9`, `4:3`)가 표시된다.
+
+```typescript
+// 정사각형만 허용한다.
+await controller.invoke("setCropAspectRatios", [[{ key: "1:1", ratio: 1 }]]);
+
+// 4:3, 16:9만 허용한다.
+await controller.invoke("setCropAspectRatios", [[
+  { key: "4:3", ratio: 4 / 3 },
+  { key: "16:9", ratio: 16 / 9 },
+]]);
+
+// 제한을 해제한다. "자유"와 기본 비율 5개로 돌아간다.
+await controller.invoke("setCropAspectRatios", [[]]);
+```
+
+- 제한은 자르기 도구의 선택지만 바꾼다.
+- 결과 이미지 비율은 보장하지 않는다. 자르기 없이 적용하거나 회전·비균등 크기 조절을 하면 비율이 달라진다.
+- 결과 비율이 중요하면 host가 `requestImageResult` 결과의 `width`/`height`를 확인한다.
 
 **초기 상태 조회 순서**
 
@@ -324,7 +348,7 @@ editor가 외부에 노출하는 error code는 총 6종이며, 채널에 따라 
 | `image_decode_failed` | lifecycle & state | 이미지 decode 실패 | 알 수 없는 미디어 타입·손상된 파일·SVG XML parse 실패 |
 | `image_too_large` | lifecycle & state | 크기 제한 초과 | 입력 byte > 20 MB, URL 정규화 결과 byte > 20 MB, 또는 decoded pixel > 24 MP |
 | `export_failed` | lifecycle & state | export 도중 실패 | canvas rasterize·encode 단계 오류 |
-| `invalid_args` | command response 전용 | command 인자 검증 실패 | `setCropAspectRatios`에 빈 배열·잘못된 shape 전달, `getStateSnapshot`에 인자 전달 |
+| `invalid_args` | command response 전용 | command 인자 검증 실패 | `setCropAspectRatios`에 잘못된 shape 전달, `getStateSnapshot`에 인자 전달 |
 | `not_applicable` | command response 전용 | command를 실행할 수 없는 상태 | `canApply: false`인 상태에서 `requestImageResult` 호출 |
 
 > `unsupported_format`은 public protocol code가 아니다. 알 수 없는 미디어 타입은 decode를 시도하고 실패 시 `image_decode_failed`로 통일된다.

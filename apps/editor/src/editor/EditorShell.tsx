@@ -211,6 +211,7 @@ function EditorWorkbench({ title }: { title?: string }) {
       <EditorToolbarFooter
         angle={hasImage ? imageAngle : 0}
         canReset={snapshot.isDirty}
+        cropAllowFree={state.cropAllowFree}
         cropAspectRatios={state.cropAspectRatios}
         onResetImage={() => dispatch({ type: "image/reset" })}
         onSelectCropRatio={(key) => dispatch({ type: "cropRatio/select", key })}

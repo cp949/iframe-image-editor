@@ -21,6 +21,7 @@
 - 하단 바는 화면 배율, 편집 도구, 원래대로를 담는다. 폭 680px 미만은 두 줄(116px), 이상은 한 줄(63px)이며 편집과 crop 모드의 높이가 같다.
 - 편집 바와 canvas 보조 UI의 문구는 한국어 고정이다. standalone header와 파일 선택 화면은 영어다.
 - Crop mode는 이미지 위 crop rect를 제공하고, 이동/resize, 하단 바의 고정 비율 선택, 자르기 완료/취소 흐름을 지원한다.
+- host가 `setCropAspectRatios`로 비율을 지정하면 그 비율만 표시하고 자유 비율을 숨긴다. 빈 목록은 제한을 해제한다. 결과 비율 보장은 host 책임이다.
 - 이미지 핸들의 터치 영역은 44px이다. 화면상 변 길이가 88px보다 짧으면 해당 변의 중점 핸들을 숨긴다.
 - 모바일 viewport에서도 crop handle hit target을 크게 유지해 작은 시각 요소와 실제 터치 영역을 분리한다.
 - Crop apply와 최종 export는 현재 Fabric 상태를 기준으로 결과를 만든다. SVG vector source가 보존되어 있고 SVG로 표현 가능한 상태는 SVG data URL로 응답하며, 회전/복잡 transform/비벡터 입력처럼 SVG 응답이 안전하지 않은 상태는 PNG로 rasterize해 응답한다.

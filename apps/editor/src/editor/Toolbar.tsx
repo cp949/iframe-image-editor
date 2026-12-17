@@ -32,8 +32,11 @@ type ToolbarProps = {
   /** 되돌릴 변경이 있는지 여부 */
   canReset?: boolean;
 
-  /** 첫 항목 "자유" 뒤에 이어지는 host 설정 crop 비율 */
+  /** 표시할 crop 비율. "자유"가 허용되면 그 뒤에 이어진다 */
   cropAspectRatios?: readonly CropAspectRatio[];
+
+  /** "자유" 비율 표시 여부. host가 비율을 지정하면 `false`다 */
+  cropAllowFree?: boolean;
 
   /** 선택된 crop 비율 key. `null`은 자유 비율 */
   selectedCropAspectRatioKey?: string | null;
@@ -63,6 +66,7 @@ export function Toolbar({
   angle = 0,
   canReset = false,
   cropAspectRatios = NO_CROP_ASPECT_RATIOS,
+  cropAllowFree = true,
   selectedCropAspectRatioKey = null,
   onZoomSlotChange,
   onReset,
@@ -103,10 +107,10 @@ export function Toolbar({
 
   if (mode === "crop") {
     // 비율 선택과 crop 적용/취소를 하단 바 한곳에 모아 canvas를 가리지 않는다.
-    // 첫 항목은 synthetic 자유(`key === null`)이고, 그 뒤로 host 설정 비율이 온다.
+    // 자유가 허용되면 synthetic 자유(`key === null`)를 맨 앞에 두고, 그 뒤로 비율 목록이 온다.
     // testId는 표시 문구와 무관하게 유지하려고 자유 항목에 `Free`를 쓴다.
     const cropRatioOptions = [
-      { key: null, label: "자유", testId: "Free" },
+      ...(cropAllowFree ? [{ key: null, label: "자유", testId: "Free" }] : []),
       ...cropAspectRatios.map(({ key }) => ({ key, label: key, testId: key })),
     ];
     return (

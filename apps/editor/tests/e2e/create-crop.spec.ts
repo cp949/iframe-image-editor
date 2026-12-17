@@ -315,6 +315,44 @@ test("모의 parent setCropAspectRatios는 active crop rect를 즉시 갱신한�
     Math.abs(before.width - after.width) +
       Math.abs(before.height - after.height),
   ).toBeGreaterThan(4);
+  // 비율을 지정하면 "자유" 선택지는 사라진다.
+  await expect(editorFrame.getByTestId("crop-ratio-option-Free")).toHaveCount(
+    0,
+  );
+});
+
+test("모의 parent가 정사각형만 지정하면 자유 비율이 사라지고 해제하면 기본 비율이 돌아온다", async ({
+  page,
+}) => {
+  await page.goto("/mock-parent");
+  await expect(page.getByTestId("protocol-status")).toHaveText("ready");
+  await page.getByTestId("command-update-image").click();
+
+  const editorFrame = page.frameLocator('[data-testid="editor-frame"]');
+  await expect(editorFrame.getByTestId("fabric-editor-canvas")).toBeVisible();
+  await editorFrame.getByRole("button", { name: "자르기" }).click();
+  await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("crop");
+
+  await page.getByTestId("command-set-square-ratio").click();
+  const ratioButtons = editorFrame.locator(
+    '[data-testid^="crop-ratio-option-"]',
+  );
+  await expect(ratioButtons).toHaveCount(1);
+  await expect(
+    editorFrame.getByTestId("crop-ratio-option-1:1"),
+  ).toHaveAttribute("aria-pressed", "true");
+  const square = await editorFrame
+    .getByTestId("fabric-crop-rect")
+    .boundingBox();
+  if (!square) throw new Error("Expected crop rect after square command.");
+  expect(Math.abs(square.width / square.height - 1)).toBeLessThan(0.02);
+
+  // 빈 목록은 제한 해제다. 자유와 기본 비율 5개가 돌아오고 자유가 선택된다.
+  await page.getByTestId("command-reset-ratios").click();
+  await expect(ratioButtons).toHaveCount(6);
+  await expect(
+    editorFrame.getByTestId("crop-ratio-option-Free"),
+  ).toHaveAttribute("aria-pressed", "true");
 });
 
 test("모의 parent setCropAspectRatios의 긴 목록은 iframe 폭 안에서 가로로 스크롤해 선택할 수 있다", async ({

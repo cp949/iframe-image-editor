@@ -230,6 +230,7 @@ type EditorToolbarFooterProps = {
   angle: number;
   canReset: boolean;
   cropAspectRatios: readonly CropAspectRatio[];
+  cropAllowFree: boolean;
   selectedCropAspectRatioKey: string | null;
   onResetImage: () => void;
   onSelectCropRatio: (key: string | null) => void;
@@ -253,6 +254,7 @@ export function EditorToolbarFooter({
   angle,
   canReset,
   cropAspectRatios,
+  cropAllowFree,
   selectedCropAspectRatioKey,
   onResetImage,
   onSelectCropRatio,
@@ -271,6 +273,7 @@ export function EditorToolbarFooter({
       <Toolbar
         angle={angle}
         canReset={canReset}
+        cropAllowFree={cropAllowFree}
         cropAspectRatios={cropAspectRatios}
         disabled={disabled}
         isBusy={isExporting}

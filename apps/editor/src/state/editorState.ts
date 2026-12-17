@@ -50,6 +50,8 @@ export type EditorState = {
   readonly cleanImage: ImageRequest | null;
   readonly cropAspectRatios: readonly CropAspectRatio[];
   readonly selectedCropAspectRatioKey: string | null;
+  // host가 비율을 지정하면 false가 되어 "자유" 선택지를 막는다.
+  readonly cropAllowFree: boolean;
   readonly imageMaxLength: number;
   readonly status: EditorStatus;
   readonly operation: EditorOperation;
@@ -59,7 +61,8 @@ export type EditorState = {
 
 // 기본 crop 비율 목록.
 // `Free`는 selected key === null로 표현되므로 배열에 포함하지 않는다.
-// host가 `setCropAspectRatios`로 다른 목록을 보내면 overlay와 active crop rect가 즉시 그 목록을 따른다.
+// host가 `setCropAspectRatios`로 목록을 지정하면 그 목록만 쓰고 `Free`를 막는다.
+// 빈 목록을 보내면 이 기본 목록과 `Free`로 돌아간다.
 export const defaultCropAspectRatios: readonly CropAspectRatio[] = [
   { key: "3:4", ratio: 3 / 4 },
   { key: "9:16", ratio: 9 / 16 },
@@ -80,6 +83,7 @@ export function createInitialEditorState(input: {
     cleanImage: null,
     cropAspectRatios: defaultCropAspectRatios,
     selectedCropAspectRatioKey: null,
+    cropAllowFree: true,
     imageMaxLength: 0,
     status: "empty",
     operation: "idle",

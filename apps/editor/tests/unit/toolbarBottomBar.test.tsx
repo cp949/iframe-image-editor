@@ -1,6 +1,6 @@
 /**
  * 하단 편집 바의 구성과 상태 표시를 검증한다.
- * 한글 도구 이름, 현재 각도, 원래대로 버튼, 배율 자리, crop 비율 선택, 입력 패널 닫기를 Toolbar 표면에서 고정한다.
+ * 한글 도구 이름, 현재 각도, 원래대로 버튼, 배율 자리, crop 비율 선택과 자유 비율 숨김, 입력 패널 닫기를 Toolbar 표면에서 고정한다.
  */
 
 import { act } from "react";
@@ -169,6 +169,39 @@ describe("하단 편집 바", () => {
     });
 
     expect(onSelectCropRatio.mock.calls).toEqual([["1:1"], [null]]);
+  });
+
+  it("자유 비율이 막히면 지정한 비율만 표시한다", () => {
+    const container = renderToolbar({
+      mode: "crop",
+      cropAllowFree: false,
+      cropAspectRatios: [
+        { key: "4:3", ratio: 4 / 3 },
+        { key: "16:9", ratio: 16 / 9 },
+      ],
+      selectedCropAspectRatioKey: "4:3",
+    });
+
+    const ratios = container.querySelector('[aria-label="자르기 비율"]');
+    expect(ratios?.textContent).toBe("4:316:9");
+    expect(
+      container.querySelector('[data-testid="crop-ratio-option-Free"]'),
+    ).toBeNull();
+  });
+
+  it("비율 하나만 지정하면 그 비율 버튼 하나가 눌린 상태로 표시된다", () => {
+    const container = renderToolbar({
+      mode: "crop",
+      cropAllowFree: false,
+      cropAspectRatios: [{ key: "1:1", ratio: 1 }],
+      selectedCropAspectRatioKey: "1:1",
+    });
+
+    const buttons = container.querySelectorAll(
+      '[data-testid^="crop-ratio-option-"]',
+    );
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0]?.getAttribute("aria-pressed")).toBe("true");
   });
 
   it("처리 중이면 모든 비율 버튼을 누를 수 없다", () => {

@@ -1,8 +1,9 @@
-import type {
-  CropAspectRatio,
-  EditorErrorCode,
-  EditorState,
-  ImageRequest,
+import {
+  type CropAspectRatio,
+  defaultCropAspectRatios,
+  type EditorErrorCode,
+  type EditorState,
+  type ImageRequest,
 } from "./editorState";
 
 // editor domain lifecycle 의 단일 출처.
@@ -160,13 +161,27 @@ export function editorReducer(
       return { ...state, dirty: true };
     case "crop/entered":
       return { ...state, editorMode: "crop" };
-    case "cropRatios/set":
+    case "cropRatios/set": {
+      // 지정 여부로 "자유" 허용을 정한다. 빈 목록은 제한 해제다.
+      const firstRatio = action.ratios[0];
+      if (!firstRatio) {
+        return {
+          ...state,
+          cropAspectRatios: defaultCropAspectRatios,
+          cropAllowFree: true,
+          selectedCropAspectRatioKey: null,
+        };
+      }
       return {
         ...state,
         cropAspectRatios: action.ratios,
-        selectedCropAspectRatioKey: action.ratios[0]?.key ?? null,
+        cropAllowFree: false,
+        selectedCropAspectRatioKey: firstRatio.key,
       };
+    }
     case "cropRatio/select":
+      // 입력 경로와 무관하게 막힌 "자유" 선택이 상태에 들어오지 않게 한다.
+      if (action.key === null && !state.cropAllowFree) return state;
       return { ...state, selectedCropAspectRatioKey: action.key };
     case "crop/canceled":
       return { ...state, editorMode: "edit" };
