@@ -6,9 +6,9 @@
   --text: #1f2933;
   --muted: #66717d;
   /* fabricSelectionControls.ts의 EDITOR_ACCENT_COLOR와 같은 값이다. */
-  --accent: #1677d2;
-  --accent-strong: #0f5ea8;
-  --accent-soft: #e8f2fc;
+  --accent: #0b6b58;
+  --accent-strong: #08503f;
+  --accent-soft: #e3f1ed;
   --danger: #b42318;
   --shadow: 0 16px 48px rgba(31, 41, 51, 0.12);
 
@@ -100,8 +100,8 @@
 
 .dropZone {
   background:
-    linear-gradient(90deg, rgba(22, 119, 210, 0.08) 1px, transparent 1px),
-    linear-gradient(rgba(22, 119, 210, 0.08) 1px, transparent 1px), var(--panel);
+    linear-gradient(90deg, rgba(11, 107, 88, 0.08) 1px, transparent 1px),
+    linear-gradient(rgba(11, 107, 88, 0.08) 1px, transparent 1px), var(--panel);
   background-size: 28px 28px;
   border-style: dashed;
   justify-items: center;
@@ -111,7 +111,7 @@
 
 .dropZoneActive {
   border-color: var(--accent);
-  box-shadow: inset 0 0 0 2px rgba(22, 119, 210, 0.16);
+  box-shadow: inset 0 0 0 2px rgba(11, 107, 88, 0.16);
 }
 
 .imageStage {
@@ -555,7 +555,7 @@
 }
 
 .textButton:hover:not(:disabled) {
-  background: rgba(22, 119, 210, 0.1);
+  background: rgba(11, 107, 88, 0.1);
   border-color: transparent;
 }
 

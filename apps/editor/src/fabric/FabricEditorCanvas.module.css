@@ -103,7 +103,7 @@
 .displayZoomButton[aria-expanded="true"],
 .displayZoomButton:hover,
 .displayZoomControlButton:hover {
-  background: rgba(22, 119, 210, 0.12);
+  background: rgba(11, 107, 88, 0.12);
 }
 
 .displayZoomControls {

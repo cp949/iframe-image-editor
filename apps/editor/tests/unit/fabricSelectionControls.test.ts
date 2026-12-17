@@ -51,7 +51,7 @@ describe("configureImageSelectionControls", () => {
   it("선택 테두리와 핸들에 에디터 강조색을 쓴다", () => {
     const object = createConfiguredObject(300, 300);
 
-    expect(EDITOR_ACCENT_COLOR).toBe("#1677d2");
+    expect(EDITOR_ACCENT_COLOR).toBe("#0b6b58");
     expect(object.borderColor).toBe(EDITOR_ACCENT_COLOR);
     expect(object.cornerColor).toBe(EDITOR_ACCENT_COLOR);
   });

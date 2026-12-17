@@ -6,7 +6,7 @@
 import * as fabric from "fabric";
 
 // 선택 프레임, crop rect, toolbar CSS(--accent)가 공유하는 강조색. 흰 배경 대비 4.5:1 이상.
-export const EDITOR_ACCENT_COLOR = "#1677d2";
+export const EDITOR_ACCENT_COLOR = "#0b6b58";
 const HALO_COLOR = "#ffffff";
 
 const BORDER_WIDTH_PX = 2;
