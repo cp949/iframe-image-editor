@@ -69,7 +69,7 @@ test("이미지 로드 직후에는 dirty가 false이고 헤더 Done이 활성�
   ).toBeEnabled();
 });
 
-test("자르기 모드에서는 Done이 사라지고 crop 전용 버튼만 활성화된다", async ({
+test("자르기 모드에서는 완료가 비활성화되고 crop 전용 버튼만 활성화된다", async ({
   page,
 }) => {
   await page.goto("/create");

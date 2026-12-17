@@ -211,14 +211,13 @@ test("host iframe embedded toolbar의 Crop 버튼은 crop mode action을 연다"
   await editorFrame.getByRole("button", { name: "자르기" }).click();
 
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("crop");
+  const cropActions = editorFrame.getByRole("region", { name: "자르기 작업" });
+  await expect(cropActions).toBeVisible();
   await expect(
-    editorFrame.getByRole("region", { name: "자르기 작업" }),
+    cropActions.getByRole("button", { name: "자르기 적용" }),
   ).toBeVisible();
   await expect(
-    editorFrame.getByRole("button", { name: "자르기 완료" }),
-  ).toBeVisible();
-  await expect(
-    editorFrame.getByRole("button", { name: "자르기 취소" }),
+    cropActions.getByRole("button", { name: "취소", exact: true }),
   ).toBeVisible();
 });
 

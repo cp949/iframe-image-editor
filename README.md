@@ -122,18 +122,18 @@ IFRAME_PATH=/xxx-server/d_/iframe/iframe-image-editor ./iframe-build-html.sh
 
 이미지가 로드되면 기본 편집 모드로 들어갑니다. 이 모드에서 이미지는 Fabric active object로 선택되어 있고, 사용자는 Fabric handle로 이동, 균등 scale, 비균등 scale을 조작할 수 있습니다. 회전은 하단 바의 회전 버튼과 각도 입력으로 조작합니다.
 
-`자르기`를 누르면 crop 모드로 전환됩니다. crop 모드에서는 이미지 위에 crop rect가 표시되고, 사용자는 rect를 이동하거나 resize할 수 있습니다. `자르기 완료`는 현재 보이는 crop 영역을 PNG로 flatten한 뒤 새 이미지로 다시 로드합니다. `자르기 취소`는 crop rect를 제거하고 기존 편집 상태로 돌아갑니다.
+`자르기`를 누르면 crop 모드로 전환됩니다. crop 모드에서는 이미지 위에 crop rect가 표시되고, 사용자는 rect를 이동하거나 resize할 수 있습니다. `자르기 적용`은 현재 보이는 crop 영역을 PNG로 flatten한 뒤 새 이미지로 다시 로드합니다. `취소`는 crop rect를 제거하고 기존 편집 상태로 돌아갑니다.
 
-최종 `Done`은 crop 완료가 아니라 에디터 전체 완료입니다. iframecall 기반 host에는 `imageResult` notification으로 결과를 전달하며, payload는 data URL과 width/height/mimeType metadata를 포함합니다. SVG로 안전하게 표현할 수 있는 현재 상태는 `image/svg+xml` SVG data URL을 전달하고, 그 외 상태는 `image/png` PNG data URL을 전달합니다.
+최종 `완료`는 crop 적용이 아니라 에디터 전체 완료입니다. iframecall 기반 host에는 `imageResult` notification으로 결과를 전달하며, payload는 data URL과 width/height/mimeType metadata를 포함합니다. SVG로 안전하게 표현할 수 있는 현재 상태는 `image/svg+xml` SVG data URL을 전달하고, 그 외 상태는 `image/png` PNG data URL을 전달합니다.
 
 ## 중요한 편집 정책
 
 - 최종 결과는 SVG-safe vector 상태에서는 SVG data URL, 그 외 상태에서는 PNG data URL입니다.
-- `Done` export는 viewport 전체가 아니라 편집된 이미지 object의 bounds만 내보냅니다.
+- `완료` export는 viewport 전체가 아니라 편집된 이미지 object의 bounds만 내보냅니다.
 - 초기 fit-to-canvas scale은 화면 표시용입니다. export 크기와 `setImageMaxLength` 계산에는 영향을 주지 않습니다.
 - crop/export는 원본 이미지 좌표로 단순 환산하지 않습니다. 회전, flip, 비균등 scale이 반영된 현재 Fabric 렌더 결과를 rasterize합니다.
 - 회전된 이미지의 crop은 transformed axis-aligned bounding box 기준입니다. 회전 corner의 투명 픽셀이 결과에 포함될 수 있습니다.
-- crop 모드 중에는 최종 `Done`을 사용할 수 없습니다. 먼저 `자르기 완료` 또는 `자르기 취소`로 edit 모드로 돌아가야 합니다.
+- crop 모드 중에는 최종 `완료`를 사용할 수 없습니다. 먼저 `자르기 적용` 또는 `취소`로 edit 모드로 돌아가야 합니다.
 - Fabric 7에서 제거된 옵션인 `lockUniScaling`, `hasRotatingPoint`를 사용하지 않습니다.
 
 ## Host 앱에서 사용

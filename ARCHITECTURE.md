@@ -82,7 +82,7 @@ Nexus 배포는 이 repo 안에서 API, error model, lifecycle, typing이 충분
 
 host는 `DOMContentLoaded`만으로 editor가 통신 가능하다고 판단하지 않는다. `ready` notify(`protocolVersion: 1`) 이후 command를 허용하고, 즉시 인자 없는 `getStateSnapshot()`으로 7-field `EditorStateChangedPayload`의 권위 초기 상태를 읽는다. 그 뒤 상태 변화는 `stateChanged` notification으로 반영한다. `getStateSnapshot`은 이미지 binary나 data URL을 반환하지 않는다. `stateChanged` replay와 revision/ack는 제공하지 않으며, 이 명령이 없는 오래된 editor는 protocol failure로 처리하고 fallback하지 않는다. `terminated` 이후에는 새 request를 보내지 않는다.
 
-`requestImageResult` 성공은 response value만 반환하고 `imageResult` notify를 중복 전송하지 않는다. `imageResult` notify는 iframe 주도 export(UI Done)가 성공했을 때만 보낸다.
+`requestImageResult` 성공은 response value만 반환하고 `imageResult` notify를 중복 전송하지 않는다. `imageResult` notify는 iframe 주도 export(UI `완료`)가 성공했을 때만 보낸다.
 
 ### `stateChanged` payload (7 field)
 
@@ -209,5 +209,5 @@ fixture의 세 진입점:
 
 `ui=standalone | embedded` — URL query로 최초 렌더 전에 결정한다. runtime command가 아니며, header와 host-owned chrome 유무로 인한 layout shift를 피하기 위해서다.
 
-- `standalone`: header, file picker, Cancel/Done, footer toolbar 등 standalone chrome 허용. 개발과 수동 테스트용
-- `embedded`: host-owned shell 전제. iframe 내부는 canvas, 편집 overlay, crop 진입용 편집 toolbar만 렌더한다. header, file picker, 최종 Done/Cancel 같은 host 중복 shell은 렌더하지 않음
+- `standalone`: header, file picker, `취소`/`완료`, footer toolbar 등 standalone chrome 허용. 개발과 수동 테스트용
+- `embedded`: host-owned shell 전제. iframe 내부는 canvas, 편집 overlay, crop 진입용 편집 toolbar만 렌더한다. header, file picker, 최종 `완료`/`취소` 같은 host 중복 shell은 렌더하지 않음

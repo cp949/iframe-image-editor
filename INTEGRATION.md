@@ -332,7 +332,7 @@ host는 `DOMContentLoaded`만으로 통신 가능하다고 판단하지 않는�
 
 **`requestImageResult`와 `imageResult` notify 중복 방지**
 
-`requestImageResult` command 성공 시 response value로만 결과를 반환한다. 이때 `imageResult` notify는 중복 전송하지 않는다. `imageResult` notify는 iframe 주도 export(UI Done 버튼)가 성공했을 때만 발행된다.
+`requestImageResult` command 성공 시 response value로만 결과를 반환한다. 이때 `imageResult` notify는 중복 전송하지 않는다. `imageResult` notify는 iframe 주도 export(UI `완료` 버튼)가 성공했을 때만 발행된다.
 
 ## 6. Error handling
 
