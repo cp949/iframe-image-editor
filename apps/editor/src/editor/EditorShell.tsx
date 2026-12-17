@@ -222,25 +222,27 @@ function EditorWorkbench({ title }: { title?: string }) {
       {/* standalone 빈 화면에서는 쓸 수 없는 도구를 내보이지 않는다.
           embedded는 host 안에서 layout이 밀리지 않게 처음부터 자리를 잡는다. */}
       {isEmbedded || hasImage ? (
-      <EditorToolbarFooter
-        angle={hasImage ? imageAngle : 0}
-        scalePercent={hasImage ? imageScalePercent : 100}
-        canReset={snapshot.isDirty}
-        cropAllowFree={state.cropAllowFree}
-        cropAspectRatios={state.cropAspectRatios}
-        onResetImage={() => dispatch({ type: "image/reset" })}
-        onSelectCropRatio={(key) => dispatch({ type: "cropRatio/select", key })}
-        onZoomSlotChange={setDisplayZoomSlot}
-        selectedCropAspectRatioKey={state.selectedCropAspectRatioKey}
-        disabled={!hasImage || state.status !== "ready"}
-        fabricEditorRef={fabricEditorRef}
-        isExporting={isExporting}
-        mode={state.editorMode}
-        onApplyCrop={() => void handleApplyCrop()}
-        onCancelCrop={handleCancelCrop}
-        onEnterCrop={handleEnterCrop}
-        onTouchEdit={touchEdit}
-      />
+        <EditorToolbarFooter
+          angle={hasImage ? imageAngle : 0}
+          scalePercent={hasImage ? imageScalePercent : 100}
+          canReset={snapshot.isDirty}
+          cropAllowFree={state.cropAllowFree}
+          cropAspectRatios={state.cropAspectRatios}
+          onResetImage={() => dispatch({ type: "image/reset" })}
+          onSelectCropRatio={(key) =>
+            dispatch({ type: "cropRatio/select", key })
+          }
+          onZoomSlotChange={setDisplayZoomSlot}
+          selectedCropAspectRatioKey={state.selectedCropAspectRatioKey}
+          disabled={!hasImage || state.status !== "ready"}
+          fabricEditorRef={fabricEditorRef}
+          isExporting={isExporting}
+          mode={state.editorMode}
+          onApplyCrop={() => void handleApplyCrop()}
+          onCancelCrop={handleCancelCrop}
+          onEnterCrop={handleEnterCrop}
+          onTouchEdit={touchEdit}
+        />
       ) : null}
     </main>
   );

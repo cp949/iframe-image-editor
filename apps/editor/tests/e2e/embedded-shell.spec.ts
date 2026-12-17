@@ -102,7 +102,9 @@ test("standalone create는 빈 화면에서 header와 drop file picker를 보이
   await expect(page.locator("footer")).toHaveCount(1);
 });
 
-test("standalone edit는 이미지가 없으면 header만 보이고 footer는 없다", async ({ page }) => {
+test("standalone edit는 이미지가 없으면 header만 보이고 footer는 없다", async ({
+  page,
+}) => {
   await page.goto("/edit");
   await expect(
     page.locator('main[data-route="edit"][data-ui="standalone"]'),

@@ -46,7 +46,9 @@ test("직접 create는 topbar 선택과 삭제 없이 workspace에서 이미지�
 }) => {
   await page.goto("/create");
 
-  await expect(page.getByRole("button", { name: "다른 이미지" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "다른 이미지" })).toHaveCount(
+    0,
+  );
   await expect(page.getByRole("button", { name: "Clear" })).toHaveCount(0);
 
   await page.locator("#editor-drop-file-picker").setInputFiles({
@@ -103,7 +105,9 @@ test("직접 create는 crop 적용 후 edit mode로 돌아간다", async ({ page
   await page.getByRole("button", { name: "자르기 적용" }).click();
 
   await expect(page.getByTestId("fabric-mode")).toHaveText("edit");
-  await expect(page.getByRole("button", { name: "완료", exact: true })).toBeEnabled();
+  await expect(
+    page.getByRole("button", { name: "완료", exact: true }),
+  ).toBeEnabled();
 });
 
 test("직접 create는 crop 중 cancel crop과 apply crop action만 노출한다", async ({
@@ -119,9 +123,13 @@ test("직접 create는 crop 중 cancel crop과 apply crop action만 노출한다
 
   await page.getByRole("button", { name: "자르기" }).click();
   await expect(page.getByTestId("fabric-mode")).toHaveText("crop");
-  await expect(page.getByRole("button", { name: "취소", exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "취소", exact: true }),
+  ).toBeVisible();
   await expect(page.getByRole("button", { name: "자르기 적용" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "다른 이미지" })).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "다른 이미지" }),
+  ).toBeDisabled();
   await expect(page.getByRole("button", { name: "Clear" })).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "편집 취소", exact: true }),

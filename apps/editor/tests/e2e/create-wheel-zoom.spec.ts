@@ -121,7 +121,9 @@ test("자르기 모드에서는 wheel zoom 후에도 crop rect와 ratio overlay�
   // ratio overlay 와 crop action 버튼은 zoom 후에도 계속 visible 이어야 한다.
   await expect(page.getByRole("group", { name: "자르기 비율" })).toBeVisible();
   await expect(page.getByRole("button", { name: "자르기 적용" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "취소", exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "취소", exact: true }),
+  ).toBeVisible();
 });
 
 test("자르기 적용 결과는 wheel zoom과 독립적이다", async ({ page }) => {

@@ -273,9 +273,9 @@ test("자르기 적용 실패는 export_failed stateChanged와 error notify를 �
 
   await editorFrame.getByRole("button", { name: "자르기 적용" }).click();
 
-  await expect(
-    editorFrame.getByTestId("editor-error-alert"),
-  ).toContainText("편집한 이미지를 만들지 못했어요");
+  await expect(editorFrame.getByTestId("editor-error-alert")).toContainText(
+    "편집한 이미지를 만들지 못했어요",
+  );
   await expect(page.getByTestId("notify-log")).toContainText(
     /stateChanged .*"errorCode":"export_failed"/,
   );

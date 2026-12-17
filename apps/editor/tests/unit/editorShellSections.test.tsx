@@ -256,9 +256,7 @@ describe("이미지 없는 workspace", () => {
       state: createErrorState("export_failed"),
     });
 
-    expect(container.textContent).toContain(
-      "편집한 이미지를 만들지 못했어요",
-    );
+    expect(container.textContent).toContain("편집한 이미지를 만들지 못했어요");
     expect(container.textContent).not.toContain("could not be generated");
   });
 

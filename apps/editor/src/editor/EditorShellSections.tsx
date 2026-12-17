@@ -17,7 +17,10 @@ import type {
   EditorState,
 } from "../state/editorState";
 import styles from "./EditorShell.module.css";
-import { getEditorErrorCopy, IMAGE_INPUT_LIMIT_SUMMARY } from "./editorErrorCopy";
+import {
+  getEditorErrorCopy,
+  IMAGE_INPUT_LIMIT_SUMMARY,
+} from "./editorErrorCopy";
 import { Toolbar } from "./Toolbar";
 
 type EditorHeaderProps = {
@@ -65,9 +68,7 @@ export function EditorHeader({
             <span className={styles.imageSize}>
               {imageSize.width} × {imageSize.height}
             </span>
-            {isDirty ? (
-              <span className={styles.dirtyBadge}>수정됨</span>
-            ) : null}
+            {isDirty ? <span className={styles.dirtyBadge}>수정됨</span> : null}
           </>
         ) : null}
       </div>
@@ -230,9 +231,7 @@ export function EditorWorkspace({
           </span>
           <span className={styles.uploadStack}>
             <span className={styles.uploadTitle}>
-              {isDragging
-                ? "여기에 놓으면 열려요"
-                : "편집할 이미지를 놓으세요"}
+              {isDragging ? "여기에 놓으면 열려요" : "편집할 이미지를 놓으세요"}
             </span>
             <span className={styles.uploadHint}>
               {isDragging

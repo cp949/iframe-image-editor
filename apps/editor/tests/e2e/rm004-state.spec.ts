@@ -64,7 +64,9 @@ test("이미지 로드 직후에는 dirty가 false이고 헤더 Done이 활성�
 
   await expect(page.getByTestId("fabric-active-image")).toBeVisible();
   await expect(page.locator('main[data-dirty="false"]')).toBeVisible();
-  await expect(page.getByRole("button", { name: "완료", exact: true })).toBeEnabled();
+  await expect(
+    page.getByRole("button", { name: "완료", exact: true }),
+  ).toBeEnabled();
 });
 
 test("자르기 모드에서는 Done이 사라지고 crop 전용 버튼만 활성화된다", async ({
@@ -91,7 +93,10 @@ test("자르기 모드에서는 Done이 사라지고 crop 전용 버튼만 활�
   // RM-023: Apply crop 은 primary, Cancel crop 은 secondary 의도를 stable data-action-intent
   // 로 식별한다. CSS class 와 직접 결합하지 않고 의도(intent) 만 검증한다.
   const applyCrop = cropActions.getByRole("button", { name: "자르기 적용" });
-  const cancelCrop = cropActions.getByRole("button", { name: "취소", exact: true });
+  const cancelCrop = cropActions.getByRole("button", {
+    name: "취소",
+    exact: true,
+  });
   await expect(applyCrop).toBeVisible();
   await expect(cancelCrop).toBeVisible();
   await expect(applyCrop).toHaveAttribute("data-action-intent", "primary");
@@ -127,7 +132,9 @@ test("자르기 모드에서 Enter는 crop을 적용하고 edit 모드로 돌아
   await page.keyboard.press("Enter");
 
   await expect(page.getByTestId("fabric-mode")).toHaveText("edit");
-  await expect(page.getByRole("button", { name: "완료", exact: true })).toBeEnabled();
+  await expect(
+    page.getByRole("button", { name: "완료", exact: true }),
+  ).toBeEnabled();
 });
 
 test("자르기 모드에서 Escape는 crop을 취소하고 edit 모드로 돌아간다", async ({
@@ -305,7 +312,9 @@ test("자르기 모드 밖에서는 Enter와 Escape가 crop apply/cancel을 호�
 
   // edit 모드 그대로이고 Done 버튼은 활성화 상태로 남아 있어야 한다.
   await expect(page.getByTestId("fabric-mode")).toHaveText("edit");
-  await expect(page.getByRole("button", { name: "완료", exact: true })).toBeEnabled();
+  await expect(
+    page.getByRole("button", { name: "완료", exact: true }),
+  ).toBeEnabled();
 });
 
 test("자르기 적용 실패는 crop overlay를 제거하고 edit 모드 오류로 복구한다", async ({
@@ -341,9 +350,9 @@ test("자르기 적용 실패는 crop overlay를 제거하고 edit 모드 오류
 
   await expect(page.getByTestId("fabric-mode")).toHaveText("edit");
   await expect(page.getByTestId("fabric-crop-rect")).toHaveCount(0);
-  await expect(
-    page.getByTestId("editor-error-alert"),
-  ).toContainText("편집한 이미지를 만들지 못했어요");
+  await expect(page.getByTestId("editor-error-alert")).toContainText(
+    "편집한 이미지를 만들지 못했어요",
+  );
 });
 
 test("도구 모음의 rotate와 flip이 성공하면 dirty가 true로 바뀐다", async ({
@@ -367,6 +376,8 @@ test("도구 모음의 rotate와 flip이 성공하면 dirty가 true로 바뀐다
   );
   await expect(page.locator('main[data-dirty="true"]')).toBeVisible();
 
+  // 좁은 화면의 회전 패널은 `원래대로`가 있는 윗줄을 덮으므로 탭을 다시 눌러 닫는다.
+  await page.getByRole("button", { name: "회전", exact: true }).click();
   await page.getByRole("button", { name: "원래대로" }).click();
   await expect(page.locator('main[data-dirty="false"]')).toBeVisible();
 

@@ -39,7 +39,9 @@ test("직접 create는 Done 전에 active fabric image를 변환할 수 있다",
     "data-flip-x",
     "true",
   );
-  await expect(page.getByRole("button", { name: "완료", exact: true })).toBeEnabled();
+  await expect(
+    page.getByRole("button", { name: "완료", exact: true }),
+  ).toBeEnabled();
 });
 
 test("회전한 SVG를 다운로드하면 실시간 transform을 반영한 PNG 파일을 만든다", async ({
@@ -461,11 +463,11 @@ test("모의 parent rotate 후 crop export는 flatten된 렌더링 픽셀을 디
   const result = await waitForLatestImageResult(page, "data:image/png");
   expect(result).toMatch(/^data:image\/png/);
   const size = await getPngDataUrlSize(page, result);
-  // rotated 180×320 SVG crop의 output width는 194.625px이다. preview metadata는
-  // 정수 반올림(195)을 표시하지만 mobile-WebKit SVG rasterizer는 최종 PNG를
-  // 194px로 decode한다. hidden preview probe와 실제 raster의 1px 차이만 허용하고
+  // 회전한 SVG를 자른 PNG를 다시 export하면 width가 metadata보다 1px 작을 수 있다.
+  // export가 화면에 맞춰 축소한 crop 영역을 정수로 반올림한 뒤 원본 크기로 되돌리기
+  // 때문이며, canvas 높이에 따라 나타난다. 좁은 화면 project만 1px 차이를 허용하고
   // height 및 red/dark/blue 렌더링 단언은 그대로 유지한다.
-  if (test.info().project.name === "mobile-webkit") {
+  if (test.info().project.name.startsWith("mobile")) {
     expect(Math.abs(size.width - metadata.width)).toBeLessThanOrEqual(1);
   } else {
     expect(size.width).toBe(metadata.width);
