@@ -22,6 +22,7 @@ import { useEditorImageExport } from "./useEditorImageExport";
 import { useEditorImagePreparation } from "./useEditorImagePreparation";
 import { useEditorProtocolBridge } from "./useEditorProtocolBridge";
 import { useEditorShellInputInteractions } from "./useEditorShellInputInteractions";
+import { useResetUndo } from "./useResetUndo";
 import { createExportGuard } from "./exportGuard";
 
 type EditorShellProps = {
@@ -80,6 +81,7 @@ function EditorWorkbench({ title }: { title?: string }) {
     invalidateEditorWork,
     loadFile,
     loadPastedFile,
+    restoreImage,
     waitForImageReadyForExport,
   } = useEditorImagePreparation({
     dispatch,
@@ -131,6 +133,15 @@ function EditorWorkbench({ title }: { title?: string }) {
       protocolHandleRef,
       stateRef,
     });
+
+  const { canUndoReset, resetImage, undoReset } = useResetUndo({
+    dispatch,
+    fabricEditorRef,
+    restoreImage,
+    state,
+    stateRef,
+    waitForImageReadyForExport,
+  });
 
   const {
     handleCancelClick,
@@ -217,9 +228,11 @@ function EditorWorkbench({ title }: { title?: string }) {
           angle={hasImage ? imageAngle : 0}
           scalePercent={hasImage ? imageScalePercent : 100}
           canReset={snapshot.isDirty}
+          canUndoReset={canUndoReset}
+          onUndoReset={() => void undoReset()}
           cropAllowFree={state.cropAllowFree}
           cropAspectRatios={state.cropAspectRatios}
-          onResetImage={() => dispatch({ type: "image/reset" })}
+          onResetImage={resetImage}
           onSelectCropRatio={(key) =>
             dispatch({ type: "cropRatio/select", key })
           }

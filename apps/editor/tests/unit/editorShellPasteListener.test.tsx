@@ -24,6 +24,7 @@ const pasteListenerMocks = vi.hoisted(() => {
     forceExportInFlight: false,
     forceLoading: false,
     loadPastedFile: vi.fn(),
+    restoreImage: vi.fn(() => "crop:test"),
     requestDownloadFromUi: vi.fn(
       () => ({ catch: catchDownloadFailure }) as unknown as Promise<void>,
     ),
@@ -48,6 +49,7 @@ vi.mock("../../src/editor/useEditorImagePreparation", () => ({
         loadFile: vi.fn(),
         loadImage: vi.fn(),
         loadPastedFile: pasteListenerMocks.loadPastedFile,
+        restoreImage: vi.fn(() => "crop:test"),
         waitForImageReadyForExport: vi.fn().mockResolvedValue(true),
       } satisfies ReturnType<typeof useEditorImagePreparation>;
     },

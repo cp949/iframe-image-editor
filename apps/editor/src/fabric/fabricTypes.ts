@@ -68,6 +68,15 @@ export type FabricScaleTransform = {
   scalePercent: number;
 };
 
+/** 되돌리기가 저장하고 다시 적용하는 이미지 transform. 위치는 export에 영향이 없어 제외한다. */
+export type FabricImageTransform = {
+  angle: number;
+  flipX: boolean;
+  flipY: boolean;
+  scaleX: number;
+  scaleY: number;
+};
+
 export type CropApplyResult = {
   image: ImageRequest;
 };
@@ -88,6 +97,8 @@ export type FabricEditorHandle = {
   ): Promise<FabricImageResult>;
   isImageReadyFor(loadKey: string): boolean;
   resetView(): boolean;
+  captureImageTransform(): FabricImageTransform | null;
+  restoreImageTransform(transform: FabricImageTransform): boolean;
   rotateActiveObject(deltaDeg: number): boolean;
   flipActiveObject(axis: "x" | "y"): boolean;
   getActiveImageTransform(): FabricTransformSnapshot | null;

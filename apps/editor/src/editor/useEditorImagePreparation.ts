@@ -89,6 +89,18 @@ export function useEditorImagePreparation({
     dispatch({ type: "image/cleared" });
   }, [dispatch, invalidateEditorWork]);
 
+  // "원래대로"를 되돌릴 때 자르기 결과를 새 loadKey로 다시 올린다.
+  // Fabric이 읽지 못하면 초기화된 현재 상태를 유지하도록 fallback을 남긴다.
+  const restoreImage = useCallback(
+    (image: ImageRequest) => {
+      const loadKey = imageWork.nextLoadKey("crop");
+      rememberPrepareFallback(loadKey);
+      dispatch({ type: "crop/applied", image: { ...image, loadKey } });
+      return loadKey;
+    },
+    [dispatch, imageWork, rememberPrepareFallback],
+  );
+
   const sendMappedImageError = useCallback(
     (mapped: ImageLoadError) => {
       dispatch({
@@ -256,6 +268,7 @@ export function useEditorImagePreparation({
     loadFile,
     loadImage,
     loadPastedFile,
+    restoreImage,
     waitForImageReadyForExport,
   };
 }

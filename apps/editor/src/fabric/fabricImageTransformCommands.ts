@@ -5,6 +5,7 @@
 import type * as fabric from "fabric";
 import { centerObjectInCanvas, getContainScale } from "./fabricImage";
 import type {
+  FabricImageTransform,
   FabricScaleTransform,
   FabricTransformSnapshot,
 } from "./fabricTypes";
@@ -38,6 +39,38 @@ export function getImageTransformSnapshot(
     scalePercent: scaleX * 100,
     width: naturalWidth * scaleX,
   };
+}
+
+/**
+ * 되돌리기에 필요한 현재 transform을 복사한다.
+ */
+export function captureImageTransform(
+  imageObject: fabric.FabricImage,
+): FabricImageTransform {
+  const scaleX = imageObject.scaleX ?? 1;
+  return {
+    angle: imageObject.angle ?? 0,
+    flipX: imageObject.flipX ?? false,
+    flipY: imageObject.flipY ?? false,
+    scaleX,
+    scaleY: imageObject.scaleY ?? scaleX,
+  };
+}
+
+/**
+ * 저장한 transform을 중심을 유지한 채 다시 적용한다.
+ */
+export function restoreImageTransform(
+  canvas: fabric.Canvas,
+  imageObject: fabric.FabricImage,
+  transform: FabricImageTransform,
+) {
+  const { angle, ...flipAndScale } = transform;
+  imageObject.set(flipAndScale);
+  imageObject.rotate(angle);
+  imageObject.setCoords();
+  canvas.requestRenderAll();
+  return true;
 }
 
 /**

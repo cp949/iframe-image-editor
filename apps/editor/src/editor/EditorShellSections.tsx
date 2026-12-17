@@ -303,6 +303,8 @@ type EditorToolbarFooterProps = {
   angle: number;
   scalePercent: number;
   canReset: boolean;
+  canUndoReset: boolean;
+  onUndoReset: () => void;
   cropAspectRatios: readonly CropAspectRatio[];
   cropAllowFree: boolean;
   selectedCropAspectRatioKey: string | null;
@@ -328,6 +330,8 @@ export function EditorToolbarFooter({
   angle,
   scalePercent,
   canReset,
+  canUndoReset,
+  onUndoReset,
   cropAspectRatios,
   cropAllowFree,
   selectedCropAspectRatioKey,
@@ -345,6 +349,21 @@ export function EditorToolbarFooter({
 }: EditorToolbarFooterProps) {
   return (
     <footer className={styles.toolbarWrap}>
+      {/* 내용이 생길 때 screen reader가 읽도록 영역은 항상 둔다. */}
+      <div className={styles.resetUndoRegion} role="status">
+        {canUndoReset ? (
+          <div className={styles.resetUndoToast}>
+            <span>처음 상태로 돌렸어요</span>
+            <button
+              className={styles.resetUndoButton}
+              onClick={onUndoReset}
+              type="button"
+            >
+              되돌리기
+            </button>
+          </div>
+        ) : null}
+      </div>
       <Toolbar
         angle={angle}
         scalePercent={scalePercent}
@@ -390,11 +409,7 @@ export function EditorToolbarFooter({
             onTouchEdit();
           }
         }}
-        onReset={() => {
-          if (fabricEditorRef.current?.resetView()) {
-            onResetImage();
-          }
-        }}
+        onReset={onResetImage}
         onSelectCropRatio={onSelectCropRatio}
         onZoomSlotChange={onZoomSlotChange}
         selectedCropAspectRatioKey={selectedCropAspectRatioKey}

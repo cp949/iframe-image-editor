@@ -17,7 +17,9 @@ import {
   applyImageScale,
   flipActiveObject,
   getImageTransformSnapshot,
+  captureImageTransform,
   resetImageView,
+  restoreImageTransform,
   rotateActiveObject,
 } from "./fabricImageTransformCommands";
 import { canExportPreferredSvg } from "./fabricPreferredExport";
@@ -26,6 +28,7 @@ import type {
   FabricExportOptions,
   FabricExportResult,
   FabricImageResult,
+  FabricImageTransform,
   FabricScaleTransform,
 } from "./fabricTypes";
 
@@ -186,6 +189,17 @@ export function useFabricEditorHandle({
           syncObjectProbes,
           updateDisplayZoomRange,
         });
+      },
+      captureImageTransform() {
+        const imageObject = imageObjectRef.current;
+        if (!imageObject) return null;
+        return captureImageTransform(imageObject);
+      },
+      restoreImageTransform(transform: FabricImageTransform) {
+        const canvas = fabricCanvasRef.current;
+        const imageObject = imageObjectRef.current;
+        if (!canvas || !imageObject) return false;
+        return restoreImageTransform(canvas, imageObject, transform);
       },
       rotateActiveObject(deltaDeg: number) {
         const canvas = fabricCanvasRef.current;

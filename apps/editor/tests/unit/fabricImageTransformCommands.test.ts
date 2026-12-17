@@ -8,9 +8,11 @@ import { describe, expect, it, vi } from "vitest";
 import {
   applyImageAngle,
   applyImageScale,
+  captureImageTransform,
   flipActiveObject,
   getImageTransformSnapshot,
   resetImageView,
+  restoreImageTransform,
   rotateActiveObject,
 } from "../../src/fabric/fabricImageTransformCommands";
 import { applyDisplayViewportFit } from "../../src/fabric/fabricViewport";
@@ -145,5 +147,34 @@ describe("fabricImageTransformCommands", () => {
     ).toBe(false);
     expect(applyImageAngle(fabricCanvas, fabricImage, 15)).toBe(false);
     expect(canvas.requestRenderAll).toHaveBeenCalledTimes(2);
+  });
+
+  it("저장해 둔 회전, 반전, 배율을 다시 적용한다", () => {
+    const canvas = createFakeCanvas(null);
+    const source = createFakeImage({
+      angle: 90,
+      flipX: true,
+      scaleX: 0.5,
+      scaleY: 0.5,
+    });
+    const target = createFakeImage();
+    const snapshot = captureImageTransform(
+      source as unknown as fabric.FabricImage,
+    );
+
+    restoreImageTransform(
+      canvas as unknown as fabric.Canvas,
+      target as unknown as fabric.FabricImage,
+      snapshot,
+    );
+
+    expect(target.set).toHaveBeenCalledWith({
+      flipX: true,
+      flipY: false,
+      scaleX: 0.5,
+      scaleY: 0.5,
+    });
+    expect(target.rotate).toHaveBeenCalledWith(90);
+    expect(canvas.requestRenderAll).toHaveBeenCalled();
   });
 });

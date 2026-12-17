@@ -266,3 +266,34 @@ test("회전 패널의 각도 입력값은 90도 회전 버튼을 따라간다",
     page.getByRole("button", { name: "회전", exact: true }),
   ).toContainText("90°");
 });
+
+test("원래대로 직후 되돌리기를 누르면 자르기와 회전이 살아난다", async ({
+  page,
+}) => {
+  await openEditorWithImage(page, DESKTOP_VIEWPORT);
+  const angle = page.getByRole("button", { name: "회전", exact: true });
+  const reset = page.getByRole("button", { name: "원래대로" });
+  const undo = page.getByRole("button", { name: "되돌리기" });
+  const imageSize = page.getByTestId("fabric-image-size-overlay");
+  const originalSize = await imageSize.textContent();
+
+  await page.getByRole("button", { name: "자르기", exact: true }).click();
+  await page.getByTestId("crop-ratio-option-1:1").click();
+  await page.getByRole("button", { name: "자르기 적용" }).click();
+  await expect(imageSize).not.toHaveText(originalSize ?? "");
+  const croppedSize = await imageSize.textContent();
+  await openRotatePanel(page);
+  await page.getByRole("button", { name: "오른쪽으로 회전" }).click();
+  await expect(angle).toContainText("90°");
+
+  await reset.click();
+  await expect(angle).toContainText("0°");
+  await expect(imageSize).toHaveText(originalSize ?? "");
+
+  await undo.click();
+
+  await expect(angle).toContainText("90°");
+  await expect(imageSize).toHaveText(croppedSize ?? "");
+  await expect(undo).toBeHidden();
+  await expect(reset).toBeEnabled();
+});
