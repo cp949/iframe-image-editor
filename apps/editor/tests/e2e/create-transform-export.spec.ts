@@ -37,7 +37,7 @@ test("직접 create는 Done 전에 active fabric image를 변환할 수 있다",
     "data-flip-x",
     "true",
   );
-  await expect(page.getByRole("button", { name: "Done" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "완료", exact: true })).toBeEnabled();
 });
 
 test("회전한 SVG를 다운로드하면 실시간 transform을 반영한 PNG 파일을 만든다", async ({
@@ -52,7 +52,7 @@ test("회전한 SVG를 다운로드하면 실시간 transform을 반영한 PNG �
   await page.getByRole("button", { name: "오른쪽으로 회전" }).click();
 
   const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Download" }).click();
+  await page.getByRole("button", { name: "내 컴퓨터에 저장" }).click();
   const download = await downloadPromise;
 
   expect(download.suggestedFilename()).toBe("iframe-image-editor-image.png");
@@ -287,7 +287,7 @@ test("모의 parent Done은 max length가 적용된 편집 이미지 bounds만 e
   await editorFrame.getByRole("button", { name: "좌우 반전" }).click();
   await editorFrame
     .locator("header")
-    .getByRole("button", { name: "Done" })
+    .getByRole("button", { name: "완료", exact: true })
     .click();
 
   const result = await waitForLatestImageResult(page, "data:image/png");
@@ -314,7 +314,7 @@ test("모의 parent Done export size는 iframe viewport fit과 독립적이다",
   await editorFrame.getByRole("button", { name: "좌우 반전" }).click();
   await editorFrame
     .locator("header")
-    .getByRole("button", { name: "Done" })
+    .getByRole("button", { name: "완료", exact: true })
     .click();
   const firstResult = await waitForLatestImageResult(page, "data:image/png");
   const firstSize = await getPngDataUrlSize(page, firstResult);
@@ -328,7 +328,7 @@ test("모의 parent Done export size는 iframe viewport fit과 독립적이다",
   await editorFrame.getByRole("button", { name: "좌우 반전" }).click();
   await editorFrame
     .locator("header")
-    .getByRole("button", { name: "Done" })
+    .getByRole("button", { name: "완료", exact: true })
     .click();
   const secondResult = await waitForLatestImageResult(page, "data:image/png");
   const secondSize = await getPngDataUrlSize(page, secondResult);
@@ -351,7 +351,7 @@ test("모의 parent 편집 export size는 iframe viewport fit과 독립적이다
   await editorFrame.getByRole("button", { name: "좌우 반전" }).click();
   await editorFrame
     .locator("header")
-    .getByRole("button", { name: "Done" })
+    .getByRole("button", { name: "완료", exact: true })
     .click();
   const firstResult = await waitForLatestImageResult(page, "data:image/png");
   const firstSize = await getPngDataUrlSize(page, firstResult);
@@ -365,7 +365,7 @@ test("모의 parent 편집 export size는 iframe viewport fit과 독립적이다
   await editorFrame.getByRole("button", { name: "좌우 반전" }).click();
   await editorFrame
     .locator("header")
-    .getByRole("button", { name: "Done" })
+    .getByRole("button", { name: "완료", exact: true })
     .click();
   const secondResult = await waitForLatestImageResult(page, "data:image/png");
   const secondSize = await getPngDataUrlSize(page, secondResult);
@@ -386,7 +386,7 @@ test("모의 parent flip export는 뒤집힌 fixture 픽셀을 디코드한다",
   await editorFrame.getByRole("button", { name: "좌우 반전" }).click();
   await editorFrame
     .locator("header")
-    .getByRole("button", { name: "Done" })
+    .getByRole("button", { name: "완료", exact: true })
     .click();
 
   const result = await waitForLatestImageResult(page, "data:image/png");
@@ -410,7 +410,7 @@ test("모의 parent rotate export는 회전된 fixture 픽셀을 디코드한다
   await editorFrame.getByRole("button", { name: "오른쪽으로 회전" }).click();
   await editorFrame
     .locator("header")
-    .getByRole("button", { name: "Done" })
+    .getByRole("button", { name: "완료", exact: true })
     .click();
 
   const result = await waitForLatestImageResult(page, "data:image/png");
@@ -441,7 +441,7 @@ test("모의 parent rotate 후 crop export는 flatten된 렌더링 픽셀을 디
   ) as { width: number; height: number };
   await editorFrame
     .locator("header")
-    .getByRole("button", { name: "Done" })
+    .getByRole("button", { name: "완료", exact: true })
     .click();
 
   const result = await waitForLatestImageResult(page, "data:image/png");
@@ -491,7 +491,7 @@ test("모의 parent 회전된 부분 crop은 전체 이미지가 아니라 crop 
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("edit");
   await editorFrame
     .locator("header")
-    .getByRole("button", { name: "Done" })
+    .getByRole("button", { name: "완료", exact: true })
     .click();
 
   const result = await waitForLatestImageResult(page, "data:image/png");
@@ -584,7 +584,7 @@ test("모의 parent 비균등 scale crop은 현재 렌더링 픽셀을 디코드
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("edit");
   await editorFrame
     .locator("header")
-    .getByRole("button", { name: "Done" })
+    .getByRole("button", { name: "완료", exact: true })
     .click();
 
   // 비균등 scale도 vectorSource로 안전하게 표현 가능한 현재 상태라 Done은

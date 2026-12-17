@@ -299,7 +299,7 @@ test("디코드 실패와 cancel 동작이 public notify로 관찰된다", async
   await page.getByTestId("command-update-image").click();
   const editorFrame = page.frameLocator('[data-testid="editor-frame"]');
   await expect(editorFrame.getByTestId("fabric-active-image")).toBeVisible();
-  await editorFrame.getByRole("button", { name: "Cancel" }).click();
+  await editorFrame.getByRole("button", { name: "편집 취소" }).click();
 
   await expect(page.getByTestId("notify-log")).toContainText("cancel");
 });

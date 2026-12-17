@@ -1,7 +1,7 @@
 // EditorShell의 화면 영역을 작게 나눈 presentational component 모음.
 // 상태 전이와 Fabric 명령은 상위 Shell이 소유하고, 이 파일은 렌더링과 이벤트 전달만 맡는다.
 
-import { Check, Download, Image as ImageIcon, Upload, X } from "lucide-react";
+import { Check, Download, Upload } from "lucide-react";
 import {
   type ChangeEventHandler,
   type DragEventHandler,
@@ -20,55 +20,117 @@ import { Toolbar } from "./Toolbar";
 
 type EditorHeaderProps = {
   canApply: boolean;
-  canUseHeaderActions: boolean;
+
+  /** 편집 중인 이미지의 현재 크기. 이미지가 없으면 `null`이다 */
+  imageSize: { width: number; height: number } | null;
+  isCropMode: boolean;
+  isDirty: boolean;
   isExporting: boolean;
+  isLoading: boolean;
   onCancelClick: () => void;
+  onDownloadImage: () => void;
+  onFileChange: ChangeEventHandler<HTMLInputElement>;
   onRequestResult: () => void;
   title?: string;
 };
 
 /**
- * standalone 모드의 상단 제목, 파일 선택, 취소, 완료 액션을 렌더링한다.
+ * standalone 모드의 상단 제목, 이미지 정보, 교체·저장·취소·완료 액션을 렌더링한다.
  * embedded 모드에서는 host가 같은 역할의 chrome을 소유하므로 이 컴포넌트를 사용하지 않는다.
+ * 자르기 모드에서도 버튼은 숨기지 않고 막기만 해 헤더 배치가 흔들리지 않게 한다.
  */
 export function EditorHeader({
   canApply,
-  canUseHeaderActions,
+  imageSize,
+  isCropMode,
+  isDirty,
   isExporting,
+  isLoading,
   onCancelClick,
+  onDownloadImage,
+  onFileChange,
   onRequestResult,
   title,
 }: EditorHeaderProps) {
+  const replaceInputRef = useRef<HTMLInputElement>(null);
+
   return (
     <header className={styles.topBar}>
       <div className={styles.titleBlock}>
-        <ImageIcon aria-hidden="true" size={18} />
-        {title ? <h1 className={styles.title}>{title}</h1> : null}
+        <h1 className={styles.title}>{title ?? "이미지 편집"}</h1>
+        {imageSize ? (
+          <>
+            <span className={styles.imageSize}>
+              {imageSize.width} × {imageSize.height}
+            </span>
+            {isDirty ? (
+              <span className={styles.dirtyBadge}>수정됨</span>
+            ) : null}
+          </>
+        ) : null}
       </div>
 
       <div className={styles.actions}>
-        {canUseHeaderActions ? (
-          <button
-            className={styles.textButton}
-            disabled={!canApply}
-            onClick={onRequestResult}
-            type="button"
-          >
+        {imageSize ? (
+          <>
+            <input
+              aria-hidden="true"
+              accept="image/*"
+              className={styles.fileInput}
+              id="editor-replace-file-picker"
+              onChange={onFileChange}
+              ref={replaceInputRef}
+              tabIndex={-1}
+              type="file"
+            />
+            {/* 오류 상태에서도 교체로 빠져나올 수 있게 canApply를 보지 않는다. */}
+            <button
+              aria-label="다른 이미지"
+              className={styles.ghostButton}
+              disabled={isLoading || isExporting || isCropMode}
+              onClick={() => replaceInputRef.current?.click()}
+              title="다른 이미지"
+              type="button"
+            >
+              <Upload aria-hidden="true" size={18} />
+              <span className={styles.replaceLabel}>다른 이미지</span>
+            </button>
+            <button
+              aria-label="내 컴퓨터에 저장"
+              className={styles.ghostButton}
+              disabled={!canApply || isCropMode}
+              onClick={onDownloadImage}
+              title="내 컴퓨터에 저장"
+              type="button"
+            >
+              <Download aria-hidden="true" size={18} />
+            </button>
+            <span aria-hidden="true" className={styles.actionSeparator} />
+          </>
+        ) : null}
+        {/* 자르기 바의 "취소"와 접근 이름이 겹치지 않게 구분한다. */}
+        <button
+          aria-label="편집 취소"
+          className={styles.button}
+          disabled={isCropMode}
+          onClick={onCancelClick}
+          type="button"
+        >
+          취소
+        </button>
+        <button
+          className={styles.doneButton}
+          disabled={!canApply}
+          onClick={onRequestResult}
+          type="button"
+        >
+          {isExporting ? (
+            <span aria-hidden="true" className={styles.spinner} />
+          ) : (
             <Check aria-hidden="true" size={18} />
-            <span>{isExporting ? "Working" : "Done"}</span>
-          </button>
-        ) : null}
-        {canUseHeaderActions ? (
-          <button
-            aria-label="Cancel"
-            className={`${styles.iconButton} ${styles.headerCancelButton}`}
-            onClick={onCancelClick}
-            title="Cancel"
-            type="button"
-          >
-            <X aria-hidden="true" size={18} />
-          </button>
-        ) : null}
+          )}
+          <span>{isExporting ? "저장 중" : "완료"}</span>
+        </button>
       </div>
     </header>
   );
@@ -80,7 +142,6 @@ type EditorWorkspaceProps = {
   hasImage: boolean;
   isDragging: boolean;
   isEmbedded: boolean;
-  isExporting: boolean;
   onDragEnter: DragEventHandler<HTMLElement>;
   onDragLeave: DragEventHandler<HTMLElement>;
   onDragOver: DragEventHandler<HTMLElement>;
@@ -89,7 +150,6 @@ type EditorWorkspaceProps = {
   onFabricImageReady: (loadKey: string) => void;
   onImageAngleChange: (angle: number) => void;
   onFileChange: ChangeEventHandler<HTMLInputElement>;
-  onDownloadImage: () => void;
   onTouchEdit: () => void;
   state: EditorState;
 };
@@ -104,7 +164,6 @@ export function EditorWorkspace({
   hasImage,
   isDragging,
   isEmbedded,
-  isExporting,
   onDragEnter,
   onDragLeave,
   onDragOver,
@@ -113,13 +172,10 @@ export function EditorWorkspace({
   onFabricImageReady,
   onImageAngleChange,
   onFileChange,
-  onDownloadImage,
   onTouchEdit,
   state,
 }: EditorWorkspaceProps) {
   const image = state.image;
-  const replaceInputRef = useRef<HTMLInputElement>(null);
-
   return (
     <section className={styles.workspace} data-testid="editor-workspace">
       {hasImage && image ? (
@@ -136,39 +192,6 @@ export function EditorWorkspace({
             ref={fabricEditorRef}
             selectedCropAspectRatioKey={state.selectedCropAspectRatioKey}
           />
-          {!isEmbedded && state.editorMode === "edit" ? (
-            <div className={styles.replaceImageDock}>
-              <input
-                aria-hidden="true"
-                accept="image/*"
-                className={styles.fileInput}
-                id="editor-replace-file-picker"
-                onChange={onFileChange}
-                ref={replaceInputRef}
-                tabIndex={-1}
-                type="file"
-              />
-              <button
-                className={styles.replaceImageButton}
-                disabled={state.status !== "ready" || isExporting}
-                onClick={() => replaceInputRef.current?.click()}
-                type="button"
-              >
-                <Upload aria-hidden="true" size={16} />
-                <span>Select</span>
-              </button>
-              <button
-                aria-label="Download current image"
-                className={styles.downloadImageButton}
-                disabled={state.status !== "ready" || isExporting}
-                onClick={onDownloadImage}
-                title="Download current image"
-                type="button"
-              >
-                <Download aria-hidden="true" size={16} />
-              </button>
-            </div>
-          ) : null}
         </div>
       ) : state.routeMode === "create" && !isEmbedded ? (
         <label

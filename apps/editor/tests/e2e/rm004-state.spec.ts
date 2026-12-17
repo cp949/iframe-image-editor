@@ -63,7 +63,7 @@ test("이미지 로드 직후에는 dirty가 false이고 헤더 Done이 활성�
 
   await expect(page.getByTestId("fabric-active-image")).toBeVisible();
   await expect(page.locator('main[data-dirty="false"]')).toBeVisible();
-  await expect(page.getByRole("button", { name: "Done" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "완료", exact: true })).toBeEnabled();
 });
 
 test("자르기 모드에서는 Done이 사라지고 crop 전용 버튼만 활성화된다", async ({
@@ -95,7 +95,9 @@ test("자르기 모드에서는 Done이 사라지고 crop 전용 버튼만 활�
   await expect(cancelCrop).toBeVisible();
   await expect(applyCrop).toHaveAttribute("data-action-intent", "primary");
   await expect(cancelCrop).toHaveAttribute("data-action-intent", "secondary");
-  await expect(page.getByRole("button", { name: "Done" })).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "완료", exact: true }),
+  ).toBeDisabled();
 });
 
 test("자르기 모드에서 Enter는 crop을 적용하고 edit 모드로 돌아간다", async ({
@@ -124,7 +126,7 @@ test("자르기 모드에서 Enter는 crop을 적용하고 edit 모드로 돌아
   await page.keyboard.press("Enter");
 
   await expect(page.getByTestId("fabric-mode")).toHaveText("edit");
-  await expect(page.getByRole("button", { name: "Done" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "완료", exact: true })).toBeEnabled();
 });
 
 test("자르기 모드에서 Escape는 crop을 취소하고 edit 모드로 돌아간다", async ({
@@ -302,7 +304,7 @@ test("자르기 모드 밖에서는 Enter와 Escape가 crop apply/cancel을 호�
 
   // edit 모드 그대로이고 Done 버튼은 활성화 상태로 남아 있어야 한다.
   await expect(page.getByTestId("fabric-mode")).toHaveText("edit");
-  await expect(page.getByRole("button", { name: "Done" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "완료", exact: true })).toBeEnabled();
 });
 
 test("자르기 적용 실패는 crop overlay를 제거하고 edit 모드 오류로 복구한다", async ({

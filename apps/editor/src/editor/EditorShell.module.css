@@ -36,16 +36,33 @@
   gap: 6px;
   justify-content: space-between;
   min-width: 0;
-  min-height: 50px;
-  padding: 6px 2px 6px 16px;
+  min-height: 52px;
+  padding: 6px 10px 6px 16px;
 }
 
 .titleBlock {
   align-items: center;
   color: var(--text);
   display: inline-flex;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
+}
+
+.imageSize {
+  color: var(--muted);
+  flex: 0 0 auto;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dirtyBadge {
+  background: var(--accent-soft);
+  border-radius: 4px;
+  color: var(--accent-strong);
+  flex: 0 0 auto;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 7px;
 }
 
 .eyebrow {
@@ -62,6 +79,7 @@
   font-size: 1rem;
   line-height: 1.25;
   margin: 0;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -78,7 +96,7 @@
 .actions {
   align-items: center;
   display: flex;
-  flex-wrap: wrap;
+  flex: 0 0 auto;
   gap: 8px;
   justify-content: flex-end;
 }
@@ -118,23 +136,6 @@
   display: grid;
   min-height: 0;
   position: relative;
-}
-
-.replaceImageDock {
-  align-items: center;
-  display: inline-flex;
-  gap: 8px;
-  inset-block-end: 12px;
-  inset-inline-start: 12px;
-  position: absolute;
-  z-index: 3;
-}
-
-.replaceImageButton,
-.downloadImageButton {
-  backdrop-filter: blur(8px);
-  background: rgba(255, 255, 255, 0.92);
-  color: var(--text);
 }
 
 .uploadStack {
@@ -473,12 +474,8 @@
 }
 
 .button,
-.iconButton,
 .doneButton,
-.downloadImageButton,
-.fileButton,
-.replaceImageButton,
-.textButton {
+.ghostButton {
   align-items: center;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -490,53 +487,28 @@
   justify-content: center;
   line-height: 1;
   min-height: 38px;
+  padding: 0 13px;
   transition:
     background-color 150ms ease,
     border-color 150ms ease,
     color 150ms ease;
+  white-space: nowrap;
 }
 
-.button,
-.doneButton,
-.fileButton,
-.replaceImageButton,
-.textButton {
-  padding: 0 13px;
-}
-
-.iconButton {
-  background: var(--panel);
-  color: var(--text);
-  min-width: 38px;
-  padding: 0;
-}
-
-.downloadImageButton {
-  min-width: 38px;
-  padding: 0;
-}
-
-.button,
-.downloadImageButton,
-.fileButton,
-.replaceImageButton {
+.button {
   background: var(--panel);
   color: var(--text);
 }
 
-.textButton {
+.ghostButton {
   background: transparent;
   border-color: transparent;
-  color: var(--accent);
+  color: var(--text);
+  min-width: 38px;
+  padding: 0 9px;
 }
 
-.headerCancelButton {
-  border-color: transparent;
-  margin-left: auto;
-}
-
-.doneButton,
-.fileButton {
+.doneButton {
   background: var(--accent);
   border-color: var(--accent);
   color: #ffffff;
@@ -546,38 +518,52 @@
   color: var(--danger);
 }
 
-.button:hover:not(:disabled),
-.downloadImageButton:hover:not(:disabled),
-.iconButton:hover:not(:disabled),
-.replaceImageButton:hover:not(:disabled) {
+.button:hover:not(:disabled) {
   background: var(--panel-strong);
   border-color: #b7c0c8;
 }
 
-.textButton:hover:not(:disabled) {
-  background: rgba(11, 107, 88, 0.1);
-  border-color: transparent;
+.ghostButton:hover:not(:disabled) {
+  background: var(--panel-strong);
 }
 
-.headerCancelButton:hover:not(:disabled) {
-  border-color: transparent;
-}
-
-.doneButton:hover:not(:disabled),
-.fileButton:hover:not(:disabled) {
+.doneButton:hover:not(:disabled) {
   background: var(--accent-strong);
   border-color: var(--accent-strong);
 }
 
 .button:disabled,
-.downloadImageButton:disabled,
-.iconButton:disabled,
 .doneButton:disabled,
-.fileButton:disabled,
-.replaceImageButton:disabled,
-.textButton:disabled {
+.ghostButton:disabled {
   cursor: not-allowed;
   opacity: 0.48;
+}
+
+.actionSeparator {
+  background: var(--line);
+  height: 22px;
+  width: 1px;
+}
+
+.spinner {
+  animation: spin 800ms linear infinite;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-radius: 50%;
+  border-top-color: #ffffff;
+  height: 14px;
+  width: 14px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
 }
 
 .sliderControl,
@@ -622,12 +608,6 @@
     grid-template-rows: minmax(0, 1fr) auto;
   }
 
-  .button,
-  .doneButton,
-  .fileButton {
-    flex: 1 1 auto;
-  }
-
   .dropZone,
   .waitingStage {
     min-height: 52vh;
@@ -647,6 +627,32 @@
 /* 하단 바의 두 줄 배치. 680px부터는 한 줄 배치를 쓴다.
    윗줄 52px은 배율/원래대로 또는 crop 비율, 아랫줄 64px은 도구 또는 crop 동작이다. */
 @media (max-width: 679px) {
+  /* 좁은 화면의 헤더는 이미지 정보를 접고 교체 버튼은 아이콘만 남긴다. */
+  .imageSize,
+  .dirtyBadge,
+  .replaceLabel {
+    display: none;
+  }
+
+  .topBar {
+    padding-left: 12px;
+  }
+
+  .actions {
+    gap: 4px;
+  }
+
+  .topBar .button,
+  .topBar .doneButton,
+  .topBar .ghostButton {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .actionSeparator {
+    display: none;
+  }
+
   .toolbarWrap {
     padding: 0;
   }

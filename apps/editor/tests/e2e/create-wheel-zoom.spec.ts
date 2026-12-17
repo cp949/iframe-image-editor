@@ -201,7 +201,7 @@ test("모의 parent Done export size는 wheel zoom과 독립적이다", async ({
   await editorFrame.getByRole("button", { name: "좌우 반전" }).click();
   await editorFrame
     .locator("header")
-    .getByRole("button", { name: "Done" })
+    .getByRole("button", { name: "완료", exact: true })
     .click();
   const baselineResult = await waitForLatestImageResult(page, "data:image/png");
   const baselineSize = await getPngDataUrlSize(page, baselineResult);
@@ -224,7 +224,7 @@ test("모의 parent Done export size는 wheel zoom과 독립적이다", async ({
 
   await editorFrame
     .locator("header")
-    .getByRole("button", { name: "Done" })
+    .getByRole("button", { name: "완료", exact: true })
     .click();
   // 페이지 reload 후 새 export가 들어올 때까지 대기. reload 직후 latest-image-result는
   // 비어 있다가 Done이 비동기 export 파이프라인을 거쳐 데이터를 채운다.

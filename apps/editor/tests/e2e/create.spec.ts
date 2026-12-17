@@ -46,7 +46,7 @@ test("직접 create는 topbar 선택과 삭제 없이 workspace에서 이미지�
 }) => {
   await page.goto("/create");
 
-  await expect(page.getByRole("button", { name: "Select" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "다른 이미지" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Clear" })).toHaveCount(0);
 
   await page.locator("#editor-drop-file-picker").setInputFiles({
@@ -56,7 +56,7 @@ test("직접 create는 topbar 선택과 삭제 없이 workspace에서 이미지�
   });
 
   await expect(page.getByTestId("fabric-editor-canvas")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Select" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "다른 이미지" })).toBeVisible();
 
   await page.locator("#editor-replace-file-picker").setInputFiles({
     buffer: LARGE_IMAGE_BUFFER,
@@ -82,7 +82,7 @@ test("직접 create는 다운로드 아이콘으로 현재 SVG 상태를 파일�
   await expect(page.getByTestId("fabric-editor-canvas")).toBeVisible();
 
   const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Download current image" }).click();
+  await page.getByRole("button", { name: "내 컴퓨터에 저장" }).click();
   const download = await downloadPromise;
 
   expect(download.suggestedFilename()).toBe("iframe-image-editor-image.svg");
@@ -103,7 +103,7 @@ test("직접 create는 crop 적용 후 edit mode로 돌아간다", async ({ page
   await page.getByRole("button", { name: "자르기 완료" }).click();
 
   await expect(page.getByTestId("fabric-mode")).toHaveText("edit");
-  await expect(page.getByRole("button", { name: "Done" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "완료", exact: true })).toBeEnabled();
 });
 
 test("직접 create는 crop 중 cancel crop과 apply crop action만 노출한다", async ({
@@ -121,12 +121,14 @@ test("직접 create는 crop 중 cancel crop과 apply crop action만 노출한다
   await expect(page.getByTestId("fabric-mode")).toHaveText("crop");
   await expect(page.getByRole("button", { name: "자르기 취소" })).toBeVisible();
   await expect(page.getByRole("button", { name: "자르기 완료" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Select" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "다른 이미지" })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Clear" })).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "Cancel", exact: true }),
-  ).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Done" })).toHaveCount(0);
+    page.getByRole("button", { name: "편집 취소", exact: true }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "완료", exact: true }),
+  ).toBeDisabled();
 });
 
 test("직접 create 모바일 footer는 초기화 없이 도구를 한 줄로 유지한다", async ({

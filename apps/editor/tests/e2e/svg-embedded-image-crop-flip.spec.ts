@@ -95,7 +95,7 @@ test("host edit는 embedded image SVG를 좌우 flip한 뒤 결과 PNG의 좌우
   await expect(editorFrame.locator('main[data-route="edit"]')).toBeVisible();
   await page.getByTestId("command-update-image").click();
   await expect(
-    editorFrame.getByRole("button", { name: "Select" }),
+    editorFrame.getByRole("button", { name: "다른 이미지" }),
   ).toBeVisible();
   await editorFrame.locator("#editor-replace-file-picker").setInputFiles({
     buffer: EMBEDDED_IMAGE_FLIP_MARKER_SVG,
@@ -125,7 +125,7 @@ test("host edit는 embedded image SVG를 좌우 flip한 뒤 결과 PNG의 좌우
   await editorFrame.getByRole("button", { name: "좌우 반전" }).click();
   await editorFrame
     .locator("header")
-    .getByRole("button", { name: "Done" })
+    .getByRole("button", { name: "완료", exact: true })
     .click();
 
   const result = await waitForLatestImageResult(page, "data:image/png");

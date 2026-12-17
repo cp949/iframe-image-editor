@@ -19,7 +19,7 @@ test("edit iframe은 이미지 command를 받고 Fabric 이미지 결과를 noti
   await expect(editorFrame.getByTestId("fabric-editor-canvas")).toBeVisible();
   await expect(editorFrame.getByTestId("fabric-mode")).toHaveText("edit");
   await expect(
-    editorFrame.getByRole("button", { name: "Select" }),
+    editorFrame.getByRole("button", { name: "다른 이미지" }),
   ).toBeVisible();
 
   await editorFrame.locator("#editor-replace-file-picker").setInputFiles({
@@ -33,7 +33,7 @@ test("edit iframe은 이미지 command를 받고 Fabric 이미지 결과를 noti
 
   await editorFrame
     .locator("header")
-    .getByRole("button", { name: "Done" })
+    .getByRole("button", { name: "완료", exact: true })
     .click();
 
   // LARGE_IMAGE_BUFFER도 SVG fixture고 변형 없이 Done을 누르므로 preferred export는
@@ -65,7 +65,7 @@ test("/edit에 SVG command를 받은 뒤 바로 Done을 누르면 SVG 결과를 
   // 이 경로에서 PNG가 오면 초기 SVG transform 판정이나 SVG export 분기가 깨진 것이다.
   await editorFrame
     .locator("header")
-    .getByRole("button", { name: "Done" })
+    .getByRole("button", { name: "완료", exact: true })
     .click();
 
   await expect(page.getByTestId("notify-log")).toContainText(

@@ -53,7 +53,6 @@ function EditorWorkbench({ title }: { title?: string }) {
   const hasImage = snapshot.hasImage;
   const canApply = snapshot.canApply;
   const isExporting = snapshot.isExporting;
-  const canUseHeaderActions = state.editorMode === "edit";
   // embedded mode는 host가 shell chrome(title/Apply/Cancel/file 입력)을 소유한다.
   // standalone과 분기되는 모든 렌더 결정(헤더/푸터 부재, host 입력 대기 workspace)을
   // 단일 boolean으로 묶어 아래 JSX 분기와 의도가 일치하게 한다.
@@ -163,9 +162,20 @@ function EditorWorkbench({ title }: { title?: string }) {
       {!isEmbedded ? (
         <EditorHeader
           canApply={canApply}
-          canUseHeaderActions={canUseHeaderActions}
+          imageSize={
+            state.image
+              ? { width: state.image.width, height: state.image.height }
+              : null
+          }
+          isCropMode={state.editorMode === "crop"}
+          isDirty={snapshot.isDirty}
           isExporting={isExporting}
+          isLoading={snapshot.isLoading}
           onCancelClick={handleCancelClick}
+          onDownloadImage={() => {
+            void requestDownloadFromUi().catch(() => undefined);
+          }}
+          onFileChange={handleFileChange}
           onRequestResult={() => void requestResultFromUi()}
           title={title}
         />
@@ -177,7 +187,6 @@ function EditorWorkbench({ title }: { title?: string }) {
         hasImage={hasImage}
         isDragging={isDragging}
         isEmbedded={isEmbedded}
-        isExporting={isExporting}
         onDragEnter={handleDragEnter}
         onDragLeave={handleDragLeave}
         onDragOver={handleDragOver}
@@ -186,9 +195,6 @@ function EditorWorkbench({ title }: { title?: string }) {
         onFabricImageReady={handleFabricImageReady}
         onImageAngleChange={setImageAngle}
         onFileChange={handleFileChange}
-        onDownloadImage={() => {
-          void requestDownloadFromUi().catch(() => undefined);
-        }}
         onTouchEdit={touchEdit}
         state={state}
       />
