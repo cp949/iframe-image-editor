@@ -22,6 +22,8 @@ import {
 export type TransformPopoverKind = "scale" | "rotate";
 
 type UseToolbarTransformPopoverInput = {
+  /** canvas의 현재 회전각. 0 이상 360 미만의 정수 */
+  readonly angle: number;
   readonly debounceMs: number;
   readonly onApplyAngle?: (angle: number) => void;
   readonly onApplyScale?: (transform: FabricScaleTransform) => void;
@@ -35,6 +37,7 @@ type UseToolbarTransformPopoverInput = {
  * 렌더링 markup과 분리해 draft 계산, outside click, debounce commit 계약을 한곳에 모은다.
  */
 export function useToolbarTransformPopover({
+  angle,
   debounceMs,
   onApplyAngle,
   onApplyScale,
@@ -56,6 +59,7 @@ export function useToolbarTransformPopover({
   const [angleApplyDraft, setAngleApplyDraft] = useState<string | null>(null);
   const scaleAnchorRef = useRef<HTMLSpanElement>(null);
   const rotateAnchorRef = useRef<HTMLSpanElement>(null);
+  const syncedAngleRef = useRef(angle);
 
   const currentTransform = activeTransform ?? transform;
 
@@ -89,6 +93,18 @@ export function useToolbarTransformPopover({
       window.clearTimeout(timer);
     };
   }, [angleApplyDraft, debounceMs, onApplyAngle, openPopover]);
+
+  // 패널이 열린 동안 90도 회전처럼 밖에서 각도가 바뀌면 입력값을 따라 맞춘다.
+  // 대기 중인 입력 적용을 남기면 방금 바뀐 각도를 덮어쓰므로 함께 버린다.
+  useEffect(() => {
+    const previousAngle = syncedAngleRef.current;
+    syncedAngleRef.current = angle;
+    if (openPopover !== "rotate" || previousAngle === angle) return;
+    // 직접 입력이나 slider가 만든 변화는 draft와 같으므로 건드리지 않는다.
+    if (Math.round(normalizeAngle(Number(angleDraft))) === angle) return;
+    setAngleDraft(String(angle));
+    setAngleApplyDraft(null);
+  }, [angle, angleDraft, openPopover]);
 
   const sizeDraft = useMemo(
     () => scaleDraft ?? currentTransform,
@@ -164,6 +180,8 @@ export function useToolbarTransformPopover({
       const angle = Number(event.currentTarget.value);
       if (!Number.isFinite(angle)) return;
       setAngleDraft(String(angle));
+      // slider 값이 최신이다. 앞서 입력한 각도가 닫을 때 다시 적용되지 않게 버린다.
+      setAngleApplyDraft(null);
       onPreviewAngle?.(angle);
     },
     [onPreviewAngle],

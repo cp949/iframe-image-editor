@@ -250,3 +250,19 @@ test("크기 탭은 크기 패널에서 바꾼 배율을 표시한다", async ({
 
   await expect(scale).toContainText("50%");
 });
+
+test("회전 패널의 각도 입력값은 90도 회전 버튼을 따라간다", async ({
+  page,
+}) => {
+  await openEditorWithImage(page, DESKTOP_VIEWPORT);
+  await openRotatePanel(page);
+  const angleInput = page.getByLabel("회전 각도", { exact: true });
+  await expect(angleInput).toHaveValue("0");
+
+  await page.getByRole("button", { name: "오른쪽으로 회전" }).click();
+
+  await expect(angleInput).toHaveValue("90");
+  await expect(
+    page.getByRole("button", { name: "회전", exact: true }),
+  ).toContainText("90°");
+});

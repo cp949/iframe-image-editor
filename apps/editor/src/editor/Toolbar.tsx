@@ -101,6 +101,7 @@ export function Toolbar({
     updateAngleDraft,
     updateScaleDraft,
   } = useToolbarTransformPopover({
+    angle,
     debounceMs: TRANSFORM_DEBOUNCE_MS,
     onApplyAngle,
     onApplyScale,

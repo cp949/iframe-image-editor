@@ -234,4 +234,98 @@ describe("Toolbar transform popovers", () => {
     expect(scaleButton?.getAttribute("aria-pressed")).toBe("false");
     expect(rotateButton?.getAttribute("aria-pressed")).toBe("true");
   });
+
+  /**
+   * 회전 패널을 연 toolbar를 준비한다.
+   * angle만 바꿔 다시 렌더링해 canvas 각도가 밖에서 바뀐 상황을 만든다.
+   */
+  function openRotatePanel() {
+    const onApplyAngle = vi.fn();
+    rendered = renderToolbar({ angle: 15, onApplyAngle });
+    const { container, root, props } = rendered as ReturnType<
+      typeof renderToolbar
+    >;
+    act(() => {
+      container
+        .querySelector<HTMLButtonElement>('[aria-label="회전"]')
+        ?.click();
+    });
+    const find = (label: string) => {
+      const element = container.querySelector<HTMLInputElement>(
+        `[aria-label="${label}"]`,
+      );
+      if (!element) throw new Error(`입력이 없다: ${label}`);
+      return element;
+    };
+    return {
+      input: find("회전 각도"),
+      slider: find("회전 각도 슬라이더"),
+      onApplyAngle,
+      changeAngle: (angle: number) => {
+        act(() => {
+          root.render(<Toolbar {...props} angle={angle} />);
+        });
+      },
+    };
+  }
+
+  /**
+   * React가 감지하도록 값을 native setter로 바꾸고 input 이벤트를 보낸다.
+   */
+  function typeValue(element: HTMLInputElement, value: string) {
+    act(() => {
+      Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        "value",
+      )?.set?.call(element, value);
+      element.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  }
+
+  it("회전 패널이 열린 채 각도가 바뀌면 입력값을 새 각도로 맞춘다", () => {
+    const { input, slider, changeAngle } = openRotatePanel();
+
+    changeAngle(105);
+
+    expect(input.value).toBe("105");
+    expect(slider.value).toBe("105");
+  });
+
+  it("각도를 입력하고 바로 각도가 바뀌면 대기 중인 입력 적용을 버린다", () => {
+    const { input, onApplyAngle, changeAngle } = openRotatePanel();
+    typeValue(input, "45");
+
+    changeAngle(105);
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+
+    expect(onApplyAngle).not.toHaveBeenCalled();
+    expect(input.value).toBe("105");
+  });
+
+  it("slider를 끄는 중에는 같은 각도가 돌아와도 입력값을 되돌리지 않는다", () => {
+    const { input, slider, changeAngle } = openRotatePanel();
+    typeValue(slider, "-45");
+
+    changeAngle(315);
+
+    expect(input.value).toBe("-45");
+  });
+
+  it("각도를 입력한 뒤 slider를 움직이면 닫을 때 이전 입력값을 다시 적용하지 않는다", () => {
+    const { input, slider, onApplyAngle } = openRotatePanel();
+    typeValue(input, "45");
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    typeValue(slider, "10");
+    onApplyAngle.mockClear();
+
+    act(() => {
+      document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    });
+
+    expect(onApplyAngle).not.toHaveBeenCalled();
+  });
 });
