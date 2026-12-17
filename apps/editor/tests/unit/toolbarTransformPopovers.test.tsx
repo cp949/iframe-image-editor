@@ -328,4 +328,109 @@ describe("Toolbar transform popovers", () => {
 
     expect(onApplyAngle).not.toHaveBeenCalled();
   });
+
+  /**
+   * 탭 버튼을 눌러 패널을 열고 탭 버튼과 패널을 다시 읽는 함수를 돌려준다.
+   * focus 이동을 확인하는 테스트가 함께 쓴다.
+   */
+  function openPanel(name: "회전" | "크기") {
+    rendered = renderToolbar();
+    const { container, props } = rendered as ReturnType<typeof renderToolbar>;
+    const trigger = container.querySelector<HTMLButtonElement>(
+      `[aria-label="${name}"]`,
+    );
+    act(() => {
+      trigger?.focus();
+      trigger?.click();
+    });
+    return {
+      props,
+      trigger,
+      dialog: () => container.querySelector<HTMLElement>('[role="dialog"]'),
+    };
+  }
+
+  /**
+   * 현재 focus 위치에서 Escape keydown을 보낸다.
+   */
+  function pressEscape() {
+    act(() => {
+      document.activeElement?.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          bubbles: true,
+          cancelable: true,
+          key: "Escape",
+        }),
+      );
+    });
+  }
+
+  it.each([
+    ["회전", "회전 설정"],
+    ["크기", "크기 설정"],
+  ] as const)(
+    "%s 패널을 열면 이름 있는 패널로 focus를 옮긴다",
+    (name, label) => {
+      const { dialog } = openPanel(name);
+
+      expect(dialog()?.getAttribute("aria-label")).toBe(label);
+      expect(document.activeElement).toBe(dialog());
+    },
+  );
+
+  it("Escape를 누르면 입력 중이던 값을 적용하고 패널을 닫은 뒤 탭 버튼으로 돌아간다", () => {
+    const { props, trigger, dialog } = openPanel("회전");
+    const input = dialog()?.querySelector<HTMLInputElement>(
+      '[aria-label="회전 각도"]',
+    );
+    act(() => input?.focus());
+    typeValue(input as HTMLInputElement, "45");
+
+    pressEscape();
+
+    expect(dialog()).toBeNull();
+    expect(props.onApplyAngle).toHaveBeenCalledWith(45);
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("닫기 버튼을 누르면 탭 버튼으로 focus가 돌아간다", () => {
+    const { trigger, dialog } = openPanel("크기");
+
+    act(() => {
+      dialog()
+        ?.querySelector<HTMLButtonElement>('[aria-label="닫기"]')
+        ?.click();
+    });
+
+    expect(dialog()).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("바깥을 눌러 닫으면 focus를 탭 버튼으로 빼앗지 않는다", () => {
+    const { trigger, dialog } = openPanel("회전");
+
+    act(() => {
+      document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    });
+
+    expect(dialog()).toBeNull();
+    expect(document.activeElement).not.toBe(trigger);
+  });
+
+  it("키보드로 자르기에 들어가면 패널을 닫아 돌아왔을 때 다시 열리지 않는다", () => {
+    const { props, dialog } = openPanel("회전");
+    const { container, root } = rendered as ReturnType<typeof renderToolbar>;
+
+    // 키보드 활성화는 pointerdown 없이 click만 보낸다.
+    act(() => {
+      container
+        .querySelector<HTMLButtonElement>('[aria-label="자르기"]')
+        ?.click();
+    });
+    act(() => root.render(<Toolbar {...props} mode="crop" />));
+    act(() => root.render(<Toolbar {...props} mode="edit" />));
+
+    expect(dialog()).toBeNull();
+    expect(props.onEnterCrop).toHaveBeenCalledTimes(1);
+  });
 });

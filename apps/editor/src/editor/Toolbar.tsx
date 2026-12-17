@@ -8,7 +8,13 @@ import {
   RotateCw,
   X,
 } from "lucide-react";
-import type { FocusEvent, FormEvent, ReactNode } from "react";
+import {
+  type FocusEvent,
+  type FormEvent,
+  type ReactNode,
+  useEffect,
+  useRef,
+} from "react";
 import type {
   FabricScaleTransform,
   FabricTransformSnapshot,
@@ -90,6 +96,7 @@ export function Toolbar({
   const controlsDisabled = disabled || isBusy;
   const {
     angleDraft,
+    closeTransformPopover,
     currentTransform,
     openPopover,
     openTransformPopover,
@@ -189,7 +196,11 @@ export function Toolbar({
           aria-label="자르기"
           className={styles.toolTab}
           disabled={controlsDisabled}
-          onClick={onEnterCrop}
+          onClick={() => {
+            // 키보드 진입은 바깥 누름이 없어 열린 패널을 여기서 닫는다.
+            closeTransformPopover();
+            onEnterCrop();
+          }}
           title="자르기"
           type="button"
         >
@@ -217,6 +228,7 @@ export function Toolbar({
           {openPopover === "rotate" && currentTransform ? (
             <TransformPopover
               className={styles.rotatePopover}
+              label="회전 설정"
               onClose={() => openTransformPopover("rotate")}
             >
               <div className={styles.quickActions}>
@@ -291,7 +303,10 @@ export function Toolbar({
             <span className={styles.tabValue}>{scalePercent}%</span>
           </button>
           {openPopover === "scale" && sizeDraft ? (
-            <TransformPopover onClose={() => openTransformPopover("scale")}>
+            <TransformPopover
+              label="크기 설정"
+              onClose={() => openTransformPopover("scale")}
+            >
               <div className={styles.scaleGrid}>
                 <div
                   className={styles.scaleSizeRow}
@@ -375,14 +390,29 @@ function QuickActionButton({
 function TransformPopover({
   children,
   className = "",
+  label,
   onClose,
 }: {
   children: ReactNode;
   className?: string;
+  label: string;
   onClose(): void;
 }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  // 입력칸 대신 패널에 focus를 둔다. 모바일에서 화면 키보드가 바로 뜨지 않게 한다.
+  useEffect(() => {
+    dialogRef.current?.focus({ preventScroll: true });
+  }, []);
+
   return (
-    <div className={`${styles.transformPopover} ${className}`} role="dialog">
+    <div
+      aria-label={label}
+      className={`${styles.transformPopover} ${className}`}
+      ref={dialogRef}
+      role="dialog"
+      tabIndex={-1}
+    >
       {children}
       <button
         aria-label="닫기"

@@ -34,7 +34,7 @@ type UseToolbarTransformPopoverInput = {
 
 /**
  * toolbar의 scale/rotate popover 상태와 지연 적용 흐름을 관리한다.
- * 렌더링 markup과 분리해 draft 계산, outside click, debounce commit 계약을 한곳에 모은다.
+ * 렌더링 markup과 분리해 draft 계산, outside click, Escape, debounce commit 계약을 한곳에 모은다.
  */
 export function useToolbarTransformPopover({
   angle,
@@ -130,12 +130,27 @@ export function useToolbarTransformPopover({
     [angleApplyDraft, currentTransform, onApplyAngle, onApplyScale, scaleDraft],
   );
 
+  // 대기 중인 입력을 적용하고 패널을 닫는다. focus는 옮기지 않는다.
+  const closeTransformPopover = useCallback(() => {
+    if (!openPopover) return;
+    commitPendingPopover(openPopover);
+    setOpenPopover(null);
+  }, [commitPendingPopover, openPopover]);
+
+  // 패널 안에서 닫으면 focus가 문서 처음으로 떨어지므로 연 버튼에 돌려준다.
+  const dismissTransformPopover = useCallback(() => {
+    const anchor = openPopover === "rotate" ? rotateAnchorRef : scaleAnchorRef;
+    closeTransformPopover();
+    anchor.current
+      ?.querySelector<HTMLButtonElement>("button[aria-expanded]")
+      ?.focus();
+  }, [closeTransformPopover, openPopover]);
+
   const openTransformPopover = useCallback(
     (popover: TransformPopoverKind) => {
       const nextTransform = onReadTransform?.() ?? transform;
       if (openPopover === popover) {
-        commitPendingPopover(popover);
-        setOpenPopover(null);
+        dismissTransformPopover();
         return;
       }
       setActiveTransform(nextTransform);
@@ -146,7 +161,7 @@ export function useToolbarTransformPopover({
       setAngleApplyDraft(null);
       setOpenPopover(popover);
     },
-    [commitPendingPopover, onReadTransform, openPopover, transform],
+    [dismissTransformPopover, onReadTransform, openPopover, transform],
   );
 
   const selectInputValue = useCallback(
@@ -195,18 +210,25 @@ export function useToolbarTransformPopover({
       if (!(target instanceof Node)) return;
       if (scaleAnchorRef.current?.contains(target)) return;
       if (rotateAnchorRef.current?.contains(target)) return;
-      commitPendingPopover(openPopover);
-      setOpenPopover(null);
+      closeTransformPopover();
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
+      dismissTransformPopover();
     };
 
     document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [commitPendingPopover, openPopover]);
+  }, [closeTransformPopover, dismissTransformPopover, openPopover]);
 
   return {
     angleDraft,
+    closeTransformPopover,
     currentTransform,
     openPopover,
     openTransformPopover,

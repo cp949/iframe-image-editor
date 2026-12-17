@@ -297,3 +297,22 @@ test("원래대로 직후 되돌리기를 누르면 자르기와 회전이 살�
   await expect(undo).toBeHidden();
   await expect(reset).toBeEnabled();
 });
+
+for (const tabName of ["회전", "크기"]) {
+  test(`${tabName} 패널은 키보드로 열면 focus를 받고 Escape로 닫으면 탭에 돌려준다`, async ({
+    page,
+  }) => {
+    await openEditorWithImage(page, DESKTOP_VIEWPORT);
+    const tab = page.getByRole("button", { name: tabName, exact: true });
+    const panel = page.getByRole("dialog", { name: `${tabName} 설정` });
+
+    await tab.focus();
+    await page.keyboard.press("Enter");
+    await expect(panel).toBeFocused();
+
+    await page.keyboard.press("Escape");
+
+    await expect(panel).toBeHidden();
+    await expect(tab).toBeFocused();
+  });
+}
