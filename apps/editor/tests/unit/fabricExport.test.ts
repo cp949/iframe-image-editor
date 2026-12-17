@@ -12,6 +12,7 @@
 import type * as fabric from "fabric";
 import { describe, expect, it, vi } from "vitest";
 import {
+  exportFabricCanvasRegion,
   exportFabricCanvasRegionAsSvg,
   exportFabricCanvasRegionWithSvgRaster,
   getExportMultiplier,
@@ -74,6 +75,72 @@ describe("SVG 내보내기 배율 계산", () => {
 
   it("입력 크기가 0 이하이면 SVG multiplier는 1이다", () => {
     expect(getSvgExportMultiplier({ width: 0, height: 0 }, 512)).toBe(1);
+  });
+});
+
+describe("SVG 내보내기 확대 상한", () => {
+  it("확대 결과가 24MP를 넘지 않게 multiplier를 낮춘다", () => {
+    const multiplier = getSvgExportMultiplier(
+      { width: 100, height: 100 },
+      8192,
+    );
+    expect(100 * multiplier * (100 * multiplier)).toBeLessThanOrEqual(
+      24_000_001,
+    );
+    expect(multiplier).toBeGreaterThan(48);
+  });
+
+  it("이미 24MP를 넘는 영역은 확대하지 않고 원본 크기를 유지한다", () => {
+    expect(getSvgExportMultiplier({ width: 7000, height: 7000 }, 8192)).toBe(1);
+  });
+
+  it("축소 배율은 확대 상한의 영향을 받지 않는다", () => {
+    expect(getSvgExportMultiplier({ width: 16000, height: 8000 }, 8000)).toBe(
+      0.5,
+    );
+  });
+});
+
+describe("빈 export 결과 거절", () => {
+  it('canvas가 "data:,"를 돌려주면 region export가 실패한다', () => {
+    const { canvas } = createFakeFabricCanvas();
+    canvas.toDataURL.mockReturnValue("data:,");
+
+    expect(() =>
+      exportFabricCanvasRegion({
+        canvas: canvas as unknown as fabric.Canvas,
+        region: { left: 0, top: 0, width: 10, height: 10 },
+        maxLength: 0,
+      }),
+    ).toThrow("empty image");
+  });
+
+  it('canvas가 "data:,"를 돌려주면 SVG raster export가 실패하고 원본을 복원한다', async () => {
+    const { canvas } = createFakeFabricCanvas();
+    canvas.toDataURL.mockReturnValue("data:,");
+    const original = createFakeFabricImage({ visible: true });
+
+    await expect(
+      exportFabricCanvasRegionWithSvgRaster(
+        {
+          canvas: canvas as unknown as fabric.Canvas,
+          imageObject: original,
+          vectorSrc: "data:image/svg+xml,...",
+          region: { left: 0, top: 0, width: 10, height: 10 },
+          maxLength: 0,
+        },
+        {
+          rasterizeSvgForOutput: vi.fn(async (input) => ({
+            src: "data:image/png;base64,raster",
+            width: input.width,
+            height: input.height,
+            mimeType: "image/png" as const,
+          })),
+          createFabricImage: vi.fn(async () => createFakeFabricImage()),
+        },
+      ),
+    ).rejects.toThrow("empty image");
+    expect(original.visible).toBe(true);
   });
 });
 

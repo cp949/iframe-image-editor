@@ -256,6 +256,31 @@ describe("검증된 Image Editor command 생성", () => {
     });
   });
 
+  it.each([8193, 100000, 1024.5, Number.POSITIVE_INFINITY])(
+    "maxLength %s는 invalid_args로 거절하고 callback을 호출하지 않는다",
+    async (maxLength) => {
+      const callbacks = makeCallbacks();
+      const commands = createValidatedImageEditorCommands(callbacks);
+      await expect(commands.setImageMaxLength(maxLength)).rejects.toMatchObject(
+        {
+          code: "invalid_args",
+          command: "setImageMaxLength",
+        },
+      );
+      expect(callbacks.setImageMaxLength).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([0, 1024, 8192])(
+    "maxLength %s는 callback에 전달한다",
+    async (maxLength) => {
+      const callbacks = makeCallbacks();
+      const commands = createValidatedImageEditorCommands(callbacks);
+      await commands.setImageMaxLength(maxLength);
+      expect(callbacks.setImageMaxLength).toHaveBeenCalledWith(maxLength);
+    },
+  );
+
   it("잘못된 ratio는 invalid_args를 throw한다", async () => {
     const commands = createValidatedImageEditorCommands(makeCallbacks());
     await expect(

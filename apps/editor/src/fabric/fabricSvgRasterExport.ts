@@ -1,6 +1,7 @@
 import type * as fabric from "fabric";
 import { rasterizeSvgForOutput } from "../image/svgRasterize";
 import {
+  assertExportDataUrl,
   type ExportRegion,
   getSvgExportMultiplier,
   normalizeExportRegion,
@@ -166,7 +167,7 @@ export async function exportFabricCanvasRegionWithSvgRaster(
       }),
     );
     exportResult = {
-      value,
+      value: assertExportDataUrl(value),
       width: finalWidth,
       height: finalHeight,
       mimeType: "image/png",

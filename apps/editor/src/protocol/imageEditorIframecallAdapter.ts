@@ -3,6 +3,7 @@
 // 실제 runner 등록과 domain 연결은 상위 레이어에서 담당한다.
 
 import type { SerializedIframeCallError } from "@cp949/iframecall/iframe";
+import { MAX_IMAGE_OUTPUT_LENGTH } from "../image/imageSizePolicy";
 import type { EditorProtocolErrorCode } from "./types";
 
 export function createEditorProtocolError(
@@ -90,11 +91,16 @@ export function validateImageEditorCommandArgs(
         { command },
       );
     }
-    // 음수 maxLength는 export 크기 정책이 모호해지므로 명시적으로 거부한다.
-    if (!Number.isFinite(args[0]) || (args[0] as number) < 0) {
+    // 음수는 export 크기 정책이 모호하고, 상한 초과는 canvas 메모리 한도를 넘긴다.
+    const maxLength = args[0];
+    if (
+      !Number.isInteger(maxLength) ||
+      maxLength < 0 ||
+      maxLength > MAX_IMAGE_OUTPUT_LENGTH
+    ) {
       return createEditorProtocolError(
         "invalid_args",
-        "setImageMaxLength must be a finite non-negative number",
+        `setImageMaxLength must be an integer from 0 to ${MAX_IMAGE_OUTPUT_LENGTH}`,
         { command },
       );
     }

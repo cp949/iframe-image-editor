@@ -11,6 +11,7 @@ import {
 } from "@cp949/web-image-util";
 import type { ImageRequest } from "../state/editorState";
 import { detectImageFormat } from "./imageFormat";
+import { assertBlobImagePixelSize } from "./imageHeaderSize";
 import { createImagePipelineError } from "./imagePipelineError";
 import { MAX_IMAGE_INPUT_BYTES } from "./imageSizePolicy";
 
@@ -136,6 +137,8 @@ export async function defaultConvertImageSourceStringToDataUrl(
       maxBytes: MAX_IMAGE_INPUT_BYTES,
       timeoutMs: IMAGE_SOURCE_FETCH_TIMEOUT_MS,
     });
+    // decode를 시작하기 전에 헤더 크기로 거절한다.
+    await assertBlobImagePixelSize(fetched.blob);
     const blob =
       (options?.preserveSvgPathMimeHint ?? true)
         ? preserveSvgPathMimeHint(fetched.blob, resolvedSrc)

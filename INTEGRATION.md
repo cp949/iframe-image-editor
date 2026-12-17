@@ -184,7 +184,7 @@ editor는 6개 public command를 노출한다.
 |---------|------|-----------|
 | `updateImage` | 편집할 이미지 전달 | `image?: string` — data URL, SVG XML, HTTP(S) 절대 URL |
 | `setCropAspectRatios` | crop 비율 지정. 지정한 비율만 표시하고 자유 비율을 숨긴다. `[]`이면 기본 비율과 자유 비율로 돌아간다 | `ratios: ProtocolCropAspectRatio[]` |
-| `setImageMaxLength` | export output 최대 변 길이 설정 | `maxLength: number` (픽셀) |
+| `setImageMaxLength` | export output 최대 변 길이 설정 | `maxLength: number` (픽셀, 0–8192 정수. 0은 원본 크기) |
 | `requestImageResult` | host 주도 export 요청 | (없음) |
 | `getStateSnapshot` | 권위 초기 editor 상태 조회 | (없음) |
 | `cancel` | host 주도 취소 | (없음) |

@@ -11,6 +11,7 @@ import { preprocessJpegExifOrientationSource as defaultPreprocessJpegExifOrienta
 import type { ImageRequest, ImageVectorSource } from "../state/editorState";
 import { decodeImage as defaultDecodeImage } from "./decodeImage";
 import { fileToDataUrl as defaultFileToDataUrl } from "./imageFormat";
+import { assertDataUrlImagePixelSize } from "./imageHeaderSize";
 import {
   createImagePipelineError,
   type ImagePipelineError,
@@ -244,6 +245,9 @@ async function preprocessAndDecode(
   }
 
   const format = deps.formatHint ?? classifyImageSource(src);
+
+  // EXIF 정규화와 decode가 비트맵을 할당하기 전에 헤더 크기로 먼저 거절한다.
+  if (format !== "svg") assertDataUrlImagePixelSize(src);
 
   if (format === "svg" && isDataUrl(src)) {
     let preprocessedSrc: string;

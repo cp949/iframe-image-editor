@@ -6,6 +6,7 @@
  */
 import type * as fabric from "fabric";
 import {
+  assertExportDataUrl,
   type ExportRegion,
   getExportMultiplier,
   normalizeExportRegion,
@@ -58,7 +59,7 @@ export function exportFabricCanvasRegion(input: {
   );
 
   return {
-    value,
+    value: assertExportDataUrl(value),
     width: outputWidth,
     height: outputHeight,
     mimeType: "image/png",

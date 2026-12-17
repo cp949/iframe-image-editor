@@ -16,6 +16,7 @@ import type {
   PreprocessJpegExifOrientationDeps,
 } from "./types.ts";
 
+export { readJpegStoredSize } from "./parser.ts";
 export type {
   ExifOrientationPreprocessResult,
   ExifOrientationValue,

@@ -10,6 +10,10 @@ import { createImagePipelineError } from "./imagePipelineError";
 export const MAX_IMAGE_INPUT_BYTES = 20 * 1024 * 1024;
 export const MAX_IMAGE_INPUT_PIXELS = 24_000_000;
 
+// 출력 상한. host가 큰 maxLength를 넘겨도 canvas 할당이 메모리 한도를 넘지 않게 한다.
+export const MAX_IMAGE_OUTPUT_LENGTH = 8192;
+export const MAX_IMAGE_OUTPUT_PIXELS = MAX_IMAGE_INPUT_PIXELS;
+
 // 사용자 메시지에 그대로 노출되는 상한 표현. 상수와 단위만 분리해 메시지가 정책과 어긋나지 않게 한다.
 export const MAX_IMAGE_INPUT_MEGABYTES = 20;
 export const MAX_IMAGE_INPUT_MEGAPIXELS = 24;
