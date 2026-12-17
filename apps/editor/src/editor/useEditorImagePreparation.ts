@@ -6,9 +6,13 @@
 import { type RefObject, useCallback, useRef } from "react";
 import type { FabricEditorHandle } from "../fabric/fabricTypes";
 import {
+  type ImageLoadError,
+  mapFileLoadError,
+  mapStringLoadError,
+} from "../image/imageLoadError";
+import {
   getImageFileInputError,
   type ImagePipelineInput,
-  isImagePipelineError,
   prepareImageSource,
 } from "../image/imagePipeline";
 import type { ImageEditorProtocolHandle } from "../protocol/useImageEditorProtocol";
@@ -16,11 +20,13 @@ import type { EditorAction } from "../state/editorReducer";
 import type { EditorState, ImageRequest } from "../state/editorState";
 import { createEditorImagePreparationLifecycle } from "./editorImagePreparationLifecycle";
 import type { ExportGuard } from "./exportGuard";
+import type { ImageWorkCoordinator } from "./imageWorkCoordinator";
 
 type UseEditorImagePreparationInput = {
   dispatch: (action: EditorAction) => void;
   exportGuard: Pick<ExportGuard, "invalidate">;
   fabricEditorRef: RefObject<FabricEditorHandle | null>;
+  imageWork: ImageWorkCoordinator;
   protocolHandleRef: RefObject<ImageEditorProtocolHandle>;
   stateRef: RefObject<EditorState>;
 };
@@ -29,8 +35,8 @@ type ImagePrepareRunOptions = {
   input: ImagePipelineInput;
   getDirty?: () => boolean;
   loadKeyPrefix: "paste" | "ui";
-  mapError: (err: unknown) => MappedImageError;
-  validateBeforeLoading?: () => MappedImageError | null;
+  mapError: (err: unknown) => ImageLoadError;
+  validateBeforeLoading?: () => ImageLoadError | null;
 };
 
 /**
@@ -41,25 +47,20 @@ export function useEditorImagePreparation({
   dispatch,
   exportGuard,
   fabricEditorRef,
+  imageWork,
   protocolHandleRef,
   stateRef,
 }: UseEditorImagePreparationInput) {
-  const imageRequestSeqRef = useRef(0);
-  const generationSeqRef = useRef(0);
   const lifecycleRef = useRef(createEditorImagePreparationLifecycle());
 
-  const invalidateGeneration = useCallback(() => {
+  // UI 입력, host command, cancel이 공유하는 단일 무효화 경로.
+  const invalidateEditorWork = useCallback(() => {
     const currentLoadKey =
       stateRef.current.image?.loadKey ?? stateRef.current.image?.src;
-    generationSeqRef.current += 1;
+    imageWork.invalidate();
     exportGuard.invalidate();
     lifecycleRef.current.invalidateGeneration(currentLoadKey);
-  }, [exportGuard, stateRef]);
-
-  const invalidateEditorWork = useCallback(() => {
-    imageRequestSeqRef.current += 1;
-    invalidateGeneration();
-  }, [invalidateGeneration]);
+  }, [exportGuard, imageWork, stateRef]);
 
   const waitForImageReadyForExport = useCallback(
     (loadKey: string) => {
@@ -89,7 +90,7 @@ export function useEditorImagePreparation({
   }, [dispatch, invalidateEditorWork]);
 
   const sendMappedImageError = useCallback(
-    (mapped: MappedImageError) => {
+    (mapped: ImageLoadError) => {
       dispatch({
         type: "image/error",
         code: mapped.code,
@@ -112,11 +113,10 @@ export function useEditorImagePreparation({
       mapError,
       validateBeforeLoading,
     }: ImagePrepareRunOptions) => {
-      const requestSeq = imageRequestSeqRef.current + 1;
-      imageRequestSeqRef.current = requestSeq;
       // paste 교체 여부처럼 현재 generation을 무효화하기 전에 읽어야 하는 값을 먼저 고정한다.
       const dirty = getDirty?.();
-      invalidateGeneration();
+      invalidateEditorWork();
+      const ticket = imageWork.observe();
 
       // non-image File은 기존처럼 loading 상태를 만들지 않고 즉시 거절한다.
       const inputError = validateBeforeLoading?.();
@@ -129,8 +129,8 @@ export function useEditorImagePreparation({
 
       try {
         const prepared = await prepareImageSource(input);
-        if (imageRequestSeqRef.current !== requestSeq) return;
-        const loadKey = `${loadKeyPrefix}:${requestSeq}`;
+        if (ticket.isStale()) return;
+        const loadKey = imageWork.nextLoadKey(loadKeyPrefix);
         const loadedImage: ImageRequest = {
           ...prepared,
           loadKey,
@@ -143,13 +143,14 @@ export function useEditorImagePreparation({
         if (dirty !== undefined) loadedAction.dirty = dirty;
         dispatch(loadedAction);
       } catch (err) {
-        if (imageRequestSeqRef.current !== requestSeq) return;
+        if (ticket.isStale()) return;
         sendMappedImageError(mapError(err));
       }
     },
     [
       dispatch,
-      invalidateGeneration,
+      imageWork,
+      invalidateEditorWork,
       rememberPrepareFallback,
       sendMappedImageError,
     ],
@@ -166,7 +167,7 @@ export function useEditorImagePreparation({
           src,
         },
         loadKeyPrefix: "ui",
-        mapError: mapLoadImageError,
+        mapError: mapStringLoadError,
       });
     },
     [runImagePrepare],
@@ -182,7 +183,7 @@ export function useEditorImagePreparation({
           source: "ui",
         },
         loadKeyPrefix: "ui",
-        mapError: mapLoadFileError,
+        mapError: mapFileLoadError,
         validateBeforeLoading: () => getImageFileInputError(file),
       });
     },
@@ -203,7 +204,7 @@ export function useEditorImagePreparation({
           source: "ui",
         },
         loadKeyPrefix: "paste",
-        mapError: mapLoadFileError,
+        mapError: mapFileLoadError,
         validateBeforeLoading: () => getImageFileInputError(file),
       });
     },
@@ -247,81 +248,14 @@ export function useEditorImagePreparation({
     [dispatch, protocolHandleRef, stateRef],
   );
 
-  const createCropLoadKey = useCallback(() => {
-    imageRequestSeqRef.current += 1;
-    return `crop:${imageRequestSeqRef.current}`;
-  }, []);
-
   return {
     clearImage,
-    createCropLoadKey,
-    generationSeqRef,
     handleFabricImageLoadFailed,
     handleFabricImageReady,
-    imageRequestSeqRef,
     invalidateEditorWork,
-    invalidateGeneration,
     loadFile,
     loadImage,
     loadPastedFile,
     waitForImageReadyForExport,
-  };
-}
-
-type MappedImageError = {
-  code: "image_decode_failed" | "invalid_image" | "image_too_large";
-  message: string;
-};
-
-/**
- * loadImage catch에서 reducer/protocol에 같이 보낼 code/message를 결정한다.
- * pipeline invalid_image와 image_too_large는 adapter가 준 메시지를 그대로 전달해
- * 정책별 사용자 안내(예: 24MP 상한 안내)를 host와 UI에 동일하게 노출한다.
- * image_decode_failed와 unknown 예외만 loadImage 전용 사용자 메시지로 통일한다.
- */
-function mapLoadImageError(err: unknown): MappedImageError {
-  if (isImagePipelineError(err)) {
-    if (err.code === "invalid_image") {
-      return { code: "invalid_image", message: err.message };
-    }
-    if (err.code === "image_too_large") {
-      return { code: "image_too_large", message: err.message };
-    }
-    if (err.code === "image_decode_failed") {
-      return {
-        code: "image_decode_failed",
-        message: "Choose a valid image file and try again.",
-      };
-    }
-  }
-  return {
-    code: "image_decode_failed",
-    message: "Choose a valid image file and try again.",
-  };
-}
-
-/**
- * loadFile catch에서 reducer/protocol에 같이 보낼 code/message를 결정한다.
- * pipeline invalid_image와 image_too_large는 adapter 메시지를 유지하고,
- * 그 외(image_decode_failed, unknown) 실패는 file 경로 사용자 메시지로 통일한다.
- */
-function mapLoadFileError(err: unknown): MappedImageError {
-  if (isImagePipelineError(err)) {
-    if (err.code === "invalid_image") {
-      return { code: "invalid_image", message: err.message };
-    }
-    if (err.code === "image_too_large") {
-      return { code: "image_too_large", message: err.message };
-    }
-    if (err.code === "image_decode_failed") {
-      return {
-        code: "image_decode_failed",
-        message: "The image could not be read.",
-      };
-    }
-  }
-  return {
-    code: "image_decode_failed",
-    message: "The image could not be read.",
   };
 }

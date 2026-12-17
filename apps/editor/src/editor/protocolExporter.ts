@@ -2,8 +2,12 @@ import { createStateChangedPayload } from "../protocol/messages";
 import type { EditorImageResult } from "../protocol/types";
 import type { OrchestrationDeps } from "./editorProtocolOrchestrationTypes";
 import type { ExportOutcome } from "./exportGuard";
+import { runUnlessStale } from "./imageWorkCoordinator";
 import type { ProtocolImageLoader } from "./protocolImageLoader";
-import type { ProtocolWorkCoordinator } from "./protocolWorkCoordinator";
+import {
+  createNotApplicableError,
+  isNotApplicableError,
+} from "./protocolNotApplicableError";
 
 export type ProtocolExporter = {
   requestImageResult: () => Promise<EditorImageResult>;
@@ -16,12 +20,11 @@ export type ProtocolExporter = {
 export function createProtocolExporter(input: {
   deps: OrchestrationDeps;
   imageLoader: Pick<ProtocolImageLoader, "hasPendingLoad">;
-  work: ProtocolWorkCoordinator;
 }): ProtocolExporter {
-  const { deps, imageLoader, work } = input;
+  const { deps, imageLoader } = input;
 
   const createStaleExportError = () =>
-    work.createNotApplicableError(
+    createNotApplicableError(
       "Export request superseded.",
       "requestImageResult",
     );
@@ -75,18 +78,18 @@ export function createProtocolExporter(input: {
   const requestImageResult = async (): Promise<EditorImageResult> => {
     assertExportCanStart();
     const token = deps.exportGuard.tryBeginExport();
-    const generation = work.readGeneration();
+    const ticket = deps.imageWork.observe();
     sendExportStateChanged(true);
 
     let outcome: ExportOutcome | null = null;
     try {
-      const result = await deps.exportResult({
-        maxLength: deps.getImageMaxLength(),
-        mimeType: "image/png",
-      });
-      if (work.readGeneration() !== generation) {
-        throw createStaleExportError();
-      }
+      const result = await runUnlessStale(ticket, () =>
+        deps.exportResult({
+          maxLength: deps.getImageMaxLength(),
+          mimeType: "image/png",
+        }),
+      );
+      if (!result) throw createStaleExportError();
       outcome = { type: "succeeded" };
       sendExportStateChanged(false);
       return {
@@ -96,11 +99,8 @@ export function createProtocolExporter(input: {
         mimeType: result.mimeType,
       };
     } catch (caught) {
-      if (work.isNotApplicableError(caught)) {
+      if (isNotApplicableError(caught)) {
         throw caught;
-      }
-      if (work.readGeneration() !== generation) {
-        throw createStaleExportError();
       }
       const failure = createExportFailedError();
       outcome = { type: "failed", message: failure.message };
@@ -113,14 +113,11 @@ export function createProtocolExporter(input: {
 
   const assertExportCanStart = (): void => {
     if (imageLoader.hasPendingLoad()) {
-      throw work.createNotApplicableError(
-        "Image is loading.",
-        "requestImageResult",
-      );
+      throw createNotApplicableError("Image is loading.", "requestImageResult");
     }
 
     if (deps.exportGuard.isInFlight()) {
-      throw work.createNotApplicableError(
+      throw createNotApplicableError(
         "Editor is already exporting.",
         "requestImageResult",
       );
@@ -133,7 +130,7 @@ export function createProtocolExporter(input: {
         : snapshot.mode === "crop"
           ? "Cannot export while in crop mode."
           : "Editor is not ready to export.";
-      throw work.createNotApplicableError(message, "requestImageResult");
+      throw createNotApplicableError(message, "requestImageResult");
     }
 
     const currentImage = deps.getCurrentImage?.();
@@ -142,10 +139,7 @@ export function createProtocolExporter(input: {
       currentImageReadyKey &&
       deps.isImageReadyForExport?.(currentImageReadyKey) === false
     ) {
-      throw work.createNotApplicableError(
-        "Image is loading.",
-        "requestImageResult",
-      );
+      throw createNotApplicableError("Image is loading.", "requestImageResult");
     }
   };
 

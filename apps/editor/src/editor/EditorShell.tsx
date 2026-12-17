@@ -15,6 +15,7 @@ import {
   EditorToolbarFooter,
   EditorWorkspace,
 } from "./EditorShellSections";
+import { createImageWorkCoordinator } from "./imageWorkCoordinator";
 import { useCropTransitions } from "./useCropTransitions";
 import { useEditorImageDownload } from "./useEditorImageDownload";
 import { useEditorImageExport } from "./useEditorImageExport";
@@ -45,6 +46,8 @@ function EditorWorkbench({ title }: { title?: string }) {
   const { state, dispatch } = useEditorState();
   const fabricEditorRef = useRef<FabricEditorHandle>(null);
   const exportGuardRef = useRef(createExportGuard({ dispatch }));
+  // load, export, crop이 "아직 최신 작업인가"를 판정하는 단일 출처다.
+  const [imageWork] = useState(createImageWorkCoordinator);
   // canvas와 하단 바는 형제라, 바에 표시할 canvas 상태와 배율 UI 자리를 여기서 잇는다.
   const [imageAngle, setImageAngle] = useState(0);
   const [imageScalePercent, setImageScalePercent] = useState(100);
@@ -72,11 +75,8 @@ function EditorWorkbench({ title }: { title?: string }) {
   const protocolHandleRef = useRef(createNoopHandle());
 
   const {
-    createCropLoadKey,
-    generationSeqRef,
     handleFabricImageLoadFailed,
     handleFabricImageReady,
-    imageRequestSeqRef,
     invalidateEditorWork,
     loadFile,
     loadPastedFile,
@@ -85,6 +85,7 @@ function EditorWorkbench({ title }: { title?: string }) {
     dispatch,
     exportGuard: exportGuardRef.current,
     fabricEditorRef,
+    imageWork,
     protocolHandleRef,
     stateRef,
   });
@@ -93,8 +94,7 @@ function EditorWorkbench({ title }: { title?: string }) {
     canApply,
     exportGuard: exportGuardRef.current,
     fabricEditorRef,
-    generationSeqRef,
-    imageRequestSeqRef,
+    imageWork,
     isExporting,
     protocolHandleRef,
     state,
@@ -103,8 +103,7 @@ function EditorWorkbench({ title }: { title?: string }) {
     canApply,
     exportGuard: exportGuardRef.current,
     fabricEditorRef,
-    generationSeqRef,
-    imageRequestSeqRef,
+    imageWork,
     isExporting,
     state,
   });
@@ -113,7 +112,7 @@ function EditorWorkbench({ title }: { title?: string }) {
     dispatch,
     exportGuard: exportGuardRef.current,
     fabricEditorRef,
-    generationSeqRef,
+    imageWork,
     invalidateEditorWork,
     protocolHandleRef,
     snapshot,
@@ -125,7 +124,7 @@ function EditorWorkbench({ title }: { title?: string }) {
 
   const { handleApplyCrop, handleCancelCrop, handleEnterCrop } =
     useCropTransitions({
-      createCropLoadKey,
+      imageWork,
       dispatch,
       exportGuard: exportGuardRef.current,
       fabricEditorRef,

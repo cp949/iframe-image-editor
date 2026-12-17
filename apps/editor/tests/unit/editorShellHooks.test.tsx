@@ -8,6 +8,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useEditorImageDownload } from "../../src/editor/useEditorImageDownload";
 import { useEditorImageExport } from "../../src/editor/useEditorImageExport";
+import { createImageWorkCoordinator } from "../../src/editor/imageWorkCoordinator";
 import { useEditorImagePreparation } from "../../src/editor/useEditorImagePreparation";
 import { useEditorProtocolBridge } from "../../src/editor/useEditorProtocolBridge";
 import { createExportGuard } from "../../src/editor/exportGuard";
@@ -141,7 +142,7 @@ function renderProtocolBridgeHook(input: {
   const waitForImageReadyForExport =
     input.waitForImageReadyForExport ?? vi.fn().mockResolvedValue(true);
   const exportGuardForTest = createExportGuard({ dispatch });
-  const generationSeqRefForTest: { current: number } = { current: 0 };
+  const imageWorkForTest = createImageWorkCoordinator();
   const protocolHandleRefForTest: { current: ImageEditorProtocolHandle } = {
     current: protocolBridgeMocks.protocolHandle,
   };
@@ -177,8 +178,6 @@ function renderProtocolBridgeHook(input: {
     currentState: EditorState;
   }) {
     const fabricEditorRef = useRef<FabricEditorHandle | null>(fabricHandle);
-    const generationSeqRef = useRef(generationSeqRefForTest.current);
-    generationSeqRef.current = generationSeqRefForTest.current;
     const protocolHandleRef = useRef(protocolHandleRefForTest.current);
     const stateRef = useRef(props.currentState);
     const snapshotRef = useRef(props.currentSnapshot);
@@ -188,7 +187,7 @@ function renderProtocolBridgeHook(input: {
       dispatch,
       exportGuard: exportGuardForTest,
       fabricEditorRef,
-      generationSeqRef,
+      imageWork: imageWorkForTest,
       invalidateEditorWork,
       protocolHandleRef,
       snapshot: props.currentSnapshot,
@@ -224,7 +223,7 @@ function renderProtocolBridgeHook(input: {
     exportPreferredResultMock,
     exportResultMock,
     fabricHandle,
-    generationSeqRefForTest,
+    imageWorkForTest,
     invalidateEditorWork,
     protocolHandleRefForTest,
     rerender,
@@ -256,14 +255,17 @@ function renderPreparationHook(initialState: EditorState) {
     current: null,
   };
   const stateRefForTest: { current: EditorState } = { current: initialState };
-  // invalidateGeneration이 실제로 exportGuard.invalidate()를 호출하는지
+  // invalidateEditorWork이 실제로 exportGuard.invalidate()를 호출하는지
   // 테스트에서 관찰할 수 있도록 Harness 밖에서 참조를 고정해 둔다.
   const exportGuardForTest = createExportGuard({ dispatch });
+
+  const imageWorkForTest = createImageWorkCoordinator();
 
   function Harness() {
     const fabricEditorRef = useRef<FabricEditorHandle | null>(fabricHandle);
     const protocolHandleRef = useRef(protocolHandle);
     resultRef.current = useEditorImagePreparation({
+      imageWork: imageWorkForTest,
       dispatch,
       exportGuard: exportGuardForTest,
       fabricEditorRef,
@@ -283,6 +285,7 @@ function renderPreparationHook(initialState: EditorState) {
     dispatchCalls,
     exportGuardForTest,
     fabricHandle,
+    imageWorkForTest,
     protocolHandle,
     resultRef,
     root,
@@ -344,8 +347,7 @@ function renderExportHook(input: {
   const exportGuardForTest = createExportGuard({ dispatch });
   // 테스트가 hook 내부의 stale guard를 직접 조작할 수 있도록 useRef 대신 일반 객체로 둔다.
   // RefObject<number>는 구조적으로 { current } 형태만 요구하므로 React ref가 아니어도 된다.
-  const generationSeqRefForTest: { current: number } = { current: 0 };
-  const imageRequestSeqRefForTest: { current: number } = { current: 0 };
+  const imageWorkForTest = createImageWorkCoordinator();
 
   function Harness() {
     const fabricEditorRef = useRef<FabricEditorHandle | null>(fabricHandle);
@@ -354,8 +356,7 @@ function renderExportHook(input: {
       canApply: input.canApply ?? true,
       exportGuard: exportGuardForTest,
       fabricEditorRef,
-      generationSeqRef: generationSeqRefForTest,
-      imageRequestSeqRef: imageRequestSeqRefForTest,
+      imageWork: imageWorkForTest,
       isExporting: input.isExporting ?? false,
       protocolHandleRef,
       state,
@@ -374,8 +375,7 @@ function renderExportHook(input: {
     exportPreferredResultMock,
     exportResultMock,
     fabricHandle,
-    generationSeqRefForTest,
-    imageRequestSeqRefForTest,
+    imageWorkForTest,
     protocolHandle,
     resultRef,
     root,
@@ -434,8 +434,7 @@ function renderDownloadHook(input: {
   const resultRef: { current: DownloadHookResult | null } = { current: null };
   const exportGuardForTest = createExportGuard({ dispatch });
   // 테스트가 hook 내부의 stale guard를 직접 조작할 수 있도록 useRef 대신 일반 객체로 둔다.
-  const generationSeqRefForTest: { current: number } = { current: 0 };
-  const imageRequestSeqRefForTest: { current: number } = { current: 0 };
+  const imageWorkForTest = createImageWorkCoordinator();
 
   function Harness() {
     const fabricEditorRef = useRef<FabricEditorHandle | null>(fabricHandle);
@@ -444,8 +443,7 @@ function renderDownloadHook(input: {
       downloadImage: input.useDefaultDownload ? undefined : downloadImage,
       exportGuard: exportGuardForTest,
       fabricEditorRef,
-      generationSeqRef: generationSeqRefForTest,
-      imageRequestSeqRef: imageRequestSeqRefForTest,
+      imageWork: imageWorkForTest,
       isExporting: input.isExporting ?? false,
       state,
     });
@@ -465,8 +463,7 @@ function renderDownloadHook(input: {
     exportResultMock,
     exportSvgResultMock,
     fabricHandle,
-    generationSeqRefForTest,
-    imageRequestSeqRefForTest,
+    imageWorkForTest,
     resultRef,
     root,
   };
@@ -809,7 +806,7 @@ describe("useEditorImagePreparation", () => {
   });
 
   it("stale된 첫 요청의 pipeline 실패는 lifecycle error notify를 보내지 않는다", async () => {
-    // 첫 호출이 await 중일 때 두 번째 호출이 imageRequestSeqRef를 증가시키면
+    // 첫 호출이 await 중일 때 두 번째 호출이 작업 세대를 올리면
     // 첫 호출의 catch는 stale로 판정되어 reducer/protocol error를 보내선 안 된다.
     let resolveSecond: (() => void) | null = null;
     vi.mocked(prepareImageSource)
@@ -840,7 +837,7 @@ describe("useEditorImagePreparation", () => {
       const firstCall = rendered.resultRef.current?.loadImage(
         "data:image/png;base64,first",
       );
-      // 두 번째 호출로 imageRequestSeqRef를 증가시킨 뒤 첫 호출의 catch가 stale guard를 타도록 한다.
+      // 두 번째 호출로 작업 세대를 올린 뒤 첫 호출의 catch가 stale guard를 타도록 한다.
       const secondCall = rendered.resultRef.current?.loadImage(
         "data:image/png;base64,second",
       );
@@ -859,16 +856,16 @@ describe("useEditorImagePreparation", () => {
     unmountHook(rendered);
   });
 
-  it("invalidateGeneration을 호출하면 exportGuard도 invalidate되어 in-flight 상태가 해제된다", () => {
+  it("invalidateEditorWork을 호출하면 exportGuard도 invalidate되어 in-flight 상태가 해제된다", () => {
     // stale export가 나중에 끝나며 새 export의 in-flight 상태를 지우는 race를 막는 것이
-    // ExportGuard 통합의 핵심 목적이다. invalidateGeneration은 그 유일한 프로덕션 진입점이므로
-    // exportGuard.invalidate() 호출이 실제로 배선되어 있는지 여기서 직접 확인해야 한다.
+    // ExportGuard 통합의 핵심 목적이다. invalidateEditorWork은 그 유일한 프로덕션 진입점이므로
+    // exportGuard.invalidate() 호출이 실제로 연결되어 있는지 여기서 직접 확인해야 한다.
     const rendered = renderPreparationHook(createReadyState());
     rendered.exportGuardForTest.tryBeginExport();
     expect(rendered.exportGuardForTest.isInFlight()).toBe(true);
 
     act(() => {
-      rendered.resultRef.current?.invalidateGeneration();
+      rendered.resultRef.current?.invalidateEditorWork();
     });
 
     expect(rendered.exportGuardForTest.isInFlight()).toBe(false);
@@ -980,7 +977,7 @@ describe("useEditorImageExport", () => {
   });
 
   it("stale된 export의 실패는 reducer error도 protocol error도 만들지 않는다", async () => {
-    // exportPreferredResult가 pending인 동안 imageRequestSeq가 바뀐 뒤(예: 새 이미지 교체)
+    // exportPreferredResult가 pending인 동안 작업 세대가 바뀐 뒤(예: 새 이미지 교체)
     // 뒤늦게 실패하면, 이 실패는 이미 지나간 요청의 것이므로 최신 상태를 건드리면 안 된다.
     let rejectExport: ((error: unknown) => void) | null = null;
     const pendingExport = new Promise<never>((_, reject) => {
@@ -992,7 +989,7 @@ describe("useEditorImageExport", () => {
 
     await act(async () => {
       const requestPromise = rendered.resultRef.current?.requestResultFromUi();
-      rendered.imageRequestSeqRefForTest.current += 1;
+      rendered.imageWorkForTest.invalidate();
       rejectExport?.(new Error("stale failure"));
       await requestPromise;
     });
@@ -1182,7 +1179,7 @@ describe("useEditorImageDownload", () => {
     await act(async () => {
       const requestPromise =
         rendered.resultRef.current?.requestDownloadFromUi();
-      rendered.imageRequestSeqRefForTest.current += 1;
+      rendered.imageWorkForTest.invalidate();
       resolveExport?.({
         height: 80,
         mimeType: "image/png",
@@ -1213,7 +1210,7 @@ describe("useEditorImageDownload", () => {
     await act(async () => {
       const requestPromise =
         rendered.resultRef.current?.requestDownloadFromUi();
-      rendered.imageRequestSeqRefForTest.current += 1;
+      rendered.imageWorkForTest.invalidate();
       rejectExport?.(new Error("stale failure"));
       await requestPromise;
     });
@@ -1266,6 +1263,41 @@ describe("useEditorProtocolBridge", () => {
       protocolBridgeMocks.protocolHandle.sendStateChanged,
     ).toHaveBeenCalledWith(expect.objectContaining({ isDirty: true }));
 
+    unmountHook(rendered);
+  });
+
+  it("command가 이미 보낸 stateChanged는 state가 반영돼도 다시 보내지 않는다", async () => {
+    const rendered = renderProtocolBridgeHook({});
+    let resolveExport: (value: unknown) => void = () => {};
+    rendered.exportPreferredResultMock.mockReturnValue(
+      new Promise((resolve) => {
+        resolveExport = resolve;
+      }),
+    );
+
+    const pending = protocolBridgeMocks.latestCommands?.requestImageResult();
+    const exportingState: EditorState = {
+      ...rendered.stateRefForTest.current,
+      operation: "exporting",
+    };
+    rendered.rerender(
+      exportingState,
+      createEditorStateSnapshot(exportingState),
+    );
+
+    expect(
+      protocolBridgeMocks.protocolHandle.sendStateChanged,
+    ).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      resolveExport({
+        height: 80,
+        mimeType: "image/png",
+        value: "data:image/png;base64,bridge-result",
+        width: 100,
+      });
+      await pending;
+    });
     unmountHook(rendered);
   });
 

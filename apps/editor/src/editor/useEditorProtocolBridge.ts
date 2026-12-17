@@ -1,10 +1,11 @@
-// iframecall protocol wiring을 한 곳에서 관리한다.
+// iframecall protocol 연결을 한 곳에서 관리한다.
 // EditorShell은 이 hook이 반환하는 cancel 실행 함수만 사용하고, notify/command 세부 흐름은 여기서 닫는다.
 
 import { type RefObject, useCallback, useEffect, useRef } from "react";
 import type { FabricEditorHandle } from "../fabric/fabricTypes";
 import { prepareImageSource } from "../image/imagePipeline";
 import { createStateChangedPayload } from "../protocol/messages";
+import type { EditorStateChangedPayload } from "../protocol/types";
 import {
   type ImageEditorProtocolHandle,
   useImageEditorProtocol,
@@ -16,12 +17,13 @@ import {
   type OrchestrationDeps,
 } from "./editorProtocolOrchestration";
 import type { ExportGuard } from "./exportGuard";
+import type { ImageWorkCoordinator } from "./imageWorkCoordinator";
 
 type UseEditorProtocolBridgeInput = {
   dispatch: (action: EditorAction) => void;
   exportGuard: ExportGuard;
   fabricEditorRef: RefObject<FabricEditorHandle | null>;
-  generationSeqRef: RefObject<number>;
+  imageWork: ImageWorkCoordinator;
   invalidateEditorWork: () => void;
   protocolHandleRef: RefObject<ImageEditorProtocolHandle>;
   snapshot: EditorStateSnapshot;
@@ -39,7 +41,7 @@ export function useEditorProtocolBridge({
   dispatch,
   exportGuard,
   fabricEditorRef,
-  generationSeqRef,
+  imageWork,
   invalidateEditorWork,
   protocolHandleRef,
   snapshot,
@@ -48,6 +50,9 @@ export function useEditorProtocolBridge({
   stateRef,
   waitForImageReadyForExport,
 }: UseEditorProtocolBridgeInput) {
+  // stateChanged는 command와 effect 양쪽에서 나가므로 마지막 전송 payload를 함께 본다.
+  const prevStateChangedKeyRef = useRef<string>("");
+
   const protocolImageMaxLengthRef = useRef(state.imageMaxLength);
   protocolImageMaxLengthRef.current = state.imageMaxLength;
 
@@ -69,7 +74,7 @@ export function useEditorProtocolBridge({
     getCurrentCleanImage: () => stateRef.current.cleanImage,
     getCurrentDirty: () => stateRef.current.dirty,
     getImageMaxLength: () => protocolImageMaxLengthRef.current,
-    getEditorGeneration: () => generationSeqRef.current,
+    imageWork,
     invalidateEditorWork,
     exportGuard,
     isImageReadyForExport: (loadKey) =>
@@ -95,21 +100,30 @@ export function useEditorProtocolBridge({
     orchestrationCommandsRef.current,
   );
 
+  // payload 내용이 직전 전송과 같으면 보내지 않는다.
+  const sendStateChanged = useCallback(
+    (payload: EditorStateChangedPayload) => {
+      const key = JSON.stringify(payload);
+      if (key === prevStateChangedKeyRef.current) return;
+      prevStateChangedKeyRef.current = key;
+      protocolHandleRef.current.sendStateChanged(payload);
+    },
+    [protocolHandleRef],
+  );
+
   // 매 render마다 최신 handle로 갱신한다.
   protocolHandleRef.current = protocolHandle;
-  orchestrationDepsRef.current.protocolHandle = protocolHandle;
+  orchestrationDepsRef.current.protocolHandle = {
+    ...protocolHandle,
+    sendStateChanged,
+  };
 
-  // stateChanged notify는 payload 내용 동등성 기준으로 중복 전송을 막는다.
-  const prevStateChangedKeyRef = useRef<string>("");
   useEffect(() => {
     if (!protocolHandle.isActive) return;
-    const payload = createStateChangedPayload(snapshot);
-    const key = JSON.stringify(payload);
+    // ready 전 상태 변화는 아래 effect의 initial state가 대신한다.
     if (prevStateChangedKeyRef.current === "") return;
-    if (key === prevStateChangedKeyRef.current) return;
-    prevStateChangedKeyRef.current = key;
-    protocolHandle.sendStateChanged(payload);
-  }, [protocolHandle, snapshot]);
+    sendStateChanged(createStateChangedPayload(snapshot));
+  }, [protocolHandle, sendStateChanged, snapshot]);
 
   // handle이 활성화될 때 최초 1회 initial state + ready 전송 순서를 보장한다.
   useEffect(() => {

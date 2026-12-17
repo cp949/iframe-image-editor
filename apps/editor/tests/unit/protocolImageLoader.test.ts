@@ -490,17 +490,15 @@ describe("protocol image loader의 stale updateImage 처리", () => {
     expect(deps.handle.sendError).not.toHaveBeenCalled();
   });
 
-  it("레거시 load가 generation을 바꾸면 진행 중인 public updateImage는 stale reject된다", async () => {
-    let editorGeneration = 0;
+  it("레거시 load가 작업 세대를 바꾸면 진행 중인 public updateImage는 stale reject된다", async () => {
     const firstPrepare = createDeferred<PreparedImageSource>();
     const deps = makeDeps({
       prepareImageSource: vi.fn().mockReturnValueOnce(firstPrepare.promise),
-      getEditorGeneration: vi.fn(() => editorGeneration),
     });
     const orchestration = createEditorProtocolOrchestration(deps);
 
     const first = orchestration.updateImage("data:image/png;base64,first");
-    editorGeneration += 1;
+    deps.imageWork.invalidate();
     firstPrepare.resolve(DEFAULT_PREPARED_IMAGE);
 
     await expect(first).rejects.toMatchObject({
@@ -514,16 +512,14 @@ describe("protocol image loader의 stale updateImage 처리", () => {
   });
 
   it("레거시 load로 stale 처리된 뒤에도 다음 requestImageResult는 loading으로 막히지 않는다", async () => {
-    let editorGeneration = 0;
     const firstPrepare = createDeferred<PreparedImageSource>();
     const deps = makeDeps({
       prepareImageSource: vi.fn().mockReturnValueOnce(firstPrepare.promise),
-      getEditorGeneration: vi.fn(() => editorGeneration),
     });
     const orchestration = createEditorProtocolOrchestration(deps);
 
     const first = orchestration.updateImage("data:image/png;base64,first");
-    editorGeneration += 1;
+    deps.imageWork.invalidate();
     firstPrepare.resolve(DEFAULT_PREPARED_IMAGE);
 
     await expect(first).rejects.toMatchObject({
@@ -537,20 +533,18 @@ describe("protocol image loader의 stale updateImage 처리", () => {
     expect(deps.exportResult).toHaveBeenCalledTimes(1);
   });
 
-  it("레거시 load가 generation을 바꾸면 끝나지 않는 public updateImage도 abort 후 stale reject된다", async () => {
-    let editorGeneration = 0;
+  it("레거시 load가 작업 세대를 바꾸면 끝나지 않는 public updateImage도 abort 후 stale reject된다", async () => {
     let firstAbortSignal: AbortSignal | undefined;
     const deps = makeDeps({
       prepareImageSource: vi.fn().mockImplementationOnce((input) => {
         firstAbortSignal = input.abortSignal;
         return createNeverSettlingPromise<PreparedImageSource>();
       }),
-      getEditorGeneration: vi.fn(() => editorGeneration),
     });
     const orchestration = createEditorProtocolOrchestration(deps);
 
     const first = orchestration.updateImage("data:image/png;base64,first");
-    editorGeneration += 1;
+    deps.imageWork.invalidate();
 
     await expect(first).rejects.toMatchObject({
       code: "not_applicable",
@@ -609,12 +603,10 @@ describe("protocol image loader의 stale updateImage 처리", () => {
     expect(deps.handle.sendError).not.toHaveBeenCalled();
   });
 
-  it("패브릭 준비 대기 중 generation이 바뀌면 준비 완료 후 stale 처리한다", async () => {
-    let editorGeneration = 0;
+  it("패브릭 준비 대기 중 작업 세대가 바뀌면 준비 완료 후 stale 처리한다", async () => {
     const ready = createDeferred<boolean>();
     const waitForImageReadyForExport = vi.fn(() => ready.promise);
     const deps = makeDeps({
-      getEditorGeneration: vi.fn(() => editorGeneration),
       waitForImageReadyForExport,
     });
     const orchestration = createEditorProtocolOrchestration(deps);
@@ -624,7 +616,7 @@ describe("protocol image loader의 stale updateImage 처리", () => {
       expect(waitForImageReadyForExport).toHaveBeenCalledWith("protocol:1");
     });
 
-    editorGeneration += 1;
+    deps.imageWork.invalidate();
     ready.resolve(true);
 
     await expect(first).rejects.toMatchObject({

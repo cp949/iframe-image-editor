@@ -42,13 +42,9 @@ vi.mock("../../src/editor/useEditorImagePreparation", () => ({
 
       return {
         clearImage: vi.fn(),
-        createCropLoadKey: vi.fn(() => "crop:test"),
-        generationSeqRef: { current: 0 },
         handleFabricImageLoadFailed: vi.fn(),
         handleFabricImageReady: vi.fn(),
-        imageRequestSeqRef: { current: 0 },
         invalidateEditorWork: vi.fn(),
-        invalidateGeneration: vi.fn(),
         loadFile: vi.fn(),
         loadImage: vi.fn(),
         loadPastedFile: pasteListenerMocks.loadPastedFile,

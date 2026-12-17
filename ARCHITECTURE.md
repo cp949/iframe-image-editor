@@ -142,6 +142,14 @@ build 설정 `VITE_ALLOWED_PARENT_ORIGINS`가 있으면 해석한 origin이 목�
 
 origin 해석이 `null`로 떨어지면 runner는 `allowedOrigins: []`로 생성되어 inbound message가 모두 drop된다. `*`/`null`/빈 문자열 같은 비특정 origin은 wire 수준에서 거부한다.
 
+### 작업 무효화
+
+`updateImage`, export, download, crop 적용은 `imageWorkCoordinator` 하나로 최신 여부를 판정한다.
+
+- 새 load와 `cancel`은 진행 중인 작업을 모두 stale로 만든다.
+- stale 작업의 성공과 실패는 버린다.
+- 대체된 host command는 `not_applicable`로 끝난다.
+
 ### 권장 sandbox
 
 ```html

@@ -9,7 +9,6 @@ import type {
 } from "./editorProtocolOrchestrationTypes";
 import { createProtocolExporter } from "./protocolExporter";
 import { createProtocolImageLoader } from "./protocolImageLoader";
-import { createProtocolWorkCoordinator } from "./protocolWorkCoordinator";
 
 export type {
   OrchestrationCommands,
@@ -19,13 +18,16 @@ export type {
 export function createEditorProtocolOrchestration(
   deps: OrchestrationDeps,
 ): OrchestrationCommands {
-  const work = createProtocolWorkCoordinator(deps);
-  const imageLoader = createProtocolImageLoader({ deps, work });
-  const exporter = createProtocolExporter({ deps, imageLoader, work });
+  const imageLoader = createProtocolImageLoader(deps);
+  const exporter = createProtocolExporter({ deps, imageLoader });
 
+  // 새 command는 진행 중인 load와 export를 모두 끝낸다.
   const invalidatePendingWork = (): void => {
-    imageLoader.invalidatePendingLoad();
-    work.invalidatePendingWork();
+    if (deps.invalidateEditorWork) {
+      deps.invalidateEditorWork();
+      return;
+    }
+    deps.imageWork.invalidate();
   };
 
   const updateImage = async (image?: string): Promise<void> => {

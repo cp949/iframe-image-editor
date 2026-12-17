@@ -7,6 +7,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createExportGuard } from "../../src/editor/exportGuard";
+import { createImageWorkCoordinator } from "../../src/editor/imageWorkCoordinator";
 import { useCropTransitions } from "../../src/editor/useCropTransitions";
 import type { FabricEditorHandle } from "../../src/fabric/fabricTypes";
 import type { ImageEditorProtocolHandle } from "../../src/protocol/useImageEditorProtocol";
@@ -73,7 +74,7 @@ function renderCropTransitions(input?: {
     current: { sendError } as unknown as ImageEditorProtocolHandle,
   };
   const stateRef = { current: input?.state ?? createReadyState() };
-  const createCropLoadKey = vi.fn(() => "crop:1");
+  const imageWork = createImageWorkCoordinator();
 
   const resultRef: {
     current: ReturnType<
@@ -83,7 +84,7 @@ function renderCropTransitions(input?: {
 
   function Harness() {
     resultRef.current = useCropTransitions({
-      createCropLoadKey,
+      imageWork,
       dispatch,
       exportGuard,
       protocolHandleRef,
@@ -101,10 +102,10 @@ function renderCropTransitions(input?: {
     applyCrop,
     cancelCropMode,
     container,
-    createCropLoadKey,
     dispatch,
     enterCropMode,
     exportGuard,
+    imageWork,
     resultRef,
     root,
     sendError,
@@ -240,6 +241,37 @@ describe("useCropTransitions", () => {
       });
       await firstCall;
     });
+  });
+
+  it("crop 적용을 기다리는 사이 새 작업이 시작되면 결과를 버린다", async () => {
+    let resolveApply: (value: unknown) => void = () => {};
+    const applyCrop = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          resolveApply = resolve;
+        }),
+    );
+    rendered = renderCropTransitions({
+      applyCrop,
+      state: createReadyState({ editorMode: "crop" }),
+    });
+
+    await act(async () => {
+      const pending = rendered?.resultRef.current?.handleApplyCrop();
+      rendered?.imageWork.invalidate();
+      resolveApply({
+        image: {
+          src: "data:image/png;base64,cropped",
+          format: "png",
+          width: 80,
+          height: 80,
+        },
+      });
+      await pending;
+    });
+
+    expect(rendered.dispatch).not.toHaveBeenCalled();
+    expect(rendered.sendError).not.toHaveBeenCalled();
   });
 
   it("crop 모드가 아닐 때 적용을 요청하면 아무 일도 하지 않는다", async () => {

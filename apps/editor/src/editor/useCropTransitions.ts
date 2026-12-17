@@ -14,9 +14,13 @@ import {
   type EditorState,
 } from "../state/editorState";
 import type { ExportGuard } from "./exportGuard";
+import {
+  type ImageWorkCoordinator,
+  runUnlessStale,
+} from "./imageWorkCoordinator";
 
 type UseCropTransitionsInput = {
-  createCropLoadKey(): string;
+  imageWork: ImageWorkCoordinator;
   dispatch: (action: EditorAction) => void;
   exportGuard: Pick<ExportGuard, "isInFlight">;
   fabricEditorRef: RefObject<FabricEditorHandle | null>;
@@ -29,7 +33,7 @@ type UseCropTransitionsInput = {
  * 각 handler는 호출 시점의 stateRef를 다시 읽어 stale closure 없이 최신 가드를 적용한다.
  */
 export function useCropTransitions({
-  createCropLoadKey,
+  imageWork,
   dispatch,
   exportGuard,
   fabricEditorRef,
@@ -60,14 +64,20 @@ export function useCropTransitions({
       return;
     }
     cropApplyInFlightRef.current = true;
+    // apply를 기다리는 사이 새 이미지가 들어오면 crop 결과로 덮어쓰지 않는다.
+    const ticket = imageWork.observe();
     try {
-      const result = await fabricEditorRef.current?.applyCrop();
-      if (!result) throw new Error("Editor canvas is not ready.");
+      const result = await runUnlessStale(ticket, async () => {
+        const applied = await fabricEditorRef.current?.applyCrop();
+        if (!applied) throw new Error("Editor canvas is not ready.");
+        return applied;
+      });
+      if (!result) return;
       dispatch({
         type: "crop/applied",
         image: {
           ...result.image,
-          loadKey: createCropLoadKey(),
+          loadKey: imageWork.nextLoadKey("crop"),
         },
       });
     } catch {
@@ -81,7 +91,7 @@ export function useCropTransitions({
       cropApplyInFlightRef.current = false;
     }
   }, [
-    createCropLoadKey,
+    imageWork,
     dispatch,
     exportGuard,
     fabricEditorRef,

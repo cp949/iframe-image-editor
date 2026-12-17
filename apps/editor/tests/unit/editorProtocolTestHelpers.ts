@@ -6,6 +6,7 @@
 import { vi } from "vitest";
 import type { OrchestrationDeps } from "../../src/editor/editorProtocolOrchestration";
 import { createExportGuard } from "../../src/editor/exportGuard";
+import { createImageWorkCoordinator } from "../../src/editor/imageWorkCoordinator";
 import type { PreparedImageSource } from "../../src/image/imagePipeline";
 import type { ImageEditorProtocolHandle } from "../../src/protocol/useImageEditorProtocol";
 import type {
@@ -95,6 +96,7 @@ export function makeDeps(
     exportGuard: createExportGuard({ dispatch }),
     getSnapshot: vi.fn().mockReturnValue(makeSnapshot()),
     getImageMaxLength: vi.fn().mockReturnValue(0),
+    imageWork: createImageWorkCoordinator(),
     protocolHandle: handle,
     dispatchCalls,
     handle,

@@ -13,6 +13,7 @@ import type {
 import type { EditorAction } from "../state/editorReducer";
 import type { EditorStateSnapshot, ImageRequest } from "../state/editorState";
 import type { ExportGuard } from "./exportGuard";
+import type { ImageWorkCoordinator } from "./imageWorkCoordinator";
 
 export type OrchestrationDeps = {
   // protocol updateImage 입력 문자열을 image pipeline adapter로 정규화한다.
@@ -33,8 +34,9 @@ export type OrchestrationDeps = {
   // export 시 사용할 imageMaxLength를 동기로 조회한다.
   // EditorState.imageMaxLength는 snapshot에 없으므로 별도 dep으로 분리한다.
   getImageMaxLength: () => number;
-  // UI 경로와 public command 경로가 서로의 pending 작업을 stale 처리하도록 공유하는 generation.
-  getEditorGeneration?: () => number;
+  // UI 경로와 public command 경로가 서로의 pending 작업을 stale 처리하도록 공유한다.
+  imageWork: ImageWorkCoordinator;
+  // shell이 함께 정리해야 할 상태가 있으면 imageWork.invalidate 대신 호출한다.
   invalidateEditorWork?: () => void;
   // export-in-flight mutex와 그에 따른 reducer dispatch를 함께 소유한다.
   exportGuard: ExportGuard;
