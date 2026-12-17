@@ -2,6 +2,7 @@
  * 이미지 파일 헤더에서 픽셀 크기를 읽어 decode 전에 pixel 상한을 검사한다.
  *
  * 작은 파일도 decode하면 수 GB를 쓸 수 있으므로 비트맵을 만들기 전에 거절한다.
+ * 같은 magic byte로 raster 형식도 판정한다.
  * 크기를 읽지 못하는 형식과 손상된 헤더는 통과시키고 decode 후 검사에 맡긴다.
  */
 import { readJpegStoredSize } from "@repo/exif-orientation";
@@ -14,6 +15,25 @@ export type ImageHeaderSize = {
 
 // 대부분의 형식은 첫 수십 byte에 크기가 있다. JPEG만 EXIF/ICC 뒤로 밀릴 수 있다.
 const HEADER_PREFIX_BYTES = 64 * 1024;
+
+/**
+ * magic byte로 browser가 직접 decode할 수 있는 raster MIME을 판정한다.
+ * 서버가 보낸 Content-Type은 틀릴 수 있어 쓰지 않는다.
+ *
+ * @param bytes 파일 앞 12 byte 이상
+ * @returns PNG, JPEG, GIF, WebP, BMP의 MIME. 그 밖의 형식은 null
+ */
+export function sniffRasterMimeType(bytes: Uint8Array): string | null {
+  const text = (start: number, end: number) =>
+    String.fromCharCode(...bytes.subarray(start, end));
+
+  if (bytes[0] === 0xff && bytes[1] === 0xd8) return "image/jpeg";
+  if (bytes[0] === 0x89 && text(1, 4) === "PNG") return "image/png";
+  if (text(0, 4) === "GIF8") return "image/gif";
+  if (text(0, 4) === "RIFF" && text(8, 12) === "WEBP") return "image/webp";
+  if (text(0, 2) === "BM") return "image/bmp";
+  return null;
+}
 
 /**
  * PNG, JPEG, GIF, WebP, BMP 헤더에서 크기를 읽는다. magic byte로 형식을 판정한다.

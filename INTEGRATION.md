@@ -264,7 +264,7 @@ if (initialState.canApply && !initialState.isLoading) {
 
 `getStateSnapshot`은 인자를 받지 않으며 이미지 binary나 data URL을 반환하지 않는다. `stateChanged`는 replay를 제공하지 않고 revision/ack도 제공하지 않는다. 이 명령을 지원하지 않는 오래된 editor는 host가 protocol failure로 처리하며, fallback은 제공하지 않는다.
 
-`updateImage`의 문자열 입력은 data URL, SVG XML 문자열, HTTP(S) 절대 URL을 지원한다. relative URL/path와 로컬 파일시스템 경로는 public contract가 아니다. cross-origin HTTP(S) URL은 서버 CORS 정책에 따라 실패할 수 있다. HTTP(S) URL은 응답 MIME과 앞부분 byte로 format을 판정하며, SVG로 판정되면 원본 본문을 SVG data URL로 감싸 sanitize/compat 및 vectorSource 보존 pipeline을 통과한다. 그 밖의 URL 입력은 editor 내부에서 PNG data URL로 정규화한 뒤 로드한다.
+`updateImage`의 문자열 입력은 data URL, SVG XML 문자열, HTTP(S) 절대 URL을 지원한다. relative URL/path와 로컬 파일시스템 경로는 public contract가 아니다. cross-origin HTTP(S) URL은 서버 CORS 정책에 따라 실패할 수 있다. HTTP(S) URL은 응답 MIME과 앞부분 byte로 format을 판정하며, SVG로 판정되면 원본 본문을 SVG data URL로 감싸 sanitize/compat 및 vectorSource 보존 pipeline을 통과한다. PNG, JPEG, GIF, WebP, BMP는 앞부분 byte로 판정해 원본 byte를 그대로 data URL로 읽는다. 그 밖의 형식은 PNG data URL로 변환한 뒤 로드한다.
 
 **URL 입력의 보안 책임 (host)**
 
@@ -364,7 +364,7 @@ editor가 외부에 노출하는 error code는 총 6종이며, 채널에 따라 
 |------|------|------|---------------|
 | `invalid_image` | lifecycle & state | 이미지를 canvas에 올릴 수 없는 상태 | editor 내부 file 입력이 image가 아닌 경우 |
 | `image_decode_failed` | lifecycle & state | 이미지 decode 실패 | 알 수 없는 미디어 타입·손상된 파일·SVG XML parse 실패 |
-| `image_too_large` | lifecycle & state | 크기 제한 초과 | 입력 byte > 20 MB, URL 정규화 결과 byte > 20 MB, 또는 decoded pixel > 24 MP |
+| `image_too_large` | lifecycle & state | 크기 제한 초과 | 입력 byte > 20 MB, PNG 변환 결과 byte > 20 MB, 또는 decoded pixel > 24 MP |
 | `export_failed` | lifecycle & state | export 도중 실패 | canvas rasterize·encode 단계 오류 |
 | `invalid_args` | command response 전용 | command 인자 검증 실패 | `setCropAspectRatios`에 잘못된 shape 전달, `getStateSnapshot`에 인자 전달 |
 | `not_applicable` | command response 전용 | command를 실행할 수 없는 상태 | `canApply: false`인 상태에서 `requestImageResult` 호출 |
@@ -389,7 +389,7 @@ lifecycle error 4종(`invalid_image`, `image_decode_failed`, `image_too_large`, 
 |-----------|-----------|-----------|------------------|
 | SVG (script / event handler / 외부 reference / `foreignObject` / animation 포함) | pipeline이 위험 요소를 제거 후 로드 → **실패 아님** (load 성공). XML parse 자체가 실패하면 decode 실패로 처리 | 위험 요소 제거 성공 시 없음; XML parse 실패 시 `image_decode_failed` | load 성공 후 정상 사용 가능. XML parse 실패 시 사용자에게 "이미지를 불러오지 못했습니다" 안내(§6.5 카탈로그 통합 본문) |
 | JPEG / JPG (EXIF orientation 포함) | EXIF orientation을 정규화(`createImageBitmap` + canvas 재인코딩)하고 EXIF metadata를 strip. 정규화 실패는 decode 실패로 처리 | 정규화 성공 시 없음; 정규화 실패 시 `image_decode_failed` | 정규화 실패 시 사용자에게 "이미지를 불러오지 못했습니다" 안내(§6.5 카탈로그 통합 본문) |
-| byte > 20 MB, URL 정규화 결과 byte > 20 MB, 또는 decoded pixel > 24 MP | 크기 제한 초과. 자동 downscale 없이 즉시 거절 | `image_too_large` | 사용자에게 "이미지가 너무 큽니다" 안내. export output 크기 제한은 `setImageMaxLength`로 별도 설정 |
+| byte > 20 MB, PNG 변환 결과 byte > 20 MB, 또는 decoded pixel > 24 MP | 크기 제한 초과. 자동 downscale 없이 즉시 거절 | `image_too_large` | 사용자에게 "이미지가 너무 큽니다" 안내. export output 크기 제한은 `setImageMaxLength`로 별도 설정 |
 | 알 수 없는 미디어 타입 | decode 시도 후 실패 | `image_decode_failed` | 사용자에게 "이미지를 불러오지 못했습니다" 안내(§6.5 카탈로그 통합 본문) |
 | export 도중 오류 | canvas rasterize · encode 단계 실패 | `export_failed` | 사용자에게 "내보내기에 실패했습니다" 안내, 재시도 또는 재로드 유도 |
 
@@ -426,7 +426,7 @@ controller.onNotificationFromIframe("error", (payload) => {
 |------|-----------|---------------------|-------------------|----------------|------|
 | `invalid_image` | editor 내부 file 입력의 mime-type이 `image/*`가 아닐 때 1차 거절(reducer dispatch로 stateChanged·error notify 도달). `updateImage` string source 경로의 invalid 입력은 매핑 단(`mapImageSourceStringConversionError`)에서 항상 `image_decode_failed`로 떨어진다 | 이미지 파일이 아닙니다. | 이미지 파일을 선택해 주세요. | toast | §6.3 미수록(invalid_image 후보 없음). `updateImage`에서 현재 런타임 미도달 |
 | `image_decode_failed` | 알 수 없는 미디어 타입 / 손상된 binary / SVG XML parse 실패 / EXIF 정규화 실패 등 decode 계열 실패 | 이미지를 불러오지 못했습니다. | 다른 파일이나 다른 형식을 시도해 주세요. | toast | §6.3 후보 다듬음: §6.3가 트리거별로 "이미지를 열 수 없습니다"/"지원하지 않는 형식입니다" 두 본문을 가지나 본 카탈로그는 한 본문으로 통합 |
-| `image_too_large` | 입력 byte 20 MB 초과, URL 정규화 결과 byte 20 MB 초과, 또는 decoded pixel 24 MP 초과 | 이미지가 너무 큽니다. | 더 작은 이미지로 다시 시도해 주세요. | toast | §6.3 그대로 승계 |
+| `image_too_large` | 입력 byte 20 MB 초과, PNG 변환 결과 byte 20 MB 초과, 또는 decoded pixel 24 MP 초과 | 이미지가 너무 큽니다. | 더 작은 이미지로 다시 시도해 주세요. | toast | §6.3 그대로 승계 |
 | `export_failed` | canvas rasterize/encode 단계 실패 또는 crop apply 결과 생성 실패 | 내보내기에 실패했습니다. | 잠시 후 다시 시도해 주세요. | toast | §6.3 그대로 승계 |
 | `invalid_args` | command 인자 형식/값 검증 실패(6개 command 모두 가능) | (사용자 노출 권장 안 함) | host 자체 진단 로그로 처리 | silent | §6.3 미수록(image pipeline 거절 외 표면). host 개발자 점검 대상 — 사용자에게 노출하지 않는다 |
 | `not_applicable` | `updateImage` superseded 또는 `requestImageResult`가 현재 상태에서 불가 | (사용자 노출 권장 안 함) | host 진단 로그 또는 무시 | silent | §6.3 미수록(image pipeline 거절 외 표면). 정상 race condition — 사용자에게 노출하지 않는다 |

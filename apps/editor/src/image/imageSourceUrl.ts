@@ -5,13 +5,17 @@
  */
 
 import {
+  blobToDataURL,
   fetchImageFormat,
   fetchImageSourceBlob as fetchImageSourceBlobFromWebImageUtil,
   processImage,
 } from "@cp949/web-image-util";
 import type { ImageRequest } from "../state/editorState";
 import { detectImageFormat } from "./imageFormat";
-import { assertBlobImagePixelSize } from "./imageHeaderSize";
+import {
+  assertBlobImagePixelSize,
+  sniffRasterMimeType,
+} from "./imageHeaderSize";
 import { createImagePipelineError } from "./imagePipelineError";
 import { MAX_IMAGE_INPUT_BYTES } from "./imageSizePolicy";
 
@@ -108,15 +112,16 @@ export async function defaultFetchImageSourceStringFormat(
 }
 
 /**
- * SVG로 판정되지 않은 HTTP(S) URL string source를 PNG data URL로 정규화한다.
+ * SVG로 판정되지 않은 HTTP(S) URL string source를 data URL로 정규화한다.
+ * PNG, JPEG, GIF, WebP, BMP는 원본 byte를 그대로 쓰고, 그 밖의 형식만 PNG로 변환한다.
  * fetch 자체는 web-image-util public API에 맡기되 scheme whitelist, byte limit, CORS,
  * abort/timeout 옵션을 editor 정책 그대로 전달한다.
- * 원본 byte 제한은 fetch 단계에서 적용하고, 변환된 data URL byte 제한은 후속 pipeline
+ * 원본 byte 제한은 fetch 단계에서 적용하고, data URL byte 제한은 후속 pipeline
  * preprocess 단계가 기존 data URL 입력과 같은 정책으로 검사한다.
  *
  * @param src 변환 대상 HTTP(S) URL
  * @param options abort 신호와 SVG path MIME 힌트 보존 여부
- * @returns 변환된 PNG data URL과 원본 dimension(있을 경우)
+ * @returns data URL과, PNG로 변환한 경우의 dimension
  */
 export async function defaultConvertImageSourceStringToDataUrl(
   src: string,
@@ -139,6 +144,19 @@ export async function defaultConvertImageSourceStringToDataUrl(
     });
     // decode를 시작하기 전에 헤더 크기로 거절한다.
     await assertBlobImagePixelSize(fetched.blob);
+
+    // PNG 재인코딩은 byte를 크게 늘려 20MB 안의 원본도 거절하게 만든다.
+    // EXIF 방향은 data URL 입력과 같이 pipeline이 처리한다.
+    const rasterMimeType = sniffRasterMimeType(
+      new Uint8Array(await fetched.blob.slice(0, 12).arrayBuffer()),
+    );
+    if (rasterMimeType) {
+      const dataUrl = await rejectWhenImageSourceOperationAborts(
+        blobToDataURL(new Blob([fetched.blob], { type: rasterMimeType })),
+        operationAbortSignal.signal,
+      );
+      return { src: dataUrl };
+    }
     const blob =
       (options?.preserveSvgPathMimeHint ?? true)
         ? preserveSvgPathMimeHint(fetched.blob, resolvedSrc)

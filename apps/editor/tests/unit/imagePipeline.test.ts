@@ -614,7 +614,7 @@ describe("prepareImageSource", () => {
     },
   );
 
-  it("기본 HTTP(S) URL 변환 성공 시 인증 정보를 제외하고 fetch한 Blob을 PNG data URL로 decode한다", async () => {
+  it("형식을 알 수 없는 URL Blob은 인증 정보 없이 fetch해 PNG data URL로 변환한 뒤 decode한다", async () => {
     const decodeImage = makeDecodeImage({ width: 320, height: 240 });
     const fileToDataUrl = makeFileToDataUrl({ dataUrl: "unused" });
     const fetchMock = vi.fn(async () => {
@@ -684,6 +684,79 @@ describe("prepareImageSource", () => {
       width: 320,
       height: 240,
     });
+  });
+
+  it.each([
+    ["png", [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], "image/png"],
+    ["jpeg", [0xff, 0xd8, 0xff, 0xd9], "image/jpeg"],
+    ["gif", [0x47, 0x49, 0x46, 0x38, 0x39, 0x61], "image/gif"],
+    [
+      "webp",
+      [0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50],
+      "image/webp",
+    ],
+    ["unknown", [0x42, 0x4d, 0, 0, 0, 0, 0, 0, 0, 0], "image/bmp"],
+  ])(
+    "%s format으로 읽는 raster URL은 응답 MIME과 무관하게 원본 그대로 data URL로 읽는다",
+    async (format, magic, mimeType) => {
+      // BMP는 editor format 목록에 없어 file 입력과 같이 unknown이 된다.
+      const decodeImage = makeDecodeImage({ width: 320, height: 240 });
+      const bytes = new Uint8Array(magic);
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async () => {
+          return new Response(bytes, {
+            status: 200,
+            headers: { "content-type": "application/octet-stream" },
+          });
+        }),
+      );
+      const expectedSrc = `data:${mimeType};base64,${btoa(String.fromCharCode(...bytes))}`;
+
+      const result = await prepareImageSource(
+        {
+          kind: "dataUrl",
+          source: "protocol",
+          src: "https://cdn.example.com/asset?id=1",
+        },
+        { decodeImage },
+      );
+
+      expect(processImageMock).not.toHaveBeenCalled();
+      expect(result).toMatchObject({ src: expectedSrc, format });
+    },
+  );
+
+  it("원본이 20MB 안인 JPEG URL은 PNG로 다시 인코딩하면 20MB를 넘어도 로드한다", async () => {
+    const decodeImage = makeDecodeImage({ width: 4000, height: 3000 });
+    // PNG 재인코딩이 일어나면 입력 byte 상한을 넘는 결과가 나오도록 만든다.
+    processImageMock.mockReturnValue({
+      toDataURL: vi.fn(async () => ({
+        dataURL: `data:image/png;base64,${"A".repeat(28 * 1024 * 1024)}`,
+        height: 3000,
+        width: 4000,
+      })),
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        return new Response(new Uint8Array([0xff, 0xd8, 0xff, 0xd9]), {
+          status: 200,
+          headers: { "content-type": "image/jpeg" },
+        });
+      }),
+    );
+
+    const result = await prepareImageSource(
+      {
+        kind: "dataUrl",
+        source: "protocol",
+        src: "https://cdn.example.com/photo.jpg",
+      },
+      { decodeImage },
+    );
+
+    expect(result).toMatchObject({ format: "jpeg", width: 4000 });
   });
 
   it("포맷 판정이 unknown인 .svg 경로 URL은 확장자 fallback으로 SVG data URL 정규화를 시도한다", async () => {
