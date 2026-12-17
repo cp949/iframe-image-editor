@@ -18,6 +18,62 @@ import {
 // ─── resolveParentOrigin 테스트 ───────────────────────────────────────────────
 
 describe("부모 origin 해석", () => {
+  /**
+   * query로 parentOrigin을 받은 embedded editor가 allowlist와 함께 origin을 해석한 결과를 만든다.
+   */
+  function resolveWithAllowlist(parentOrigin: string, allowlist: string) {
+    return resolveParentOrigin({
+      isEmbedded: true,
+      searchParams: new URLSearchParams({ parentOrigin }),
+      referrer: "",
+      allowlist,
+    });
+  }
+
+  it.each(["", "   "])(
+    "allowlist가 비어 있으면(%j) 모든 origin을 허용한다",
+    (allowlist) => {
+      expect(resolveWithAllowlist("https://any.example.com", allowlist)).toBe(
+        "https://any.example.com",
+      );
+    },
+  );
+
+  it("allowlist에 있는 origin은 path와 공백이 섞여 있어도 허용한다", () => {
+    expect(
+      resolveWithAllowlist(
+        "https://host.example.com",
+        "https://other.example.com, https://host.example.com/app/",
+      ),
+    ).toBe("https://host.example.com");
+  });
+
+  it.each(["https://attacker.example.com", "http://host.example.com"])(
+    "allowlist에 없는 %s는 null을 반환한다",
+    (parentOrigin) => {
+      expect(
+        resolveWithAllowlist(parentOrigin, "https://host.example.com"),
+      ).toBeNull();
+    },
+  );
+
+  it("referrer에서 얻은 origin에도 allowlist를 적용한다", () => {
+    expect(
+      resolveParentOrigin({
+        isEmbedded: true,
+        searchParams: new URLSearchParams(),
+        referrer: "https://attacker.example.com/page",
+        allowlist: "https://host.example.com",
+      }),
+    ).toBeNull();
+  });
+
+  it("allowlist 항목이 모두 잘못됐으면 아무 origin도 허용하지 않는다", () => {
+    expect(
+      resolveWithAllowlist("https://host.example.com", "host.example.com,*"),
+    ).toBeNull();
+  });
+
   it("임베드 상태가 false이면 referrer가 있어도 null을 반환한다", () => {
     expect(
       resolveParentOrigin({

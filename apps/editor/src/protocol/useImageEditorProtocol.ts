@@ -48,24 +48,32 @@ export type ImageEditorProtocolHandle = {
 /**
  * embedded iframe context에서 parent origin을 결정한다.
  * standalone page이거나 origin을 특정할 수 없으면 null을 반환한다.
+ * allowlist가 있으면 목록에 없는 origin도 null로 거절한다.
  */
 export function resolveParentOrigin(input: {
   isEmbedded: boolean;
   searchParams: URLSearchParams;
   referrer: string;
+
+  /** 쉼표로 구분한 허용 origin 목록. 비어 있으면 제한 없음 */
+  allowlist?: string;
 }): string | null {
   if (!input.isEmbedded) return null;
 
   const queryOrigin = input.searchParams.get("parentOrigin");
-  if (queryOrigin !== null) {
-    return parseOrigin(queryOrigin);
-  }
+  const origin = parseOrigin(queryOrigin ?? input.referrer);
+  if (origin === null) return null;
 
-  if (input.referrer) {
-    return parseOrigin(input.referrer);
-  }
+  return isAllowedOrigin(origin, input.allowlist) ? origin : null;
+}
 
-  return null;
+/**
+ * build 설정의 allowlist와 대조한다.
+ * 설정했지만 유효한 항목이 하나도 없으면 오타가 전체 허용이 되지 않게 모두 거절한다.
+ */
+function isAllowedOrigin(origin: string, allowlist: string | undefined) {
+  if (!allowlist?.trim()) return true;
+  return allowlist.split(",").some((entry) => parseOrigin(entry) === origin);
 }
 
 function parseOrigin(value: string): string | null {
@@ -156,6 +164,7 @@ export function useImageEditorProtocol(
       isEmbedded,
       searchParams,
       referrer: document.referrer,
+      allowlist: import.meta.env.VITE_ALLOWED_PARENT_ORIGINS,
     });
   });
 

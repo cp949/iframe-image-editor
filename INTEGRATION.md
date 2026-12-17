@@ -69,7 +69,25 @@ embedded mode의 기본 host 통합에서는 의도적으로 **제외**하는 to
 
 standalone `/create`를 sandboxed iframe으로 삽입하고 iframe 내부의 다운로드 버튼을 사용할 경우에는 `sandbox="allow-scripts allow-same-origin allow-downloads"`처럼 `allow-downloads`를 추가한다. 이 token이 없으면 Chromium/Safari 계열 브라우저가 iframe 내부 다운로드를 조용히 차단할 수 있다.
 
-> **참고:** production 환경 allowlist, CSP `frame-ancestors`, Permissions-Policy header, COOP/COEP는 본 문서 범위 밖이며 별도 production hardening에서 다룬다. 추적 상태는 [RELEASE_CHECKLIST.md §9](RELEASE_CHECKLIST.md#deferred) 참고.
+### 허용 origin 제한 (build 설정)
+
+editor를 빌드할 때 `VITE_ALLOWED_PARENT_ORIGINS`로 삽입을 허용할 host origin을 제한한다.
+
+```bash
+VITE_ALLOWED_PARENT_ORIGINS=https://host.example.com,https://admin.example.com pnpm build
+```
+
+- 비우면 모든 origin을 허용한다.
+- 목록 밖 origin은 `null`과 같게 처리한다. editor는 ready를 보내지 않고 inbound message를 모두 버린다.
+- 설정했지만 유효한 항목이 없으면 모든 origin을 거절한다.
+
+editor를 서빙하는 응답 header에도 `frame-ancestors`를 설정한다. `frame-ancestors`는 `<meta>` CSP로 지정할 수 없다.
+
+```http
+Content-Security-Policy: frame-ancestors https://host.example.com
+```
+
+> **참고:** CSP `frame-ancestors` 배포 설정, Permissions-Policy header, COOP/COEP는 본 문서 범위 밖이며 별도 production hardening에서 다룬다. 추적 상태는 [RELEASE_CHECKLIST.md §9](RELEASE_CHECKLIST.md#deferred) 참고.
 
 ## 3. Host controller 설정
 

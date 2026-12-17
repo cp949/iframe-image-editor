@@ -26,6 +26,11 @@ load_env_file() {
           IFRAME_PATH="$value"
         fi
         ;;
+      VITE_ALLOWED_PARENT_ORIGINS)
+        if [ -z "${VITE_ALLOWED_PARENT_ORIGINS:-}" ]; then
+          export VITE_ALLOWED_PARENT_ORIGINS="$value"
+        fi
+        ;;
     esac
   done < "$env_file"
 }

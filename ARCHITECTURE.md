@@ -131,7 +131,10 @@ host는 `DOMContentLoaded`만으로 editor가 통신 가능하다고 판단하�
 1. URL query parameter `parentOrigin` — 유효한 URL이면 그 origin 사용
 2. `document.referrer` fallback
 
+build 설정 `VITE_ALLOWED_PARENT_ORIGINS`가 있으면 해석한 origin이 목록에 있어야 한다.
+
 아래 경우는 모두 `null`로 떨어진다:
+- 허용 목록 밖 origin
 - `parentOrigin=null` 문자열 또는 빈 문자열
 - URL 파싱 실패 (`javascript:alert(1)` 등)
 - `document.referrer`가 `"null"` 문자열(sandboxed opaque origin)
