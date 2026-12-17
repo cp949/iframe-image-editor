@@ -1,5 +1,6 @@
 import type * as fabric from "fabric";
 import { type RefObject, useCallback, useState } from "react";
+import { isDiagnosticsEnabled } from "../config/diagnostics";
 import { getCropInnerBounds } from "./fabricCrop";
 import {
   getActiveObjectRect,
@@ -95,53 +96,56 @@ export function useFabricObjectProbes({
     }
     setDisplayZoom(canvas.getZoom());
     const imageBounds = imageObject ? imageObject.getBoundingRect() : null;
-    setActiveImageDebugProbe(
-      imageObject
-        ? {
-            constructorName: imageObject.constructor.name,
-            objectType: imageObject.type,
-          }
-        : null,
-    );
-    setActiveImageRawProbe(
-      imageObject && imageBounds
-        ? {
-            width: imageObject.width ?? 0,
-            height: imageObject.height ?? 0,
-            scaleX: imageObject.scaleX ?? 1,
-            scaleY: imageObject.scaleY ?? 1,
-            left: imageObject.left ?? 0,
-            top: imageObject.top ?? 0,
-            originX: String(imageObject.originX ?? "left"),
-            originY: String(imageObject.originY ?? "top"),
-            angle: imageObject.angle ?? 0,
-            flipX: !!imageObject.flipX,
-            flipY: !!imageObject.flipY,
-            boundingRect: {
-              left: imageBounds.left,
-              top: imageBounds.top,
-              width: imageBounds.width,
-              height: imageBounds.height,
-            },
-            childCount:
-              (
-                imageObject as fabric.FabricImage & {
-                  getObjects?: () => fabric.FabricObject[];
-                }
-              ).getObjects?.().length ?? 0,
-            clipPath: imageObject.clipPath
-              ? {
-                  width: imageObject.clipPath.width ?? 0,
-                  height: imageObject.clipPath.height ?? 0,
-                  left: imageObject.clipPath.left ?? 0,
-                  top: imageObject.clipPath.top ?? 0,
-                  originX: String(imageObject.clipPath.originX ?? "left"),
-                  originY: String(imageObject.clipPath.originY ?? "top"),
-                }
-              : null,
-          }
-        : null,
-    );
+    // debug/raw probe는 호출마다 새 객체라 그대로 두면 after:render마다 리렌더를 만든다.
+    if (isDiagnosticsEnabled()) {
+      setActiveImageDebugProbe(
+        imageObject
+          ? {
+              constructorName: imageObject.constructor.name,
+              objectType: imageObject.type,
+            }
+          : null,
+      );
+      setActiveImageRawProbe(
+        imageObject && imageBounds
+          ? {
+              width: imageObject.width ?? 0,
+              height: imageObject.height ?? 0,
+              scaleX: imageObject.scaleX ?? 1,
+              scaleY: imageObject.scaleY ?? 1,
+              left: imageObject.left ?? 0,
+              top: imageObject.top ?? 0,
+              originX: String(imageObject.originX ?? "left"),
+              originY: String(imageObject.originY ?? "top"),
+              angle: imageObject.angle ?? 0,
+              flipX: !!imageObject.flipX,
+              flipY: !!imageObject.flipY,
+              boundingRect: {
+                left: imageBounds.left,
+                top: imageBounds.top,
+                width: imageBounds.width,
+                height: imageBounds.height,
+              },
+              childCount:
+                (
+                  imageObject as fabric.FabricImage & {
+                    getObjects?: () => fabric.FabricObject[];
+                  }
+                ).getObjects?.().length ?? 0,
+              clipPath: imageObject.clipPath
+                ? {
+                    width: imageObject.clipPath.width ?? 0,
+                    height: imageObject.clipPath.height ?? 0,
+                    left: imageObject.clipPath.left ?? 0,
+                    top: imageObject.clipPath.top ?? 0,
+                    originX: String(imageObject.clipPath.originX ?? "left"),
+                    originY: String(imageObject.clipPath.originY ?? "top"),
+                  }
+                : null,
+            }
+          : null,
+      );
+    }
     setActiveImageProbe(
       imageBounds
         ? projectRectToViewport(canvas, getActiveObjectRect(imageBounds))

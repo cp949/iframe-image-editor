@@ -7,6 +7,7 @@ import {
   type RouteMode,
   type UiMode,
 } from "../state/editorState";
+import { CurrentImageMetadata } from "./CurrentImageMetadata";
 import styles from "./EditorShell.module.css";
 import {
   EditorErrorAlert,
@@ -208,16 +209,7 @@ function EditorWorkbench({ title }: { title?: string }) {
         </div>
       ) : null}
 
-      <output data-testid="current-image-metadata" hidden>
-        {state.image
-          ? JSON.stringify({
-              src: state.image.src,
-              width: state.image.width,
-              height: state.image.height,
-              vectorSource: state.image.vectorSource ?? null,
-            })
-          : ""}
-      </output>
+      <CurrentImageMetadata image={state.image} />
 
       {/* standalone 빈 화면에서는 쓸 수 없는 도구를 내보이지 않는다.
           embedded는 host 안에서 layout이 밀리지 않게 처음부터 자리를 잡는다. */}

@@ -225,7 +225,8 @@
       "warn",
       {
         "allowList": [
-          "^BASE_URL$",
+          "^(BASE_URL|DEV)$",
+          "^(CI|DIAGNOSTICS)$",
           "^PLAYWRIGHT_(EDITOR_BASE_PATH|SERVER_MODE)$"
         ]
       }

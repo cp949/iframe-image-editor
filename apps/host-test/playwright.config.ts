@@ -10,6 +10,8 @@ const usePreview = process.env.PLAYWRIGHT_SERVER_MODE === "preview";
 // WebKit과 모바일 viewport에서도 회귀 없이 유지되는지 잠근다.
 export default defineConfig({
   testDir: "./tests/e2e",
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
   webServer: [
     {
       command: usePreview
@@ -28,7 +30,7 @@ export default defineConfig({
   ],
   use: {
     baseURL: "http://localhost:3320",
-    trace: "on-first-retry",
+    trace: "retain-on-failure",
   },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },

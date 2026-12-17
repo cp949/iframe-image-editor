@@ -1,6 +1,7 @@
 import { ChevronDown, Maximize2, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { isDiagnosticsEnabled } from "../config/diagnostics";
 import type { EditorMode } from "../state/editorState";
 import styles from "./FabricEditorCanvas.module.css";
 import type { LastCropApplySnapshot } from "./fabricCropDebug";
@@ -120,29 +121,31 @@ export function FabricEditorOverlays({
         />
       ) : null}
       {/* SVG zoom crop 회귀 진단 전용 hidden 표면.
-          applyCrop 직전 스냅샷을 JSON 으로 직렬화해 e2e 측정 spec 이 textContent 로 read 한다.
-          `.mode` 클래스는 1px×1px + opacity 0 + overflow hidden 이라 layout/visual 에
-          영향이 없으며, accessibility tree 노출도 최소화한다. host integration / public
-          protocol 에도 영향이 없다. */}
+          e2e 측정 spec이 applyCrop 직전 스냅샷과 fabric raw probe를 textContent로 읽는다.
+          production 빌드에서는 만들지 않는다. */}
+      {isDiagnosticsEnabled() ? (
+        <>
+          <span
+            aria-hidden="true"
+            className={styles.mode}
+            data-testid="fabric-last-crop-apply-snapshot"
+          >
+            {lastCropApplySnapshot ? JSON.stringify(lastCropApplySnapshot) : ""}
+          </span>
+          <span
+            aria-hidden="true"
+            className={styles.mode}
+            data-testid="fabric-active-image-raw-probe"
+          >
+            {activeImageRawProbe ? JSON.stringify(activeImageRawProbe) : ""}
+          </span>
+        </>
+      ) : null}
       <span
         aria-hidden="true"
         className={styles.mode}
-        data-testid="fabric-last-crop-apply-snapshot"
+        data-testid="fabric-mode"
       >
-        {lastCropApplySnapshot ? JSON.stringify(lastCropApplySnapshot) : ""}
-      </span>
-      {/* SVG zoom crop 회귀 진단 전용 fabric raw probe.
-          fabric Group / clipPath / children 위치를 e2e 측정 spec 이 직접 read
-          해서 group bbox 어긋남 가설을 수치로 분리한다. layout/accessibility/
-          public protocol 에는 영향 없는 hidden span. */}
-      <span
-        aria-hidden="true"
-        className={styles.mode}
-        data-testid="fabric-active-image-raw-probe"
-      >
-        {activeImageRawProbe ? JSON.stringify(activeImageRawProbe) : ""}
-      </span>
-      <span className={styles.mode} data-testid="fabric-mode">
         {mode}
       </span>
       {mode === "edit" && displayZoom && displayZoomSlot
