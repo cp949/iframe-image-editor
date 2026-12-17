@@ -6,6 +6,7 @@ import type {
   ImageRequest,
 } from "../state/editorState";
 import { normalizeAngle } from "../editor/toolbarTransformMath";
+import { CropKeyboardArea } from "./CropKeyboardArea";
 import styles from "./FabricEditorCanvas.module.css";
 import { FabricEditorOverlays } from "./FabricEditorOverlays";
 import { getCropSizeOverlayPosition } from "./fabricOverlay";
@@ -86,16 +87,21 @@ export const FabricEditorCanvas = forwardRef<
     syncObjectProbes,
     viewportRef,
   });
-  const { enterCropMode, cancelCropMode, applyCrop, lastCropApplySnapshot } =
-    useFabricCropMode({
-      cropAspectRatios,
-      cropRectRef,
-      fabricCanvasRef,
-      imageObjectRef,
-      mode,
-      selectedCropAspectRatioKey,
-      syncObjectProbes,
-    });
+  const {
+    enterCropMode,
+    cancelCropMode,
+    applyCrop,
+    lastCropApplySnapshot,
+    nudgeCrop,
+  } = useFabricCropMode({
+    cropAspectRatios,
+    cropRectRef,
+    fabricCanvasRef,
+    imageObjectRef,
+    mode,
+    selectedCropAspectRatioKey,
+    syncObjectProbes,
+  });
 
   useEffect(() => {
     onImageEditedRef.current = onImageEdited;
@@ -171,6 +177,9 @@ export const FabricEditorCanvas = forwardRef<
         data-testid="fabric-editor-canvas"
         ref={canvasElementRef}
       />
+      {mode === "crop" && cropRectProbe ? (
+        <CropKeyboardArea onNudge={nudgeCrop} rect={cropRectProbe} />
+      ) : null}
       <FabricEditorOverlays
         activeImageOverlaySize={activeImageOverlaySize}
         activeImageDebugProbe={activeImageDebugProbe}

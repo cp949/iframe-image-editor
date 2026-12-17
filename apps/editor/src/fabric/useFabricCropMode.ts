@@ -8,9 +8,11 @@ import {
 } from "react";
 import type { CropAspectRatio, EditorMode } from "../state/editorState";
 import {
+  type CropNudge,
   getCropInnerBounds,
   getInitialCropBounds,
   lockCropRectAspectRatio,
+  nudgeCropRect,
   recenterCropForRatio,
 } from "./fabricCrop";
 import {
@@ -25,7 +27,7 @@ import {
   exportFabricCanvasRegion,
   normalizeExportRegion,
 } from "./fabricExport";
-import { getInitialCropRect } from "./fabricGeometry";
+import { getCropResultOverlaySize, getInitialCropRect } from "./fabricGeometry";
 import { getContainScale } from "./fabricImage";
 import {
   applySvgCropIfPossible,
@@ -202,6 +204,38 @@ export function useFabricCropMode({
     removeCropRect();
   }, [cropRectRef, imageObjectRef, mode, removeCropRect]);
 
+  // 키보드 조작을 반영하고, 안내에 쓸 이미지 기준 위치와 크기를 돌려준다.
+  const nudgeCrop = useCallback(
+    (nudge: CropNudge) => {
+      const canvas = fabricCanvasRef.current;
+      const imageObject = imageObjectRef.current;
+      const cropRect = cropRectRef.current;
+      if (!canvas || !imageObject || !cropRect) return null;
+
+      const imageRect = rectFromBounds(imageObject.getBoundingRect());
+      nudgeCropRect({
+        cropRect,
+        imageRect,
+        nudge,
+        ratio: selectedCropRatioRef.current,
+      });
+      cropRect.setCoords();
+      canvas.requestRenderAll();
+      syncObjectProbes();
+
+      const bounds = getCropInnerBounds(cropRect);
+      return {
+        x: Math.round(bounds.left - imageRect.left),
+        y: Math.round(bounds.top - imageRect.top),
+        ...getCropResultOverlaySize({
+          cropInnerBounds: bounds,
+          imageBounds: imageRect,
+        }),
+      };
+    },
+    [cropRectRef, fabricCanvasRef, imageObjectRef, syncObjectProbes],
+  );
+
   const applyCrop = useCallback(async (): Promise<CropApplyResult> => {
     const canvas = fabricCanvasRef.current;
     const imageObject = imageObjectRef.current;
@@ -278,5 +312,6 @@ export function useFabricCropMode({
     cancelCropMode,
     enterCropMode,
     lastCropApplySnapshot,
+    nudgeCrop,
   };
 }

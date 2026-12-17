@@ -9,6 +9,7 @@ import {
   getCropInnerBounds,
   getInitialCropBounds,
   lockCropRectAspectRatio,
+  nudgeCropRect,
   recenterCropForRatio,
   resizeCropRectForViewportZoom,
 } from "../../src/fabric/fabricCrop";
@@ -716,5 +717,89 @@ describe("crop handle hit target 계약", () => {
       width: 1,
       height: 1,
     });
+  });
+});
+
+/**
+ * 200×100 이미지 안에 crop rect를 두고 키보드 조작 한 번을 적용한 bounds를 돌려준다.
+ * 이미지 원점을 (10, 20)에 두어 좌표 원점과 이미지 경계를 혼동하면 드러나게 한다.
+ */
+function nudged(
+  start: { left: number; top: number; width: number; height: number },
+  nudge: Parameters<typeof nudgeCropRect>[0]["nudge"],
+  ratio: number | null = null,
+) {
+  const cropRect = createCropRect(start);
+  nudgeCropRect({
+    cropRect,
+    imageRect: { left: 10, top: 20, width: 200, height: 100 },
+    nudge,
+    ratio,
+  });
+  return getCropInnerBounds(cropRect);
+}
+
+describe("키보드 crop 조작", () => {
+  const start = { left: 30, top: 40, width: 80, height: 40 };
+
+  it("이동은 크기를 유지한 채 지정한 만큼 위치를 옮긴다", () => {
+    expect(nudged(start, { kind: "move", dx: -1, dy: 10 })).toEqual({
+      left: 29,
+      top: 50,
+      width: 80,
+      height: 40,
+    });
+  });
+
+  it("이동은 이미지 경계에서 멈춘다", () => {
+    expect(nudged(start, { kind: "move", dx: -100, dy: 500 })).toEqual({
+      left: 10,
+      top: 80,
+      width: 80,
+      height: 40,
+    });
+  });
+
+  it("크기 조절은 왼쪽 위 모서리를 고정한다", () => {
+    expect(nudged(start, { kind: "resize", dx: 10, dy: -1 })).toEqual({
+      left: 30,
+      top: 40,
+      width: 90,
+      height: 39,
+    });
+  });
+
+  it("크기 조절은 이미지 밖으로 커지거나 1px 아래로 줄지 않는다", () => {
+    expect(nudged(start, { kind: "resize", dx: 500, dy: -500 })).toEqual({
+      left: 30,
+      top: 40,
+      width: 180,
+      height: 1,
+    });
+  });
+
+  it.each([
+    [{ kind: "resize", dx: 10, dy: 0 }, 90, 45],
+    [{ kind: "resize", dx: 0, dy: -10 }, 60, 30],
+    [{ kind: "resize", dx: 500, dy: 0 }, 160, 80],
+  ] as const)(
+    "고정 비율에서는 %j 조작에도 2:1을 유지하고 이미지 안에 머문다",
+    (nudge, width, height) => {
+      expect(nudged(start, nudge, 2)).toEqual({
+        left: 30,
+        top: 40,
+        width,
+        height,
+      });
+    },
+  );
+
+  it("마우스로 이미지 밖까지 끌어 둔 영역은 첫 조작에서 이미지 안으로 들어온다", () => {
+    expect(
+      nudged(
+        { left: -50, top: 40, width: 80, height: 40 },
+        { kind: "move", dx: -1, dy: 0 },
+      ),
+    ).toEqual({ left: 10, top: 40, width: 80, height: 40 });
   });
 });

@@ -130,6 +130,29 @@
    crop mode에서만 보이며 crop rect 상단 중앙 근처를 따라다니는 chip.
    사용자가 resize 중인 대상 바로 옆에서 결과 크기를 확인할 수 있게 하되,
    pointer-events를 끄고 작은 offset을 두어 crop control 조작을 방해하지 않는다. */
+/* 키보드 조작용 표면이다. pointer 입력은 아래 canvas가 받는다. */
+.cropKeyboardArea {
+  outline: none;
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+}
+
+.cropKeyboardArea:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* 화면에는 숨기고 screen reader에는 남긴다. */
+.srOnly {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
 .cropSizeOverlay {
   background: rgba(255, 255, 255, 0.82);
   border: 1px solid #d8dde2;

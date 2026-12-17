@@ -241,6 +241,59 @@ export function recenterCropForRatio(input: {
   });
 }
 
+/** 키보드 조작 한 번의 변화량. 단위는 fabric 좌표(결과 이미지 px) */
+export type CropNudge = {
+  /** 위치 이동 또는 크기 조절 */
+  kind: "move" | "resize";
+
+  /** 가로 변화량. 오른쪽이 양수 */
+  dx: number;
+
+  /** 세로 변화량. 아래쪽이 양수 */
+  dy: number;
+};
+
+/**
+ * crop rect를 이미지 안에서 이동하거나 크기를 바꾼다.
+ * 크기 조절은 왼쪽 위 모서리를 고정하며, 고정 비율이면 바뀐 축에 다른 축을 맞춘다.
+ * 마우스로 이미지 밖까지 끌어 둔 영역은 먼저 안으로 들인다.
+ */
+export function nudgeCropRect(input: {
+  cropRect: fabric.Rect;
+  imageRect: Rect;
+  ratio: number | null;
+  nudge: CropNudge;
+}) {
+  const { imageRect, nudge, ratio } = input;
+  const current = getCropInnerBounds(input.cropRect);
+  const right = imageRect.left + imageRect.width;
+  const bottom = imageRect.top + imageRect.height;
+
+  let width = Math.min(current.width, imageRect.width);
+  let height = Math.min(current.height, imageRect.height);
+  let left = clampValue(current.left, imageRect.left, right - width);
+  let top = clampValue(current.top, imageRect.top, bottom - height);
+
+  if (nudge.kind === "move") {
+    left = clampValue(left + nudge.dx, imageRect.left, right - width);
+    top = clampValue(top + nudge.dy, imageRect.top, bottom - height);
+  } else if (ratio == null) {
+    width = clampValue(width + nudge.dx, 1, right - left);
+    height = clampValue(height + nudge.dy, 1, bottom - top);
+  } else {
+    const wanted =
+      nudge.dx !== 0 ? width + nudge.dx : (height + nudge.dy) * ratio;
+    width = clampValue(
+      wanted,
+      Math.max(1, ratio),
+      Math.min(right - left, (bottom - top) * ratio),
+    );
+    height = width / ratio;
+  }
+
+  input.cropRect.set({ left, top, width, height, scaleX: 1, scaleY: 1 });
+}
+
 function clampValue(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), Math.max(min, max));
 }
